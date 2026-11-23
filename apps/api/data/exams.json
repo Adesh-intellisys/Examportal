@@ -1,0 +1,83 @@
+[
+  {
+    "duration": 180,
+    "totalMarks": 100,
+    "negativeMarking": 0.5,
+    "id": 1,
+    "code": "JEE",
+    "name": "Joint Enterance Examination",
+    "active": true,
+    "modes": [
+      "timed"
+    ],
+    "availability": "always",
+    "startDate": "",
+    "endDate": ""
+  },
+  {
+    "id": 2,
+    "code": "NEET",
+    "name": "National Eligibility cum Entrance Test",
+    "active": false,
+    "modes": [
+      "timed"
+    ],
+    "availability": "dateRange",
+    "startDate": "2026-10-10",
+    "endDate": "2026-11-20"
+  },
+  {
+    "id": 3,
+    "code": "CET",
+    "name": "Common Entrance Test",
+    "active": true,
+    "modes": [
+      "sectional"
+    ],
+    "availability": "dateRange",
+    "startDate": "2026-10-10",
+    "endDate": "2026-11-20"
+  },
+  {
+    "code": "FMGE",
+    "name": "FMGE",
+    "active": true,
+    "modes": [
+      "sectional"
+    ],
+    "availability": "always",
+    "startDate": "",
+    "endDate": "",
+    "id": 1793772590112
+  },
+  {
+    "duration": 100,
+    "totalMarks": 245,
+    "negativeMarking": 0.33,
+    "code": "Cet",
+    "name": "Cet",
+    "active": true,
+    "modes": [
+      "sectional"
+    ],
+    "availability": "always",
+    "startDate": "",
+    "endDate": "",
+    "id": 1795106274024
+  },
+  {
+    "duration": 180,
+    "totalMarks": 200,
+    "negativeMarking": 0.25,
+    "code": "Fmge",
+    "name": "Fmge",
+    "active": true,
+    "modes": [
+      "sectional"
+    ],
+    "availability": "always",
+    "startDate": "",
+    "endDate": "",
+    "id": 1795106303261
+  }
+]
