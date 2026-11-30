@@ -1,0 +1,29 @@
+{
+  "name": "@examprep/mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "expo": "latest",
+    "react": "latest",
+    "react-native": "latest",
+    "@react-navigation/native": "latest",
+    "@react-navigation/native-stack": "latest",
+    "react-native-safe-area-context": "latest",
+    "react-native-screens": "latest",
+    "axios": "latest",
+    "@examprep/shared-types": "1.0.0",
+    "@examprep/shared-utils": "1.0.0",
+    "@examprep/shared-validation": "1.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "latest",
+    "typescript": "latest"
+  }
+}
