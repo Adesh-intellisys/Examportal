@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Examportal",
+    "slug": "examportal",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": { "resizeMode": "contain", "backgroundColor": "#F8F7FF" },
+    "ios": { "supportsTablet": true },
+    "android": { "adaptiveIcon": { "backgroundColor": "#F8F7FF" } },
+    "web": { "bundler": "metro" }
+  }
+}

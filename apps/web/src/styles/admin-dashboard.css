@@ -1,0 +1,179 @@
+/* Shared admin sidebar used by the Questions and Notifications pages. */
+.admin-sidebar {
+  --sidebar-width: 260px;
+  position: fixed;
+  z-index: 30;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid #172a4e;
+  color: #f8fafc;
+  background: #07152d;
+  box-shadow: 6px 0 24px #0000001f;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.sidebar-brand {
+  min-height: 90px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 20px;
+  background: #101d42;
+  border-bottom: 1px solid #ffffff14;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-logo {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #fff;
+  background: #6957ff;
+  box-shadow: 0 8px 20px #6957ff47;
+}
+
+.brand-info { min-width: 0; display: flex; flex-direction: column; gap: 0; margin-left: 12px; }
+.brand-name { display: flex; align-items: center; color: #fff; font-size: 19px; font-weight: 800; letter-spacing: .02em; line-height: 1; }
+.brand-purple { margin-left: 5px; color: #9b7bff; }
+.brand-subtitle { margin-top: 6px; color: #8e9abb; font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+
+.sidebar-menu {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px 12px;
+  scrollbar-color: #536987 transparent;
+  scrollbar-width: thin;
+}
+
+.sidebar-item {
+  width: 100%;
+  min-height: 48px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 5px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  color: #c7d0ea;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.sidebar-item:hover:not([aria-disabled="true"]) { color: #fff; background: #15264a; transform: translateX(2px); }
+.sidebar-item[aria-disabled="true"] { color: #91a1b8; cursor: not-allowed; }
+.sidebar-item:focus-visible, .logout-button:focus-visible, .sidebar-brand:focus-visible { outline: 3px solid #a99dff; outline-offset: 2px; }
+.sidebar-item-active { position: relative; color: #fff; background: linear-gradient(90deg, #6957ff, #5546dc); box-shadow: 0 6px 16px #6957ff40; }
+.sidebar-item-active::before { position: absolute; top: 9px; bottom: 9px; left: 0; width: 3px; border-radius: 0 5px 5px 0; background: #fff; content: ""; }
+.sidebar-item-active:hover { background: linear-gradient(90deg, #7564ff, #6253e8); }
+.sidebar-item-icon { width: 35px; min-width: 35px; flex: 0 0 35px; display: flex; align-items: center; color: inherit; }
+.sidebar-item-label { min-width: 0; flex: 1 1 auto; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.sidebar-item-active .sidebar-item-label { color: #fff; font-weight: 700; }
+.sidebar-chevron { display: grid; place-items: center; flex: 0 0 auto; margin-left: auto; color: #65769f; transition: color .2s ease, transform .2s ease; }
+.sidebar-item:hover .sidebar-chevron { color: #9b7bff; transform: translateX(3px); }
+
+.sidebar-logout { flex: 0 0 auto; padding: 9px 12px; border-top: 1px solid #172a4e; }
+.logout-button {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  color: #ff8793;
+  background: transparent;
+  text-align: left;
+  font: 600 12px Inter, ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+  transition: color .16s ease, background .16s ease;
+}
+.logout-button:hover { color: #ffd9dc; background: #ff6b7a17; }
+.logout-icon { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; margin-right: 9px; border-radius: 9px; background: #ff6b7a1a; }
+.logout-label { flex: 1; text-align: left; font-size: 13px; font-weight: 600; }
+.logout-chevron { display: grid; place-items: center; color: #65769f; }
+
+/* Reserve space for the fixed desktop navigation and avoid duplicating its brand. */
+.questions-page { padding-left: 260px; }
+.notifications-page { padding-left: 260px; }
+.admin-sidebar ~ .q-topbar .q-brand,
+.admin-sidebar ~ .n-topbar .n-brand { display: none; }
+.admin-sidebar ~ .q-topbar,
+.admin-sidebar ~ .n-topbar { gap: 24px; padding-right: clamp(22px, 3vw, 48px); padding-left: clamp(22px, 3vw, 48px); }
+.admin-sidebar ~ .q-topbar .q-topbar-search,
+.admin-sidebar ~ .n-topbar .n-global-search { width: min(550px, 55vw); }
+
+@media (max-width: 900px) and (min-width: 621px) {
+  .admin-sidebar { --sidebar-width: 218px; width: var(--sidebar-width); min-width: var(--sidebar-width); }
+  .questions-page, .notifications-page { padding-left: 218px; }
+  .sidebar-brand { padding-right: 15px; padding-left: 15px; }
+  .sidebar-menu { padding-right: 9px; padding-left: 9px; }
+  .sidebar-item { gap: 9px; padding-right: 8px; padding-left: 8px; }
+  .sidebar-item-label { font-size: 11px; }
+}
+
+@media (max-width: 620px) {
+  .admin-sidebar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-right: 0;
+    border-bottom: 1px solid #263c5c;
+    box-shadow: 0 4px 16px #0b17301a;
+  }
+  .sidebar-brand { min-height: 56px; padding: 8px 13px; border: 0; }
+  .brand-logo { width: 36px; height: 36px; flex-basis: 36px; border-radius: 10px; }
+  .brand-logo svg { width: 22px; height: 22px; }
+  .brand-info { flex-direction: row; align-items: baseline; gap: 8px; }
+  .brand-name { font-size: 14px; }
+  .brand-subtitle { font-size: 8px; letter-spacing: .08em; }
+  .sidebar-menu {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 10px 9px;
+    scrollbar-width: none;
+  }
+  .sidebar-menu::-webkit-scrollbar { display: none; }
+  .sidebar-item { width: auto; min-height: 36px; gap: 7px; padding: 0 10px; border-radius: 8px; }
+  .sidebar-item-icon { width: 18px; flex-basis: 18px; }
+  .sidebar-item-icon svg { width: 17px; height: 17px; }
+  .sidebar-item-label { font-size: 11px; }
+  .sidebar-chevron { display: none; }
+  .sidebar-item-active { box-shadow: inset 0 -2px #a99dff; }
+  .sidebar-logout { grid-column: 2; grid-row: 1; padding: 8px 10px; border: 0; }
+  .logout-button { width: 38px; min-height: 38px; justify-content: center; padding: 0; }
+  .logout-label, .logout-chevron { display: none; }
+  .questions-page, .notifications-page { padding-left: 0; }
+  .admin-sidebar ~ .q-topbar,
+  .admin-sidebar ~ .n-topbar { gap: 12px; padding-right: 14px; padding-left: 14px; }
+}
