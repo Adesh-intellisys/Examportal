@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import Sidebar from "../../components/layout/Sidebar.jsx";
+import Sidebar from "../layout/Sidebar.jsx";
 import "../../styles/questions.css";
 
 const initialQuestions = [

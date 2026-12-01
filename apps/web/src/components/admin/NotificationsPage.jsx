@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import Sidebar from "../../components/layout/Sidebar.jsx";
+import Sidebar from "../layout/Sidebar.jsx";
 import "../../styles/notifications.css";
 
 const starter = [

@@ -1,8 +1,8 @@
 import React from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import HomePage from "../pages/HomePage.jsx";
-import QuestionsPage from "../pages/admin/QuestionsPage.jsx";
-import NotificationsPage from "../pages/admin/NotificationsPage.jsx";
+import QuestionsPage from "../components/admin/QuestionsPage.jsx";
+import NotificationsPage from "../components/admin/NotificationsPage.jsx";
 
 function NotFound() {
   return <main style={{ padding: 32 }}><h1>Page not found</h1><Link to="/">Return home</Link></main>;
