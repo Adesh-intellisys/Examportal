@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Sidebar from "../layout/Sidebar.jsx";
-import "../../styles/questions.css";
+import "../../styles/admin-questions.css";
 
 const initialQuestions = [
   { id: 1, text: "What is the SI unit of force?", exam: "JEE", subject: "Physics", answer: "B", marks: 4, difficulty: "Medium", status: "Active" },

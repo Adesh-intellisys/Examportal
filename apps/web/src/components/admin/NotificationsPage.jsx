@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import Sidebar from "../layout/Sidebar.jsx";
-import "../../styles/notifications.css";
+import "../../styles/admin-notifications.css";
 
 const starter = [
   { id: 1, title: "JEE Advanced 2026 Registration Open", message: "Get ready for JEE Advanced 2026. Registrations are now open.", audience: "JEE Students", when: "Oct 5, 2026 · 10:30 AM", status: "Sent", createdBy: "Admin" },
