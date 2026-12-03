@@ -2,7 +2,7 @@
 import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 import AdminNotificationsScreen from "./src/screens/admin/AdminNotificationsScreen";
-import QuestionsScreen from "./src/screens/admin/QuestionsScreen";
+import QuestionsScreen from "./src/screens/admin/AdminQuestionsScreen";
 import type { AdminPage } from "./src/components/AdminMobileNavigation";
 
 export default function App() {
