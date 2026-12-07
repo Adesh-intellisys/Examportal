@@ -1,18 +1,52 @@
-import React from "react";
-import { Link, Route, Routes } from "react-router-dom";
-import HomePage from "../pages/HomePage.jsx";
-import QuestionsPage from "../components/admin/QuestionsPage.jsx";
-import NotificationsPage from "../components/admin/NotificationsPage.jsx";
 
-function NotFound() {
-  return <main style={{ padding: 32 }}><h1>Page not found</h1><Link to="/">Return home</Link></main>;
+import { Routes, Route, Navigate } from "react-router-dom";
+
+import AdminLayout from "../components/layout/AdminLayout.jsx";
+import Dashboard from "../components/admin/Dashboard.jsx";
+import UsersManagement from "../components/admin/UsersManagement.jsx";
+import Notifications from "../components/admin/NotificationsPage.jsx";
+import Questions from "../components/admin/Questions.jsx";
+import AdminLogin from "../pages/auth/AdminLogin";
+
+function AppRoutes() {
+  return (
+    <Routes>
+
+      {/* Default route */}
+      <Route
+        path="/"
+        element={<Navigate to="/admin/dashboard" replace />}
+      />
+
+      {/* Admin Login */}
+      <Route path="/admin/login" element={<AdminLogin />} />
+
+      {/* Admin Layout */}
+      <Route path="/admin" element={<AdminLayout />}>
+
+        <Route
+          index
+          element={<Navigate to="dashboard" replace />}
+        />
+
+        <Route path="dashboard" element={<Dashboard />} />
+
+        <Route path="users" element={<UsersManagement />} />
+
+        <Route path="notifications" element={<Notifications />} />
+
+        <Route path="questions" element={<Questions />} />
+
+      </Route>
+
+      {/* Invalid routes */}
+      <Route
+        path="*"
+        element={<Navigate to="/admin/dashboard" replace />}
+      />
+
+    </Routes>
+  );
 }
 
-export default function AppRoutes() {
-  return <Routes>
-    <Route path="/" element={<HomePage />} />
-    <Route path="/admin/questions" element={<QuestionsPage />} />
-    <Route path="/admin/notifications" element={<NotificationsPage />} />
-    <Route path="*" element={<NotFound />} />
-  </Routes>;
-}
+export default AppRoutes;
