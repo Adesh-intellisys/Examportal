@@ -1,6 +1,5 @@
 {
-<<<<<<< Updated upstream
-  "name": "examprep-web",
+  "name": "examportal-web",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,37 +9,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "lucide-react": "^1.72.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.26.2"
+    "react-native-web": "^0.21.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
     "vite": "^5.4.8"
-=======
-  "name": "examportal",
-  "version": "1.0.0",
-  "main": "node_modules/expo/AppEntry.js",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "start": "expo start",
-    "android": "expo start --android",
-    "web": "expo start --web"
-  },
-  "dependencies": {
-    "expo": "~54.0.0",
-    "expo-status-bar": "~3.0.9",
-    "lucide-react": "^1.72.0",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "react-native": "0.81.4",
-    "react-native-web": "~0.21.0"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^6.3.0",
-    "vite": "^8.3.8"
->>>>>>> Stashed changes
   }
 }

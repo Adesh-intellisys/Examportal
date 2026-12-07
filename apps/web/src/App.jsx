@@ -1,22 +1,10 @@
-<<<<<<< Updated upstream
-import React from "react";
-import { BrowserRouter } from "react-router-dom";
-import AppRoutes from "./routes/AppRoutes.jsx";
-import { AuthProvider } from "./context/AuthContext.jsx";
-
-export default function App() {
-  return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </BrowserRouter>
-=======
 import React, { useEffect, useState } from "react";
-import AdminReports from "./pages/admin/AdminReports";
-import AdminSettings from "./pages/admin/AdminSettings";
+import AdminReports from "./components/admin/AdminReports";
+import AdminSettings from "./components/admin/AdminSettings";
 import Welcome from "./pages/Welcome";
 import AIStudyCoach from "./pages/student/AIStudyCoach";
+import "./styles/global.css";
+import "./styles/App.css";
 
 function getExamFromHash(hash) {
   const queryIndex = hash.indexOf("?");
@@ -27,8 +15,6 @@ function getExamFromHash(hash) {
 
 export default function App() {
   const [route, setRoute] = useState(window.location.hash);
-  // Always show the welcome screen at the start of a browser session. Routes
-  // become active only after the visitor chooses an action on that screen.
   const [hasEnteredSite, setHasEnteredSite] = useState(false);
 
   useEffect(() => {
@@ -67,6 +53,5 @@ export default function App() {
       }}
       onSignUp={() => openCoach()}
     />
->>>>>>> Stashed changes
   );
 }
