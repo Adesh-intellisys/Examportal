@@ -1,9 +1,14 @@
 {
+<<<<<<< Updated upstream
   "name": "@examprep/api",
+=======
+  "name": "@examportal/api",
+>>>>>>> Stashed changes
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+<<<<<<< Updated upstream
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "prisma:generate": "prisma generate",
@@ -24,5 +29,12 @@
   "devDependencies": {
     "nodemon": "latest",
     "prisma": "latest"
+=======
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.5.0"
+>>>>>>> Stashed changes
   }
 }
