@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import WelcomeScreen from '../screens/WelcomeScreen';
-import ReportsScreen from '../components/admin/ReportsScreen';
+import ReportsScreen from '../screens/admin/ReportsScreen';
 import ScannerScreen from '../screens/ScannerScreen';
 
 export default function RootNavigator() {
