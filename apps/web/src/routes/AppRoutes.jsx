@@ -1,18 +1,16 @@
-import React from "react";
-import { Link, Route, Routes } from "react-router-dom";
-import HomePage from "../pages/HomePage.jsx";
-import QuestionsPage from "../components/admin/QuestionsPage.jsx";
-import NotificationsPage from "../components/admin/NotificationsPage.jsx";
+import AdminOrdersPayments from "../components/admin/adminpayment.jsx";
 
-function NotFound() {
-  return <main style={{ padding: 32 }}><h1>Page not found</h1><Link to="/">Return home</Link></main>;
-}
+const pageByPath = {
+  "/": "Payments",
+  "/payments": "Payments",
+  "/admin/payments": "Payments",
+  "/admin/orders-payments": "Payments",
+  "/admin/coupons": "Coupons",
+};
 
 export default function AppRoutes() {
-  return <Routes>
-    <Route path="/" element={<HomePage />} />
-    <Route path="/admin/questions" element={<QuestionsPage />} />
-    <Route path="/admin/notifications" element={<NotificationsPage />} />
-    <Route path="*" element={<NotFound />} />
-  </Routes>;
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  const initialNav = pageByPath[path] ?? "Payments";
+
+  return <AdminOrdersPayments initialNav={initialNav} />;
 }

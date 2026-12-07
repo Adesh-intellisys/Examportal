@@ -1,12 +1,26 @@
 {
-  "name": "examportal-mobile",
-  "private": true,
+  "name": "examprep-admin-mobile",
   "version": "1.0.0",
-  "main": "index.ts",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "start": "expo start --port 8081",
+    "start:8082": "expo start --port 8082",
+    "android": "expo start --android --port 8081",
+    "ios": "expo start --ios --port 8081",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.1.1",
+    "expo": "~58.1.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "^0.21.4"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~5.9.3"
   }
 }

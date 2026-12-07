@@ -1,13 +1,10 @@
 {
   "expo": {
-    "name": "Examportal",
-    "slug": "examportal",
+    "name": "ExamPrep Admin",
+    "slug": "examprep-admin-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "splash": { "resizeMode": "contain", "backgroundColor": "#F8F7FF" },
-    "ios": { "supportsTablet": true },
-    "android": { "adaptiveIcon": { "backgroundColor": "#F8F7FF" } },
-    "web": { "bundler": "metro" }
+    "newArchEnabled": true
   }
 }
