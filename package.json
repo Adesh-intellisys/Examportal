@@ -4,11 +4,12 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "web": "expo start --web",
-    "web:dev": "npm --prefix apps/web run dev",
-    "web:build": "npm --prefix apps/web run build",
+    "start": "npm run mobile",
+    "mobile": "npm run start --prefix apps/mobile",
+    "android": "npm run android --prefix apps/mobile",
+    "web": "npm run dev --prefix apps/web",
+    "web:dev": "npm run dev --prefix apps/web",
+    "web:build": "npm run build --prefix apps/web",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
