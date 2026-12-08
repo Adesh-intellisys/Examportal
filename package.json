@@ -1,0 +1,32 @@
+{
+  "name": "examportal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "apps/mobile/appEntry.js",
+  "scripts": {
+    "start": "npm --prefix apps/mobile run start",
+    "android": "npm --prefix apps/mobile run android",
+    "ios": "npm --prefix apps/mobile run ios",
+    "web": "npm --prefix apps/mobile run web",
+    "dev": "vite",
+    "build": "vite",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~58.0.17",
+    "@vitejs/plugin-react": "^4.3.4",
+    "expo": "^58.0.0",
+    "lucide-react-native": "^1.73.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-svg": "15.16.0",
+    "react-native-web": "^0.21.2",
+    "vite": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  }
+}
