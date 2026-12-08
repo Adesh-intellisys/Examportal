@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 import React from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import HomePage from "../pages/HomePage.jsx";
@@ -15,4 +16,87 @@ export default function AppRoutes() {
     <Route path="/admin/notifications" element={<NotificationsPage />} />
     <Route path="*" element={<NotFound />} />
   </Routes>;
+=======
+import { Routes, Route, Navigate } from "react-router-dom";
+import StudentLayout from "../layouts/student/StudentLayout";
+
+import Dashboard from "../pages/student/Dashboard";
+import Profile from "../pages/student/profile/Profile";
+import Results from "../pages/student/results/Results";
+import Notifications from "../pages/student/notifications/Notifications";
+import Settings from "../pages/student/settings/Settings";
+import ComingSoon from "../components/layout/Comingsoon";
+
+const placeholder = (icon, title, description) => (
+  <ComingSoon icon={icon} title={title} description={description} />
+);
+
+const studentRoutes = [
+  { path: "dashboard", element: <Dashboard /> },
+  { path: "profile", element: <Profile /> },
+  { path: "exam-selection", element: placeholder("🎓", "Choose Your Exam", "Select an exam and start your preparation.") },
+  { path: "jee-main", element: placeholder("🏆", "JEE Main", "Your JEE Main preparation dashboard is coming soon.") },
+  { path: "jee-advanced", element: placeholder("🎓", "JEE Advanced", "Your JEE Advanced preparation dashboard is coming soon.") },
+  { path: "neet", element: placeholder("🩺", "NEET", "Your NEET preparation dashboard is coming soon.") },
+  { path: "cet-pcm", element: placeholder("🏛️", "CET PCM", "Your CET PCM preparation dashboard is coming soon.") },
+  { path: "cet-pcb", element: placeholder("🧪", "CET PCB", "Your CET PCB preparation dashboard is coming soon.") },
+  { path: "fmge", element: placeholder("🩻", "FMGE", "Your FMGE preparation dashboard is coming soon.") },
+
+  {
+    path: "subject-tests",
+    element: placeholder("📚", "Subject Tests", "Practise chapter-wise and subject-wise tests."),
+  },
+  {
+    path: "mock-tests",
+    element: placeholder("📝", "Mock Tests", "Full-length mock tests that feel like the real exam."),
+  },
+  {
+    path: "practice",
+    element: placeholder("❓", "Practice Questions", "Solve topic-wise questions and track your accuracy."),
+  },
+  {
+    path: "online-exam",
+    element: placeholder("💻", "Online Exam", "Take your scheduled exam online."),
+  },
+  {
+    path: "history",
+    element: placeholder("🕒", "History", "See all the tests you have attempted."),
+  },
+
+  { path: "schedule-exam", element: placeholder("🗓️", "Schedule Exam", "Plan and book an upcoming exam.") },
+  { path: "my-schedule", element: placeholder("📅", "My Schedule", "Your upcoming tests and study plans will appear here.") },
+  { path: "results", element: <Results /> },
+  { path: "bookmarks", element: placeholder("🔖", "Notes & Bookmarks", "Your saved notes and bookmarked questions will appear here.") },
+  { path: "notifications", element: <Notifications /> },
+  { path: "subscriptions", element: placeholder("👑", "Subscriptions", "Manage your study plan and subscription.") },
+  { path: "offers", element: placeholder("🎁", "Offers", "Available study plan offers will appear here.") },
+  { path: "checkout", element: placeholder("🛒", "Checkout", "Review your order before checkout.") },
+  { path: "payment", element: placeholder("💳", "Payment", "Complete your plan payment securely.") },
+  { path: "payment-success", element: placeholder("✅", "Payment Successful", "Your payment was completed successfully.") },
+  { path: "payment-failure", element: placeholder("⚠️", "Payment Failed", "Please try your payment again.") },
+  { path: "payment-history", element: placeholder("📜", "Payment History", "Your past payments will appear here.") },
+  { path: "settings", element: <Settings /> },
+];
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/student/dashboard" replace />} />
+
+      <Route path="/login" element={placeholder("👋", "Welcome Back", "Sign-in will be available soon.")} />
+      <Route path="/signup" element={placeholder("🎓", "Create Your Account", "Student registration will be available soon.")} />
+      <Route path="/forgot-password" element={placeholder("🔐", "Reset Password", "Password recovery will be available soon.")} />
+      <Route path="/reset-password" element={placeholder("🔑", "Set a New Password", "Password reset will be available soon.")} />
+
+      <Route path="/student" element={<StudentLayout />}>
+        <Route index element={<Navigate to="dashboard" replace />} />
+        {studentRoutes.map((route) => (
+          <Route key={route.path} path={route.path} element={route.element} />
+        ))}
+      </Route>
+
+      <Route path="*" element={<Navigate to="/student/dashboard" replace />} />
+    </Routes>
+  );
+>>>>>>> Stashed changes
 }
