@@ -3,8 +3,8 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import "./styles/global.css";
-import "./styles/subscriptions.css";
-import "./styles/exams.css";
+import "./styles/admin-subscriptions.css";
+import "./styles/admin-exams.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
