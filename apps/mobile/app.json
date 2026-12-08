@@ -1,13 +1,24 @@
 {
   "expo": {
+<<<<<<< HEAD
     "name": "Examportal",
+=======
+    "name": "ExamPortal",
+>>>>>>> main
     "slug": "examportal",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+<<<<<<< HEAD
     "splash": { "resizeMode": "contain", "backgroundColor": "#F8F7FF" },
     "ios": { "supportsTablet": true },
     "android": { "adaptiveIcon": { "backgroundColor": "#F8F7FF" } },
     "web": { "bundler": "metro" }
+=======
+    "newArchEnabled": true,
+    "plugins": [
+      "@react-native-community/datetimepicker"
+    ]
+>>>>>>> main
   }
 }

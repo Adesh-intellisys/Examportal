@@ -1,7 +1,12 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> main
 {
   "name": "examportal",
   "version": "1.0.0",
   "private": true,
+<<<<<<< HEAD
   "main": "index.js",
   "scripts": {
     "start": "expo start",
@@ -27,5 +32,21 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
+=======
+  "workspaces": [
+    "apps/mobile",
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "mobile": "npm run start --workspace=@examportal/mobile",
+    "mobile:web": "npm run start:web --workspace=@examportal/mobile",
+    "web": "npm run dev --workspace=@examportal/web -- --host 0.0.0.0 --port 5173",
+    "api": "npm run dev --workspace=@examportal/api",
+    "start:all": "concurrently -k -n WEB,MOBILE,API \"npm run web\" \"npm run mobile\" \"npm run api\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+>>>>>>> main
   }
 }

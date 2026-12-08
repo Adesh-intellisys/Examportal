@@ -1,10 +1,15 @@
 {
+<<<<<<< HEAD
   "name": "@examprep/api",
+=======
+  "name": "@examportal/api",
+>>>>>>> main
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "nodemon src/server.js",
+<<<<<<< HEAD
     "start": "node src/server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev"
@@ -26,3 +31,17 @@
     "prisma": "latest"
   }
 }
+=======
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "mysql2": "^3.15.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}
+>>>>>>> main
