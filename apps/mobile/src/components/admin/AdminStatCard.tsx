@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { ToneName, colors, tones } from "../../theme/colors";
 import { formatINR } from "../../utils/format";
-import FadeInView from "../common/FadeInView";
+import { FadeInView } from "../common/common";
 
 // "₹4,85,000" -> { prefix: "₹", num: 485000, suffix: "" }
 function parse(value: string | number) {

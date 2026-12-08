@@ -1,9 +1,8 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import AdminHeader from "../components/layout/AdminHeader";
-import ManageExamsScreen from "../screens/admin/ManageExamsScreen";
-import SubscriptionsScreen from "../screens/admin/SubscriptionsScreen";
-import AllSubscriptionsScreen from "../screens/admin/AllSubscriptionsScreen";
+import ExamScreen from "../screens/admin/Exam";
+import SubscriptionScreen, { AllSubscriptionsScreen } from "../screens/admin/Subscription";
 
 const Stack = createNativeStackNavigator();
 
@@ -22,8 +21,8 @@ export default function RootNavigator() {
           ),
         }}
       >
-        <Stack.Screen name="ManageExams" component={ManageExamsScreen} />
-        <Stack.Screen name="Subscriptions" component={SubscriptionsScreen} />
+        <Stack.Screen name="ManageExams" component={ExamScreen} />
+        <Stack.Screen name="Subscriptions" component={SubscriptionScreen} />
         <Stack.Screen name="AllSubscriptions" component={AllSubscriptionsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
