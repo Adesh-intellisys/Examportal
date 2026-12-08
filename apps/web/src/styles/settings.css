@@ -1,0 +1,442 @@
+/* =========================================================
+   EXAM HUB SETTINGS - EXTRA COMPACT RIGHT SIDE
+   Hero, Left Navigation and Achievement card are unchanged.
+   ========================================================= */
+
+/* Right-side section header */
+.settings-section-head {
+  padding: 9px 12px !important;
+  gap: 9px !important;
+  margin-bottom: 10px !important;
+  border-radius: 13px !important;
+}
+
+.settings-section-icon {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+}
+
+.settings-section-head h2 {
+  font-size: 17px !important;
+}
+
+.settings-section-head p {
+  font-size: 12px !important;
+  margin-top: 2px !important;
+}
+
+/* Right-side card wrapper */
+.settings-section-body:not(:has(.settings-account)) {
+  padding: 10px !important;
+  border-radius: 16px !important;
+}
+
+/* Account information card */
+.settings-account {
+  gap: 10px !important;
+}
+
+.settings-account-information,
+.settings-activity {
+  border-radius: 15px !important;
+}
+
+.settings-account-information > header {
+  min-height: 58px !important;
+  padding: 9px 12px !important;
+  gap: 9px !important;
+}
+
+.settings-header-icon {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+}
+
+.settings-account-information h3 {
+  font-size: 16px !important;
+}
+
+.settings-account-information header p {
+  font-size: 12px !important;
+  margin-top: 2px !important;
+}
+
+/* Edit profile */
+.settings-edit-button {
+  min-height: 32px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+}
+
+.settings-edit-actions {
+  gap: 6px !important;
+}
+
+/* Profile information */
+.settings-profile-details {
+  grid-template-columns: 75px minmax(0, 1fr) !important;
+  gap: 12px !important;
+  padding: 12px 13px 4px !important;
+}
+
+.settings-avatar {
+  width: 72px !important;
+  height: 72px !important;
+}
+
+.settings-avatar-badge {
+  width: 25px !important;
+  height: 25px !important;
+}
+
+.settings-fields {
+  gap: 5px !important;
+}
+
+.settings-fields > div {
+  padding: 3px 8px !important;
+}
+
+.settings-fields dt {
+  font-size: 11px !important;
+}
+
+.settings-fields dd {
+  font-size: 13px !important;
+}
+
+/* Account status */
+.settings-status-row {
+  margin: 4px 12px 0 !important;
+  padding: 8px 0 10px !important;
+}
+
+.settings-status-row h4 {
+  font-size: 15px !important;
+}
+
+.settings-active-badge {
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+}
+
+/* Academic and Joined cards */
+.settings-tiles {
+  gap: 10px !important;
+}
+
+.settings-tile {
+  min-height: 62px !important;
+  padding: 8px 10px !important;
+  gap: 10px !important;
+  border-radius: 12px !important;
+}
+
+.settings-tile-icon {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 20px !important;
+  border-radius: 10px !important;
+}
+
+.settings-tile strong {
+  font-size: 14px !important;
+}
+
+.settings-tile small {
+  font-size: 11px !important;
+}
+
+.settings-tile-arrow {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* Recent activity */
+.settings-activity > header {
+  padding: 9px 12px !important;
+  gap: 9px !important;
+}
+
+.settings-activity-icon {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+}
+
+.settings-activity h3 {
+  font-size: 16px !important;
+}
+
+.settings-activity header p {
+  font-size: 11px !important;
+  margin-top: 2px !important;
+}
+
+.settings-viewall-button {
+  min-height: 30px !important;
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+}
+
+.settings-activity-row {
+  min-height: 42px !important;
+  padding: 6px 12px !important;
+  gap: 8px !important;
+  font-size: 12px !important;
+}
+
+.settings-activity-name {
+  font-size: 12px !important;
+  gap: 8px !important;
+}
+
+.settings-activity-dot {
+  width: 25px !important;
+  height: 25px !important;
+}
+
+.settings-activity-time {
+  font-size: 11px !important;
+}
+
+.settings-pill {
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+}
+
+/* Privacy, Notifications and Security cards */
+.settings-options {
+  gap: 8px !important;
+}
+
+.settings-toggle-row {
+  min-height: 56px !important;
+  padding: 9px 11px !important;
+  gap: 10px !important;
+  border-radius: 11px !important;
+}
+
+.settings-toggle-copy {
+  gap: 3px !important;
+}
+
+.settings-toggle-copy strong {
+  font-size: 13px !important;
+}
+
+.settings-toggle-copy small {
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+
+/* Compact switch */
+.settings-switch {
+  width: 40px !important;
+  height: 23px !important;
+}
+
+.settings-switch::after {
+  width: 17px !important;
+  height: 17px !important;
+}
+
+.settings-toggle-row input:checked + .settings-switch::after {
+  transform: translateX(17px) !important;
+}
+
+/* Password form */
+.settings-password-form {
+  max-width: none !important;
+  gap: 9px !important;
+}
+
+.settings-password-form label {
+  gap: 4px !important;
+  font-size: 13px !important;
+}
+
+.settings-password-input-wrap {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+}
+
+.settings-password-form .settings-password-input-wrap input {
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 7px 40px 7px 10px !important;
+  font-size: 13px !important;
+  border-radius: 8px !important;
+}
+
+.settings-password-eye {
+  position: absolute !important;
+  top: 50% !important;
+  right: 8px !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 26px !important;
+  height: 26px !important;
+  padding: 0 !important;
+  transform: translateY(-50%) !important;
+  color: #65738b !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+}
+
+.settings-password-eye:hover {
+  color: #5535cb !important;
+  background: #eeedff !important;
+}
+
+.settings-password-form .settings-primary-button {
+  justify-self: stretch !important;
+  min-height: 38px !important;
+  padding: 7px 12px !important;
+  font-size: 13px !important;
+  border-radius: 9px !important;
+}
+
+/* Security device list */
+.settings-device-heading {
+  margin: 12px 2px 8px !important;
+}
+
+.settings-device-heading h3 {
+  font-size: 14px !important;
+}
+
+.settings-device-heading p {
+  font-size: 11px !important;
+}
+
+.settings-device-heading > span {
+  padding: 5px 9px !important;
+  font-size: 11px !important;
+}
+
+.settings-device-list {
+  gap: 8px !important;
+}
+
+.settings-device {
+  min-height: 48px !important;
+  padding: 8px 10px !important;
+  gap: 9px !important;
+  border-radius: 10px !important;
+}
+
+.settings-device-icon {
+  width: 32px !important;
+  height: 32px !important;
+  font-size: 17px !important;
+}
+
+.settings-device small {
+  font-size: 11px !important;
+}
+
+.settings-device > button {
+  padding: 6px 9px !important;
+  font-size: 11px !important;
+}
+
+/* Form feedback */
+.settings-form-message {
+  padding: 7px 9px !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+}
+
+/* Tablet layout */
+@media (max-width: 1024px) {
+  .settings-profile-details {
+    grid-template-columns: 65px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding: 10px !important;
+  }
+
+  .settings-avatar {
+    width: 62px !important;
+    height: 62px !important;
+  }
+
+  .settings-fields {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+
+  .settings-fields > div {
+    padding: 0 !important;
+    border-left: none !important;
+  }
+
+  .settings-tiles {
+    grid-template-columns: 1fr !important;
+  }
+
+  .settings-activity-row {
+    grid-template-columns: 1fr auto !important;
+    gap: 4px 8px !important;
+    padding: 8px 10px !important;
+  }
+
+  .settings-activity-time {
+    grid-row: 2 !important;
+    grid-column: 1 !important;
+    padding-left: 33px !important;
+  }
+
+  .settings-activity-status {
+    grid-row: 1 / span 2 !important;
+    grid-column: 2 !important;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .settings-section-head h2 {
+    font-size: 15px !important;
+  }
+
+  .settings-section-head p {
+    font-size: 11px !important;
+  }
+
+  .settings-toggle-row {
+    min-height: 52px !important;
+    padding: 8px 10px !important;
+  }
+
+  .settings-account-information > header {
+    padding: 8px 10px !important;
+  }
+
+  .settings-account-information h3 {
+    font-size: 15px !important;
+  }
+
+  .settings-edit-button {
+    min-height: 30px !important;
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+  }
+
+  .settings-activity > header {
+    padding: 8px 10px !important;
+  }
+
+  .settings-activity h3 {
+    font-size: 14px !important;
+  }
+
+  .settings-viewall-button {
+    min-height: 28px !important;
+    padding: 4px 8px !important;
+  }
+}
