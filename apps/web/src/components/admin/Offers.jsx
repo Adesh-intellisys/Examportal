@@ -5,7 +5,7 @@ import {
   Home, LogOut, Menu, Pencil, Plus, Search, Settings, ShieldCheck, Tag, Ticket,
   Trash2, Users, X, BellRing,
 } from "lucide-react";
-import "../../styles/adminoffer.css";
+import "../../styles/admin-offers.css";
 
 const initialOffers = [
   { id: 1, title: "TIME", exam: "All Exams", plan: "Basic Plan", discount: 20, startsOn: "2026-10-01", endsOn: "2026-12-31", status: "Active", coupon: "NEW20" },
@@ -169,3 +169,4 @@ export default function HomePage() {
     {isFormOpen && <OfferForm offer={formOffer} onClose={() => { setIsFormOpen(false); setFormOffer(null); }} onSave={saveOffer} />}
   </div>;
 }
+
