@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Alert, Modal, Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import CouponsScreen from "./src/screens/admin/CouponsScreen";
-import OrdersPaymentsScreen from "./src/screens/admin/OrdersPaymentsScreen";
+import CouponsScreen from "./src/screens/admin/AdminCouponsScreen";
+import OrdersPaymentsScreen from "./src/screens/admin/AdminPaymentScreen";
 
 type AdminPage = "Dashboard" | "Users" | "Exams" | "Subscriptions" | "Free Exam Policy" | "Coupons" | "Reports" | "Payments" | "Notifications" | "Settings" | "Support";
 type NavItem = { label: AdminPage; icon: keyof typeof Ionicons.glyphMap };
