@@ -298,7 +298,7 @@ body { background: var(--bg); }
 .step-item.current .step-circle { transform: scale(1.12); box-shadow: 0 10px 24px rgba(105, 87, 255, 0.45); }
 .step-item.current .step-circle::after { content: ""; position: absolute; inset: -6px; border: 2px solid var(--purple); border-radius: 50%; opacity: 0; animation: pulseRing 1.8s ease-out infinite; }
 
-.step-label { color: var(--navy); text-align: center; font-size: 50px; font-weight: 600; white-space: nowrap; transition: color 0.3s ease; }
+.step-label { color: var(--navy); text-align: center; font-size: 16px; font-weight: 600; white-space: nowrap; transition: color 0.3s ease; }
 .step-item.current .step-label { color: var(--purple-deep); font-weight: 800; }
 
 .step-connector { position: relative; flex: 1; height: 3px; min-width: 8px; margin: 25px 10px 0; overflow: hidden; border-radius: 3px; background: #D9D3F7; animation: fadeIn 0.6s ease 0.7s both; }

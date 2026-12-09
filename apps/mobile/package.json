@@ -1,15 +1,5 @@
+
 {
-<<<<<<< HEAD
-  "name": "examportal-mobile",
-  "private": true,
-  "version": "1.0.0",
-  "main": "index.ts",
-  "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
-=======
   "name": "@examportal/mobile",
   "version": "1.0.0",
   "private": true,
@@ -18,7 +8,8 @@
     "start": "expo start",
     "start:web": "expo start --web --port 8082",
     "start:all": "expo start --port 8082",
-    "android": "expo start --android"
+    "android": "expo start --android",
+    "ios": "expo start --ios"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -33,6 +24,5 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
->>>>>>> main
   }
 }
