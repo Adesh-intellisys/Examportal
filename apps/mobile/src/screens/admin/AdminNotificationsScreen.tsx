@@ -62,7 +62,7 @@ const textScale = StyleSheet.create({
   title: { fontSize: 29 }, subtitle: { fontSize: 14, lineHeight: 21 }, buttonText: { fontSize: 12 }, primary: { minHeight: 44, paddingHorizontal: 14, borderRadius: 9, backgroundColor: "#2563eb" },
   statGlyph: { fontSize: 20, fontWeight: "700" }, statLabel: { fontSize: 11 }, statValue: { fontSize: 24 },
   panelTitle: { fontSize: 17 }, panelSubtitle: { fontSize: 11, lineHeight: 17 }, countChip: { fontSize: 10 },
-  filterLabel: { fontSize: 10 }, cardIndex: { fontSize: 10 }, badgeText: { fontSize: 10 },
+  filterLabel: { fontSize: 10 }, pillText: { fontSize: 12 }, cardIndex: { fontSize: 10 }, badgeText: { fontSize: 10 },
   cardTitle: { fontSize: 15, lineHeight: 21 }, cardMessage: { fontSize: 12, lineHeight: 18 },
   audience: { fontSize: 10 }, metaText: { fontSize: 10 },
 });

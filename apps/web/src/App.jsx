@@ -1,12 +1,7 @@
 import React from "react";
 import { BrowserRouter } from "react-router-dom";
-<<<<<<< Updated upstream
-import AppRoutes from "./routes/AppRoutes.jsx";
-import { AuthProvider } from "./context/AuthContext.jsx";
-=======
 import AppRoutes from "./routes/AppRoutes";
 import { AuthProvider } from "./context/AuthContext";
->>>>>>> Stashed changes
 
 export default function App() {
   return (
@@ -16,8 +11,4 @@ export default function App() {
       </AuthProvider>
     </BrowserRouter>
   );
-<<<<<<< Updated upstream
 }
-=======
-}
->>>>>>> Stashed changes

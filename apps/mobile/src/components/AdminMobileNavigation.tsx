@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   currentPage: { flex: 1 },
   currentPageText: { color: "#b8c5dd", fontSize: 12, fontWeight: "600" },
   drawerLayer: { flex: 1, flexDirection: "row", backgroundColor: "#06122999" },
-  scrim: { ...StyleSheet.absoluteFillObject },
+  scrim: { ...StyleSheet.absoluteFill },
   drawer: { width: 292, maxWidth: "84%", height: "100%", alignSelf: "stretch", paddingHorizontal: 16, paddingTop: 10, backgroundColor: "#07152d", borderRightWidth: 1, borderRightColor: "#213354", elevation: 18 },
   drawerBrand: { minHeight: 76, flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: "#1b2b49" },
   drawerMenu: { flex: 1 },
