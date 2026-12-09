@@ -1,6 +1,5 @@
 {
   "expo": {
-<<<<<<< Updated upstream
     "name": "Examportal",
     "slug": "examportal",
     "version": "1.0.0",
@@ -12,12 +11,3 @@
     "web": { "bundler": "metro" }
   }
 }
-=======
-    "name": "Exam Hub",
-    "slug": "exam-hub",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "web": { "bundler": "metro" }
-  }
-}
->>>>>>> Stashed changes
