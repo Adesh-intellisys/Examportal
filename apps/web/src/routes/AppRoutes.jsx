@@ -1,18 +1,20 @@
-import { Routes, Route, Navigate } from "react-router-dom";
-import AdminLayout from "../components/layout/AdminLayout.jsx";
-import Exam from "../pages/admin/Exam.jsx";
-import Subscription, { AllSubscriptions } from "../pages/admin/Subscription.jsx";
+import { Route, Routes } from "react-router-dom";
+import HomePage from "../pages/HomePage";
+import Notifications from "../pages/student/notifications/Notifications";
+import BookmarkPage from "../components/student/BookmarkButton";
+import StudentNotification from "../components/student/Studentnotification";
+import Login from "../pages/auth/Login";
+import Signup from "../pages/auth/Signup";
 
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/admin/exams" replace />} />
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<Navigate to="exams" replace />} />
-        <Route path="exams" element={<Exam />} />
-        <Route path="subscriptions" element={<Subscription />} />
-        <Route path="subscriptions/all" element={<AllSubscriptions />} />
-      </Route>
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/bookmarks/:resourceId?" element={<BookmarkPage />} />
+      <Route path="/notifications/:notificationId" element={<Notifications />} />
+      <Route path="/notifications" element={<StudentNotification />} />
+      <Route path="*" element={<HomePage />} />
     </Routes>
   );
 }

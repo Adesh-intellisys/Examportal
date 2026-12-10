@@ -1,264 +1,622 @@
-import React, { useMemo, useState } from "react";
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import React from "react";
+import {
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
-type Nav = { navigate: (screen: string) => void };
-type Props = { navigation?: Nav };
+const colors = {
+  background: "#FBFCF8",
+  ink: "#172B2A",
+  muted: "#687977",
+  green: "#176B5B",
+  lime: "#D9F078",
+  line: "#E8EDE5",
+  paleGreen: "#EDF3DF",
+  white: "#FFFFFF",
+};
 
-const C = { purple: "#7a4a9c", lav: "#a79bea", bg: "#f1eef6", ink: "#1f1b2e", mut: "#6b6880", blue: "#3b5bff" };
-
-// Replace with API data (examService, scheduleService, ...).
-const EXAMS = [
-  { name: "JEE", sub: "IIT - JEE Preparation", icon: "🎓", bg: "#e3dcfa", btn: "#6a3fd1", screen: "ExamSelection" },
-  { name: "NEET", sub: "Medical Entrance Preparation", icon: "🩺", bg: "#d6f3e0", btn: "#18b85a", screen: "ExamSelection" },
-  { name: "CET", sub: "State Entrance Preparation", icon: "🏆", bg: "#ffe6cf", btn: "#ff6a00", screen: "ExamSelection" },
-];
-const STATUS = [
-  { label: "Upcoming", value: 2, icon: "📅", bg: "#ffe6cf" },
-  { label: "Ongoing", value: 1, icon: "⭐", bg: "#dbe5ff" },
-  { label: "Completed", value: 5, icon: "✅", bg: "#d6f3e0" },
-  { label: "Cancelled", value: 0, icon: "❌", bg: "#fde0ee" },
-];
-const QUICK = [
-  { label: "Subject Tests", icon: "📘", bg: "#e6e0fb", screen: "ExamSelection" },
-  { label: "Mock Tests", icon: "📝", bg: "#dbe9ff", screen: "ExamSelection" },
-  { label: "Practice", icon: "❓", bg: "#d8f5e3", screen: "ExamSelection" },
-  { label: "History", icon: "🕒", bg: "#fff3c4", screen: "Results" },
-  { label: "Results", icon: "📊", bg: "#fde0ee", screen: "Results" },
-  { label: "Bookmarks", icon: "🔖", bg: "#efe0ff", screen: "Bookmarks" },
-  { label: "Settings", icon: "⚙️", bg: "#e5e7eb", screen: "Settings" },
-];
-const UPCOMING = { title: "JEE Main Mock Test 01", date: "15 Oct 2026", duration: "180 minutes", questions: "100 questions" };
-const SUB = { plan: "Premium Plan", validTill: "15 Nov 2026", active: true, perks: ["Full Mock Tests", "Practice Questions", "Expert Support"] };
-const EXAM_DAYS = ["2026-10-15"];
-
-function Calendar() {
-  const [cursor, setCursor] = useState(() => new Date());
-  const y = cursor.getFullYear();
-  const m = cursor.getMonth();
-  const now = new Date();
-
-  const cells = useMemo<(number | null)[]>(() => {
-    const first = new Date(y, m, 1).getDay();
-    const total = new Date(y, m + 1, 0).getDate();
-    return [...Array<null>(first).fill(null), ...Array.from({ length: total }, (_, i) => i + 1)];
-  }, [y, m]);
-
-  const iso = (d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  const move = (n: number) => setCursor(new Date(y, m + n, 1));
+export default function HomeScreen({ navigation }: any) {
+  const goTo = (screen: string) => {
+    navigation?.navigate?.(screen);
+  };
 
   return (
-    <View style={s.card}>
-      <View style={s.rowBetween}>
-        <View>
-          <Text style={s.h3}>Calendar</Text>
-          <Text style={s.muted}>{cursor.toLocaleString("en-US", { month: "long", year: "numeric" })}</Text>
-        </View>
-        <View style={{ flexDirection: "row", gap: 14 }}>
-          <Pressable accessibilityLabel="Previous month" onPress={() => move(-1)}><Text style={s.arrow}>‹</Text></Pressable>
-          <Pressable accessibilityLabel="Next month" onPress={() => move(1)}><Text style={s.arrow}>›</Text></Pressable>
-        </View>
-      </View>
-      <View style={s.calGrid}>
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-          <Text key={`h${i}`} style={s.calHead}>{d}</Text>
-        ))}
-        {cells.map((d, i) => {
-          const today = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
-          const exam = d !== null && EXAM_DAYS.includes(iso(d));
-          return (
-            <View key={i} style={s.calCell}>
-              {d !== null && (
-                <View style={[s.calDay, today && { backgroundColor: C.purple }, exam && s.calExam]}>
-                  <Text style={[s.calText, today && { color: "#fff" }]}>{d}</Text>
-                </View>
-              )}
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" />
+
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.brand}
+            activeOpacity={0.8}
+            onPress={() => goTo("Home")}
+          >
+            <View style={styles.brandMark}>
+              <Text style={styles.brandLetter}>E</Text>
             </View>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
+            <Text style={styles.brandName}>examportal</Text>
+          </TouchableOpacity>
 
-export default function DashboardScreen({ navigation }: Props) {
-  const go = (screen: string) => navigation?.navigate(screen);
-  const name = "Vedika Sapkal"; // replace with useAuth().user?.name
-
-  return (
-    <SafeAreaView style={s.safe}>
-      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        {/* top bar */}
-        <View style={s.top}>
-          <View style={s.search}>
-            <Text>☰</Text>
-            <TextInput placeholder="Hinted search text" placeholderTextColor={C.mut} style={s.searchInput} />
-          </View>
-          <Pressable accessibilityLabel="Notifications" onPress={() => go("Notifications")}>
-            <Text style={s.bell}>🔔</Text>
-          </Pressable>
-          <Pressable style={s.avatar} accessibilityLabel="Profile" onPress={() => go("Profile")}>
-            <Text style={s.avatarText}>{name[0]}</Text>
-          </Pressable>
+          <TouchableOpacity
+            style={styles.headerButton}
+            activeOpacity={0.8}
+            onPress={() => goTo("Login")}
+          >
+            <Text style={styles.headerButtonText}>Log in</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* hero */}
-        <View style={s.hero}>
-          <View style={{ flex: 1 }}>
-            <Text style={s.heroTitle}>Hello, {name} 👋</Text>
-            <Text style={s.heroSub}>Welcome back! Keep learning, keep growing. Your future is in your hands!</Text>
+        <View style={styles.hero}>
+          <View style={styles.eyebrow}>
+            <View style={styles.eyebrowDot} />
+            <Text style={styles.eyebrowText}>YOUR NEXT CHAPTER STARTS HERE</Text>
           </View>
-          <Text style={{ fontSize: 48 }}>👨‍💻</Text>
-        </View>
 
-        {/* choose exam */}
-        <View style={s.card}>
-          <Text style={s.h3}>Choose Your Exam</Text>
-          <Text style={s.muted}>Select your target exam and start your preparation</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingTop: 12 }}>
-            {EXAMS.map((e) => (
-              <View key={e.name} style={[s.examTile, { backgroundColor: e.bg }]}>
-                <Text style={{ fontSize: 30 }}>{e.icon}</Text>
-                <Text style={s.bold}>{e.name}</Text>
-                <Text style={[s.muted, { textAlign: "center" }]}>{e.sub}</Text>
-                <Pressable style={[s.pillBtn, { backgroundColor: e.btn }]} onPress={() => go(e.screen)}>
-                  <Text style={s.pillBtnText}>Start Now →</Text>
-                </Pressable>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
+          <Text style={styles.title}>
+            Prepare with{"\n"}
+            <Text style={styles.titleAccent}>confidence.</Text>
+          </Text>
 
-        {/* upcoming */}
-        <View style={s.card}>
-          <View style={s.rowBetween}>
-            <Text style={s.h3}>Upcoming Exam</Text>
-            <Pressable onPress={() => go("MySchedule")}><Text style={s.link}>View All →</Text></Pressable>
-          </View>
-          <View style={s.upBox}>
-            <Text style={s.bold}>📄 {UPCOMING.title}</Text>
-            <View style={s.tag}><Text style={s.tagText}>Upcoming</Text></View>
-            <Text style={s.line}>📅 {UPCOMING.date}</Text>
-            <Text style={s.line}>⏱️ {UPCOMING.duration}</Text>
-            <Text style={s.line}>📋 {UPCOMING.questions}</Text>
-            <Pressable style={[s.pillBtn, { backgroundColor: C.purple, marginTop: 12, alignSelf: "stretch" }]} onPress={() => go("MySchedule")}>
-              <Text style={s.pillBtnText}>View Details</Text>
-            </Pressable>
+          <Text style={styles.description}>
+            A smarter place to prepare for your exams. Practice, track your
+            progress, and move closer to the result you’re working for.
+          </Text>
+
+          <TouchableOpacity
+            style={styles.primaryButton}
+            activeOpacity={0.85}
+            onPress={() => goTo("Signup")}
+          >
+            <Text style={styles.primaryButtonText}>Start preparing</Text>
+            <Text style={styles.primaryButtonArrow}>→</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.loginPrompt}
+            activeOpacity={0.7}
+            onPress={() => goTo("Login")}
+          >
+            <Text style={styles.loginPromptText}>
+              I already have an account
+            </Text>
+          </TouchableOpacity>
+
+          <View style={styles.note}>
+            <View style={styles.checkCircle}>
+              <Text style={styles.check}>✓</Text>
+            </View>
+            <Text style={styles.noteText}>
+              Your preparation, organized in one place
+            </Text>
           </View>
         </View>
 
-        {/* schedule */}
-        <View style={s.card}>
-          <Text style={s.h3}>Schedule Your Exam</Text>
-          <Text style={s.muted}>Plan your study and book your exam</Text>
-          <View style={s.schedRow}>
-            <Pressable style={[s.pillBtn, { backgroundColor: C.blue }]} onPress={() => go("Schedule")}>
-              <Text style={s.pillBtnText}>Schedule Exam →</Text>
-            </Pressable>
-            <Text style={{ fontSize: 40 }}>🗓️</Text>
-          </View>
-        </View>
+        <View style={styles.previewArea}>
+          <View style={styles.previewGlow} />
 
-        <Calendar />
+          <View style={[styles.floatingLabel, styles.labelTop]}>
+            <Text style={styles.labelIcon}>✦</Text>
+            <Text style={styles.labelText}>Small steps. Real progress.</Text>
+          </View>
 
-        {/* status */}
-        <View style={s.card}>
-          <View style={s.rowBetween}>
-            <Text style={s.h3}>Exam Status</Text>
-            <Pressable onPress={() => go("Results")}><Text style={s.link}>View All →</Text></Pressable>
-          </View>
-          <View style={s.statusGrid}>
-            {STATUS.map((t) => (
-              <View key={t.label} style={[s.statusTile, { backgroundColor: t.bg }]}>
-                <Text>{t.icon}</Text>
-                <Text style={s.statusLabel}>{t.label}</Text>
-                <Text style={s.statusVal}>{t.value}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
+          <View style={styles.studyCard}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardKicker}>YOUR STUDY SPACE</Text>
+              <View style={styles.liveDot} />
+            </View>
 
-        {/* quick access */}
-        <View style={s.card}>
-          <Text style={s.h3}>Quick Access</Text>
-          <View style={s.quickGrid}>
-            {QUICK.map((q) => (
-              <Pressable key={q.label} style={[s.quickItem, { backgroundColor: q.bg }]} onPress={() => go(q.screen)}>
-                <Text style={{ fontSize: 24 }}>{q.icon}</Text>
-                <Text style={s.quickText}>{q.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-
-        {/* subscription */}
-        <View style={s.card}>
-          <View style={s.rowBetween}>
-            <Text style={s.h3}>Subscription Status</Text>
-            <Pressable onPress={() => go("Subscriptions")}><Text style={s.link}>View Plan →</Text></Pressable>
-          </View>
-          <View style={s.subBox}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <Text style={{ fontSize: 26 }}>👑</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={s.bold}>{SUB.plan}</Text>
-                <Text style={s.muted}>Valid Till: {SUB.validTill}</Text>
-              </View>
-              <View style={[s.badge, { backgroundColor: SUB.active ? "#18b85a" : "#c0392b" }]}>
-                <Text style={s.badgeText}>{SUB.active ? "Active" : "Expired"}</Text>
+            <View style={styles.progressRing}>
+              <View style={styles.ringInner}>
+                <Text style={styles.progressValue}>72%</Text>
+                <Text style={styles.progressLabel}>PROGRESS</Text>
               </View>
             </View>
-            <View style={s.perks}>
-              {SUB.perks.map((p) => <Text key={p} style={s.muted}>{p}</Text>)}
+
+            <View style={styles.divider} />
+
+            <View style={styles.statsRow}>
+              <View>
+                <Text style={styles.statValue}>24</Text>
+                <Text style={styles.statLabel}>Tests taken</Text>
+              </View>
+              <View style={styles.statDivider} />
+              <View>
+                <Text style={styles.statValue}>08</Text>
+                <Text style={styles.statLabel}>Days to exam</Text>
+              </View>
+            </View>
+
+            <View style={styles.nextStep}>
+              <View style={styles.nextIcon}>
+                <Text style={styles.nextIconText}>↗</Text>
+              </View>
+              <View style={styles.nextCopy}>
+                <Text style={styles.nextTitle}>Keep your momentum</Text>
+                <Text style={styles.nextDescription}>
+                  Your next practice session is ready
+                </Text>
+              </View>
+              <Text style={styles.nextArrow}>→</Text>
             </View>
           </View>
+
+          <View style={[styles.floatingLabel, styles.labelBottom]}>
+            <Text style={styles.labelIcon}>✦</Text>
+            <Text style={styles.labelText}>One focused session at a time</Text>
+          </View>
+        </View>
+
+        <View style={styles.features}>
+          <Text style={styles.sectionEyebrow}>A CLEARER WAY TO PREPARE</Text>
+          <Text style={styles.sectionTitle}>
+            Everything you need to move forward.
+          </Text>
+          <Text style={styles.sectionDescription}>
+            Make your study time count with tools that help you stay focused
+            from your first practice session to exam day.
+          </Text>
+
+          <FeatureCard
+            number="01"
+            icon="✳"
+            title="Practice with purpose"
+            description="Prepare with focused tests and questions designed around your exam goals."
+          />
+          <FeatureCard
+            number="02"
+            icon="↗"
+            title="Understand your progress"
+            description="Review your results and spot the topics that deserve more attention."
+          />
+          <FeatureCard
+            number="03"
+            icon="◷"
+            title="Stay on schedule"
+            description="Keep your upcoming exams and study plans in one clear place."
+          />
+        </View>
+
+        <View style={styles.footer}>
+          <Text style={styles.footerBrand}>examportal</Text>
+          <Text style={styles.footerText}>
+            Make your next step a confident one.
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: C.bg },
-  scroll: { padding: 14, gap: 14 },
-  top: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.purple, borderRadius: 14, padding: 10 },
-  search: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#f4f0f8", borderRadius: 20, paddingHorizontal: 12 },
-  searchInput: { flex: 1, paddingVertical: 8, color: C.ink },
-  bell: { fontSize: 20 },
-  avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  avatarText: { color: C.purple, fontWeight: "700", fontSize: 16 },
-  hero: { backgroundColor: C.lav, borderRadius: 14, padding: 18, flexDirection: "row", alignItems: "center", gap: 8 },
-  heroTitle: { fontSize: 20, fontWeight: "700", color: C.ink },
-  heroSub: { fontSize: 12, color: C.ink, marginTop: 4 },
-  card: { backgroundColor: "#fff", borderRadius: 14, padding: 14, elevation: 2, shadowColor: "#3c2864", shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
-  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
-  h3: { fontSize: 16, fontWeight: "700", color: C.ink },
-  muted: { fontSize: 12, color: C.mut },
-  bold: { fontSize: 14, fontWeight: "700", color: C.ink },
-  link: { color: C.blue, fontWeight: "600", fontSize: 13 },
-  examTile: { width: 150, borderRadius: 12, padding: 12, alignItems: "center", gap: 4 },
-  pillBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, alignItems: "center", marginTop: 6 },
-  pillBtnText: { color: "#fff", fontWeight: "600", fontSize: 13 },
-  upBox: { backgroundColor: "#f8f1fb", borderRadius: 12, padding: 12, gap: 6 },
-  tag: { alignSelf: "flex-start", backgroundColor: "#ffe9b8", borderRadius: 12, paddingHorizontal: 10, paddingVertical: 2 },
-  tagText: { color: "#a76400", fontSize: 11 },
-  line: { fontSize: 13, color: C.ink },
-  schedRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#ece9ff", borderRadius: 12, padding: 12, marginTop: 10 },
-  arrow: { fontSize: 24, color: C.ink },
-  calGrid: { flexDirection: "row", flexWrap: "wrap", marginTop: 8 },
-  calHead: { width: "14.285%", textAlign: "center", fontWeight: "700", fontSize: 12, marginBottom: 4, color: C.ink },
-  calCell: { width: "14.285%", alignItems: "center", paddingVertical: 2 },
-  calDay: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  calExam: { borderWidth: 2, borderColor: "#ff9f1c" },
-  calText: { fontSize: 12, color: C.ink },
-  statusGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  statusTile: { width: "48%", flexDirection: "row", alignItems: "center", gap: 6, padding: 12, borderRadius: 10 },
-  statusLabel: { flex: 1, fontSize: 13, fontWeight: "600", color: C.ink },
-  statusVal: { fontSize: 18, fontWeight: "700", color: C.ink },
-  quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 10 },
-  quickItem: { width: "22%", minWidth: 70, flexGrow: 1, alignItems: "center", paddingVertical: 10, borderRadius: 10, gap: 4 },
-  quickText: { fontSize: 11, fontWeight: "500", color: C.ink, textAlign: "center" },
-  subBox: { backgroundColor: "#e6f6e9", borderRadius: 12, padding: 12 },
-  badge: { borderRadius: 14, paddingHorizontal: 12, paddingVertical: 3 },
-  badgeText: { color: "#fff", fontWeight: "600", fontSize: 12 },
-  perks: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 10 },
+function FeatureCard({
+  number,
+  icon,
+  title,
+  description,
+}: {
+  number: string;
+  icon: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <View style={styles.featureCard}>
+      <View style={styles.featureTop}>
+        <View style={styles.featureIcon}>
+          <Text style={styles.featureIconText}>{icon}</Text>
+        </View>
+        <Text style={styles.featureNumber}>{number}</Text>
+      </View>
+      <Text style={styles.featureTitle}>{title}</Text>
+      <Text style={styles.featureDescription}>{description}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    paddingHorizontal: 22,
+    paddingBottom: 24,
+  },
+  header: {
+    minHeight: 68,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  brand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+  },
+  brandMark: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.green,
+  },
+  brandLetter: {
+    color: colors.white,
+    fontSize: 17,
+    fontWeight: "800",
+  },
+  brandName: {
+    color: colors.ink,
+    fontSize: 17,
+    fontWeight: "800",
+    letterSpacing: -0.5,
+  },
+  headerButton: {
+    paddingVertical: 9,
+    paddingHorizontal: 14,
+  },
+  headerButtonText: {
+    color: colors.green,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  hero: {
+    paddingTop: 42,
+  },
+  eyebrow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  eyebrowDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "#82A93D",
+  },
+  eyebrowText: {
+    color: colors.green,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1.05,
+  },
+  title: {
+    marginTop: 20,
+    color: colors.ink,
+    fontSize: 48,
+    lineHeight: 52,
+    fontWeight: "800",
+    letterSpacing: -2,
+  },
+  titleAccent: {
+    color: colors.green,
+  },
+  description: {
+    marginTop: 15,
+    color: colors.muted,
+    fontSize: 14,
+    lineHeight: 22,
+  },
+  primaryButton: {
+    minHeight: 52,
+    marginTop: 24,
+    paddingHorizontal: 18,
+    borderRadius: 9,
+    backgroundColor: colors.green,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  primaryButtonText: {
+    color: colors.white,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  primaryButtonArrow: {
+    color: colors.white,
+    fontSize: 19,
+  },
+  loginPrompt: {
+    alignSelf: "center",
+    paddingVertical: 15,
+  },
+  loginPromptText: {
+    color: "#53635F",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  note: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    marginTop: 4,
+  },
+  checkCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#E8F1D0",
+  },
+  check: {
+    color: colors.green,
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  noteText: {
+    color: "#73817C",
+    fontSize: 10,
+  },
+  previewArea: {
+    minHeight: 365,
+    marginTop: 30,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  previewGlow: {
+    position: "absolute",
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: "#EDF3DC",
+  },
+  studyCard: {
+    width: "91%",
+    padding: 19,
+    borderWidth: 1,
+    borderColor: "#E5EBDD",
+    borderRadius: 17,
+    backgroundColor: colors.white,
+    shadowColor: "#1B3B31",
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    elevation: 5,
+  },
+  cardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  cardKicker: {
+    color: "#798883",
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  liveDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "#82A93D",
+  },
+  progressRing: {
+    width: 136,
+    height: 136,
+    marginVertical: 20,
+    alignSelf: "center",
+    borderRadius: 68,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.green,
+  },
+  ringInner: {
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.white,
+  },
+  progressValue: {
+    color: colors.ink,
+    fontSize: 30,
+    fontWeight: "800",
+    letterSpacing: -1,
+  },
+  progressLabel: {
+    marginTop: 2,
+    color: "#87948E",
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#EDF0EB",
+  },
+  statsRow: {
+    paddingVertical: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+  },
+  statValue: {
+    color: colors.ink,
+    fontSize: 19,
+    fontWeight: "800",
+  },
+  statLabel: {
+    marginTop: 3,
+    color: "#82908A",
+    fontSize: 9,
+  },
+  statDivider: {
+    width: 1,
+    height: 30,
+    backgroundColor: colors.line,
+  },
+  nextStep: {
+    minHeight: 54,
+    paddingHorizontal: 10,
+    borderRadius: 9,
+    backgroundColor: "#F3F6ED",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+  },
+  nextIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#DFEAC5",
+  },
+  nextIconText: {
+    color: colors.green,
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  nextCopy: {
+    flex: 1,
+  },
+  nextTitle: {
+    color: colors.ink,
+    fontSize: 10,
+    fontWeight: "800",
+  },
+  nextDescription: {
+    marginTop: 3,
+    color: "#78857F",
+    fontSize: 8,
+  },
+  nextArrow: {
+    color: colors.green,
+    fontSize: 16,
+  },
+  floatingLabel: {
+    position: "absolute",
+    zIndex: 2,
+    paddingVertical: 10,
+    paddingHorizontal: 11,
+    borderWidth: 1,
+    borderColor: "#EDF0E9",
+    borderRadius: 9,
+    backgroundColor: colors.white,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    shadowColor: "#1C3931",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  labelTop: {
+    top: 6,
+    right: 0,
+  },
+  labelBottom: {
+    bottom: 4,
+    left: 0,
+  },
+  labelIcon: {
+    color: "#83A742",
+    fontSize: 13,
+  },
+  labelText: {
+    color: "#52625D",
+    fontSize: 9,
+    fontWeight: "700",
+  },
+  features: {
+    paddingTop: 35,
+  },
+  sectionEyebrow: {
+    color: colors.green,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1.1,
+  },
+  sectionTitle: {
+    marginTop: 11,
+    color: colors.ink,
+    fontSize: 29,
+    lineHeight: 35,
+    fontWeight: "800",
+    letterSpacing: -1,
+  },
+  sectionDescription: {
+    marginTop: 11,
+    marginBottom: 19,
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 19,
+  },
+  featureCard: {
+    minHeight: 166,
+    marginBottom: 12,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 12,
+    backgroundColor: colors.white,
+  },
+  featureTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  featureIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.paleGreen,
+  },
+  featureIconText: {
+    color: colors.green,
+    fontSize: 18,
+  },
+  featureNumber: {
+    color: "#A8B1AB",
+    fontSize: 10,
+    fontWeight: "800",
+  },
+  featureTitle: {
+    marginTop: 15,
+    color: colors.ink,
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  featureDescription: {
+    marginTop: 7,
+    color: colors.muted,
+    fontSize: 11,
+    lineHeight: 17,
+  },
+  footer: {
+    paddingTop: 19,
+    marginTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  footerBrand: {
+    color: colors.ink,
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  footerText: {
+    marginTop: 6,
+    color: "#83908A",
+    fontSize: 10,
+  },
 });

@@ -1,21 +1,33 @@
 {
-  "name": "web",
+  "name": "examportal-monorepo",
   "private": true,
   "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
+  "main": "apps/mobile/index.ts",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "apps/mobile",
+    "packages/*"
+  ],
   "dependencies": {
-    "lucide-react": "^0.453.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.27.0"
+    "expo": "~58.1.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.3",
-    "vite": "^5.4.10"
+  "scripts": {
+    "start": "npm --workspace apps/mobile run start",
+    "dev:web": "npm --workspace apps/web run dev",
+    "dev:api": "npm --workspace apps/api run dev",
+    "dev:mobile": "npm --workspace apps/mobile run start",
+    "dev:expo": "npm --workspace apps/mobile run start",
+    "dev:expo:web": "npm --workspace apps/mobile run web",
+    "build:web": "npm --workspace apps/web run build",
+    "typecheck:mobile": "npm --workspace apps/mobile run typecheck"
+  },
+  "allowScripts": {
+    "@prisma/client@5.22.0": true,
+    "@prisma/engines@5.22.0": true,
+    "esbuild@0.21.5": true,
+    "prisma@5.22.0": true
   }
 }
