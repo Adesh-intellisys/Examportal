@@ -1,33 +1,35 @@
 {
-  "name": "examportal-monorepo",
-  "private": true,
+  "name": "examportal",
   "version": "1.0.0",
-  "main": "apps/mobile/index.ts",
-  "workspaces": [
-    "apps/web",
-    "apps/api",
-    "apps/mobile",
-    "packages/*"
-  ],
-  "dependencies": {
-    "expo": "~58.1.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
-  },
+  "private": true,
+  "main": "index.ts",
   "scripts": {
-    "start": "npm --workspace apps/mobile run start",
-    "dev:web": "npm --workspace apps/web run dev",
-    "dev:api": "npm --workspace apps/api run dev",
-    "dev:mobile": "npm --workspace apps/mobile run start",
-    "dev:expo": "npm --workspace apps/mobile run start",
-    "dev:expo:web": "npm --workspace apps/mobile run web",
-    "build:web": "npm --workspace apps/web run build",
-    "typecheck:mobile": "npm --workspace apps/mobile run typecheck"
+    "start": "npm --prefix apps/mobile start",
+    "start:clear": "npm --prefix apps/mobile start -- --clear",
+    "android": "npm --prefix apps/mobile run android",
+    "web": "npm --prefix apps/mobile run web",
+    "web:dev": "npm --prefix apps/web run dev",
+    "web:build": "npm --prefix apps/web run build",
+    "typecheck": "tsc --noEmit"
   },
-  "allowScripts": {
-    "@prisma/client@5.22.0": true,
-    "@prisma/engines@5.22.0": true,
-    "esbuild@0.21.5": true,
-    "prisma@5.22.0": true
+  "dependencies": {
+    "@expo/metro-runtime": "~58.0.15",
+    "@expo/vector-icons": "^15.0.2",
+    "@react-navigation/native": "^7.5.1",
+    "@react-navigation/native-stack": "^7.21.0",
+    "expo": "~58.0.20",
+    "expo-camera": "~58.0.14",
+    "expo-linear-gradient": "~58.0.3",
+    "expo-status-bar": "~58.0.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.10.1",
+    "react-native-screens": "~4.30.0",
+    "react-native-web": "^0.21.4"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
   }
 }

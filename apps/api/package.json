@@ -2,24 +2,28 @@
   "name": "@examportal/api",
   "version": "1.0.0",
   "private": true,
-  "main": "src/server.js",
+  "type": "module",
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy"
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev"
   },
   "dependencies": {
-    "@prisma/client": "^5.21.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.2",
-    "helmet": "^8.0.0",
-    "jsonwebtoken": "^9.0.2",
-    "morgan": "^1.10.0",
-    "prisma": "^5.21.0"
+    "@prisma/client": "latest",
+    "bcryptjs": "latest",
+    "cors": "latest",
+    "dotenv": "latest",
+    "express": "latest",
+    "jsonwebtoken": "latest",
+    "zod": "latest",
+    "@google/genai": "^3.5.0",
+    "@examprep/shared-types": "1.0.0",
+    "@examprep/shared-utils": "1.0.0",
+    "@examprep/shared-validation": "1.0.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "latest",
+    "prisma": "latest"
   }
 }

@@ -1,30 +1,26 @@
-import { NavigationContainer } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import AdminHeader from "../components/layout/AdminHeader";
-import ExamScreen from "../screens/admin/Exam";
-import SubscriptionScreen, { AllSubscriptionsScreen } from "../screens/admin/Subscription";
-
-const Stack = createNativeStackNavigator();
+import React, { useState } from 'react';
+import WelcomeScreen from '../screens/WelcomeScreen';
+import ReportsScreen from '../screens/admin/ReportsScreen';
+import ScannerScreen from '../screens/ScannerScreen';
 
 export default function RootNavigator() {
-  return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="ManageExams"
-        screenOptions={{
-          animation: "fade",
-          header: ({ navigation, route }) => (
-            <AdminHeader
-              navigation={navigation}
-              active={route.name === "ManageExams" ? "exams" : "subscriptions"}
-            />
-          ),
-        }}
-      >
-        <Stack.Screen name="ManageExams" component={ExamScreen} />
-        <Stack.Screen name="Subscriptions" component={SubscriptionScreen} />
-        <Stack.Screen name="AllSubscriptions" component={AllSubscriptionsScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
-  );
+  const [screen, setScreen] = useState<'welcome' | 'reports' | 'scanner'>('welcome');
+
+  if (screen === 'welcome') {
+    return (
+      <WelcomeScreen
+        onGetStarted={() => setScreen('reports')}
+        onLogin={() => setScreen('reports')}
+        onSignUp={() => setScreen('reports')}
+        onSelectExam={() => setScreen('reports')}
+        onScanCode={() => setScreen('scanner')}
+      />
+    );
+  }
+
+  if (screen === 'scanner') {
+    return <ScannerScreen onBack={() => setScreen('welcome')} />;
+  }
+
+  return <ReportsScreen onLogout={() => setScreen('welcome')} />;
 }
