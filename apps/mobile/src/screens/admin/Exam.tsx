@@ -1,7 +1,5 @@
-/* =====================================================
-   EXAM SCREEN (mobile): everything for the Exams screen
-   1. helpers   2. list item   3. form   4. screen
-   ===================================================== */
+
+
 import { ComponentProps, useEffect, useRef, useState } from "react";
 import {
   Animated, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
