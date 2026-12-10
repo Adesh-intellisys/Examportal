@@ -2,34 +2,23 @@
   "name": "examportal",
   "version": "1.0.0",
   "private": true,
-  "main": "index.ts",
+  "main": "apps/mobile/index.ts",
+  "workspaces": [
+    "apps/mobile",
+    "apps/web"
+  ],
   "scripts": {
-    "start": "npm --prefix apps/mobile start",
-    "start:clear": "npm --prefix apps/mobile start -- --clear",
-    "android": "npm --prefix apps/mobile run android",
-    "web": "npm --prefix apps/mobile run web",
-    "web:dev": "npm --prefix apps/web run dev",
-    "web:build": "npm --prefix apps/web run build",
-    "typecheck": "tsc --noEmit"
+    "start:mobile": "npm run start --workspace examprep-mobile",
+    "start:mobile:tunnel": "npm run start:dev-client:tunnel --workspace examprep-mobile",
+    "start:web": "npm run dev --workspace examprep-web",
+    "build:web": "npm run build --workspace examprep-web"
   },
   "dependencies": {
-    "@expo/metro-runtime": "~58.0.15",
-    "@expo/vector-icons": "^15.0.2",
-    "@react-navigation/native": "^7.5.1",
-    "@react-navigation/native-stack": "^7.21.0",
-    "expo": "~58.0.20",
-    "expo-camera": "~58.0.14",
-    "expo-linear-gradient": "~58.0.3",
-    "expo-status-bar": "~58.0.4",
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "@react-native-ml-kit/face-detection": "^2.0.1",
+    "expo": "~58.1.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
     "react-native": "0.88.1",
-    "react-native-safe-area-context": "~5.10.1",
-    "react-native-screens": "~4.30.0",
-    "react-native-web": "^0.21.4"
-  },
-  "devDependencies": {
-    "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
+    "react-native-webview": "14.0.1"
   }
 }

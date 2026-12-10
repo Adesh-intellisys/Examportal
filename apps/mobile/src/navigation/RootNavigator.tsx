@@ -1,26 +1,28 @@
-import React, { useState } from 'react';
-import WelcomeScreen from '../screens/WelcomeScreen';
-import ReportsScreen from '../screens/admin/ReportsScreen';
-import ScannerScreen from '../screens/ScannerScreen';
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import MockTestScreen from "../screens/student/MockTestScreen";
+import ResultsScreen from "../screens/student/ResultsScreen";
+
+export type RootStackParamList = {
+  MockTest: undefined;
+  Results: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
-  const [screen, setScreen] = useState<'welcome' | 'reports' | 'scanner'>('welcome');
-
-  if (screen === 'welcome') {
-    return (
-      <WelcomeScreen
-        onGetStarted={() => setScreen('reports')}
-        onLogin={() => setScreen('reports')}
-        onSignUp={() => setScreen('reports')}
-        onSelectExam={() => setScreen('reports')}
-        onScanCode={() => setScreen('scanner')}
+  return (
+    <Stack.Navigator initialRouteName="MockTest">
+      <Stack.Screen
+        name="MockTest"
+        component={MockTestScreen}
+        options={{ headerShown: false }}
       />
-    );
-  }
-
-  if (screen === 'scanner') {
-    return <ScannerScreen onBack={() => setScreen('welcome')} />;
-  }
-
-  return <ReportsScreen onLogout={() => setScreen('welcome')} />;
+      <Stack.Screen
+        name="Results"
+        component={ResultsScreen}
+        options={{ headerShown: false }}
+      />
+    </Stack.Navigator>
+  );
 }
+

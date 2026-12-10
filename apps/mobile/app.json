@@ -1,35 +1,41 @@
 {
   "expo": {
-    "name": "Examportal",
+    "name": "ExamPortal",
     "slug": "examportal",
     "version": "1.0.0",
+    "scheme": "examportal",
     "orientation": "portrait",
-    "platforms": ["ios", "android", "web"],
     "userInterfaceStyle": "light",
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#F8F7FF"
-    },
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#F8F7FF"
-      }
-    },
     "plugins": [
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Examportal to use the camera to scan QR codes and barcodes.",
-          "recordAudioAndroid": false,
-          "barcodeScannerEnabled": true
+          "cameraPermission": "ExamPortal uses the camera to monitor your presence during mock tests.",
+          "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
+    "ios": {
+      "bundleIdentifier": "com.examportal.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.examportal.app",
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
+    },
     "web": {
       "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bd7acebe-6f97-43d4-8f26-47286927af61"
+      }
     }
   }
 }

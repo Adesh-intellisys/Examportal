@@ -1,20 +1,18 @@
 {
   "expo": {
-    "name": "ExamPrep",
-    "slug": "examprep-mobile",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF"
+    "extra": {
+      "eas": {
+        "projectId": "bd7acebe-6f97-43d4-8f26-47286927af61"
       }
     },
-    "web": {
-      "bundler": "metro"
+    "ios": {
+      "bundleIdentifier": "com.sajagar.examportal",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.sajagar.examportal"
     }
   }
 }
