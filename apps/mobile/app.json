@@ -1,11 +1,12 @@
 
 {
   "expo": {
-    "name": "Examportal",
-    "slug": "examportal",
+    "name": "ExamPrep Admin",
+    "slug": "examprep-admin-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+<<<<<<< HEAD
     "newArchEnabled": true,
     "splash": {
       "resizeMode": "contain",
@@ -25,5 +26,8 @@
     "plugins": [
       "@react-native-community/datetimepicker"
     ]
+=======
+    "newArchEnabled": true
+>>>>>>> origin/shraddha
   }
 }

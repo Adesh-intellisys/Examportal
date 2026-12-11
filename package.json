@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "name": "examportal",
   "version": "1.0.0",
@@ -38,3 +39,6 @@
     "concurrently": "^9.2.1"
   }
 }
+=======
+{}
+>>>>>>> origin/shraddha

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 {
   "name": "@examportal/api",
@@ -18,3 +19,5 @@
     "nodemon": "^3.1.10"
   }
 }
+=======
+>>>>>>> origin/shraddha
