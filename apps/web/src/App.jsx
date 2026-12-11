@@ -1,13 +1,8 @@
-<<<<<<< HEAD
-import AppRoutes from "./routes/AppRoutes";
-
-export default function App() {
-  return <AppRoutes />;
-}
-=======
+import React from "react";
+import { BrowserRouter } from "react-router-dom";
 import AppRoutes from "./routes/AppRoutes.jsx";
+import { AuthProvider } from "./context/AuthContext.jsx";
 
 export default function App() {
-  return <AppRoutes />;
+  return <BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter>;
 }
->>>>>>> origin/shraddha

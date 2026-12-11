@@ -1,23 +1,15 @@
-<<<<<<< HEAD
 {
   "name": "examportal",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "apps/mobile",
-    "apps/web",
-    "apps/api"
-  ],
   "main": "index.js",
   "scripts": {
     "start": "npm run mobile",
-    "mobile": "npm run start --workspace=@examportal/mobile",
-    "mobile:web": "npm run start:web --workspace=@examportal/mobile",
-    "web": "npm run dev --workspace=@examportal/web -- --host 0.0.0.0 --port 5173",
-    "web:dev": "npm run web",
-    "web:build": "npm run build --workspace=@examportal/web",
-    "api": "npm run dev --workspace=@examportal/api",
-    "start:all": "concurrently -k -n WEB,MOBILE,API \"npm run web\" \"npm run mobile\" \"npm run api\"",
+    "mobile": "npm run start --prefix apps/mobile",
+    "android": "npm run android --prefix apps/mobile",
+    "web": "npm run dev --prefix apps/web",
+    "web:dev": "npm run dev --prefix apps/web",
+    "web:build": "npm run build --prefix apps/web",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -35,10 +27,6 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
-    "typescript": "~6.0.3",
-    "concurrently": "^9.2.1"
+    "typescript": "~6.0.3"
   }
 }
-=======
-{}
->>>>>>> origin/shraddha

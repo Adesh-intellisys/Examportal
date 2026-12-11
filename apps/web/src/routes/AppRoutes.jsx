@@ -1,43 +1,25 @@
-<<<<<<< HEAD
 import React from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import HomePage from "../pages/HomePage.jsx";
 import QuestionsPage from "../components/admin/QuestionsPage.jsx";
 import NotificationsPage from "../components/admin/NotificationsPage.jsx";
-import MySchedule from "../pages/student/schedule/MySchedule.jsx";
-import ScheduleExam from "../pages/student/schedule/ScheduleExam.jsx";
-=======
-import AdminOrdersPayments from "../components/admin/adminpayment.jsx";
->>>>>>> origin/shraddha
+import Profile from "../components/student/Profile.jsx";
+import ExamPage from "../components/student/ExamPage.jsx";
 
-const pageByPath = {
-  "/": "Payments",
-  "/payments": "Payments",
-  "/admin/payments": "Payments",
-  "/admin/orders-payments": "Payments",
-  "/admin/coupons": "Coupons",
-};
+function NotFound() {
+  return <main style={{ padding: 32 }}><h1>Page not found</h1><Link to="/">Return home</Link></main>;
+}
 
 export default function AppRoutes() {
-<<<<<<< HEAD
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/admin/questions" element={<QuestionsPage />} />
       <Route path="/admin/notifications" element={<NotificationsPage />} />
-      <Route path="/student/schedule-exam" element={<ScheduleExam />} />
-      <Route path="/student/schedule" element={<ScheduleExam />} />
-      <Route path="/schedule-exam.html" element={<ScheduleExam />} />
-      <Route path="/student/my-schedule" element={<MySchedule />} />
-      <Route path="/my-schedule.html" element={<MySchedule />} />
+      <Route path="/student/profile" element={<Profile />} />
+      <Route path="/student/exams" element={<ExamPage />} />
+      <Route path="/student/my-exams" element={<Navigate to="/student/exams" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
-=======
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  const initialNav = pageByPath[path] ?? "Payments";
-
-  return <AdminOrdersPayments initialNav={initialNav} />;
-}
->>>>>>> origin/shraddha

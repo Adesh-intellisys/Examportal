@@ -1,33 +1,15 @@
-
 {
   "expo": {
-    "name": "ExamPrep Admin",
-    "slug": "examprep-admin-mobile",
+    "name": "Examportal",
+    "slug": "examportal",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-<<<<<<< HEAD
     "newArchEnabled": true,
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#F8F7FF"
-    },
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#F8F7FF"
-      }
-    },
-    "web": {
-      "bundler": "metro"
-    },
-    "plugins": [
-      "@react-native-community/datetimepicker"
-    ]
-=======
-    "newArchEnabled": true
->>>>>>> origin/shraddha
+    "splash": { "resizeMode": "contain", "backgroundColor": "#F8F7FF" },
+    "ios": { "supportsTablet": true },
+    "android": { "adaptiveIcon": { "backgroundColor": "#F8F7FF" } },
+    "web": { "bundler": "metro" },
+    "plugins": ["@react-native-community/datetimepicker"]
   }
 }

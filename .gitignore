@@ -2,13 +2,13 @@ node_modules/
 .env
 .env.*
 !.env.example
+# This mobile env file contains only the fixed, non-secret Metro port.
+!apps/mobile/.env
 dist/
 build/
 .expo/
 coverage/
 .DS_Store
-# Android generated debug signing keys
-**/debug.keystore
-
-# Android generated debug signing keys
-**/debug.keystore
+apps.zip
+*.bak
+apps/mobile/.env
