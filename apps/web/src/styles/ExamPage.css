@@ -378,7 +378,7 @@ body {
 
 .exam-hero {
   position: relative;
-  min-height: 250px;
+  min-height: 420px;
   overflow: hidden;
   isolation: isolate;
   border: 1px solid #5B8CC5;
@@ -443,7 +443,7 @@ body {
   position: relative;
   z-index: 5;
   width: 68%;
-  padding: 36px 34px 28px;
+  padding: 32px 34px;
 }
 
 .hero-badge {
@@ -1067,17 +1067,18 @@ body {
 }
 
 .hero-features {
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
   margin-top: 32px;
 }
 
 .hero-features > div {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
-  padding: 15px 12px;
+  padding: 12px 10px;
   border: 1px solid rgba(83,112,223,.3);
   border-radius: 15px;
   background: rgba(13,31,78,.7);
@@ -1092,14 +1093,13 @@ body {
 
 .hero-features strong {
   color: white;
-  font-size: 12px;
-  white-space: nowrap;
+  font-size: 11px;
 }
 
 .hero-features small {
   color: #BCC9E8;
   font-size: 9px;
-  white-space: nowrap;
+  line-height: 1.4;
 }
 
 .hero-features .goal { color: #805BFF; }
@@ -1172,7 +1172,7 @@ body {
 
 .hero-wave {
   position: absolute;
-  z-index: 6;
+  z-index: 1;
   right: -5%;
   bottom: -85px;
   width: 112%;
@@ -2302,7 +2302,7 @@ body {
   }
 
   .hero-features {
-    flex-wrap: wrap;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2336,26 +2336,18 @@ body {
     font-size: 14px;
   }
 
+  .exam-hero .hero-copy h1 {
+    font-size: 30px;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+  }
+
   .hero-exam-pills {
     display: none;
   }
-  /* FINAL HERO HEADING SIZE FIX */
-
-.exam-hero .hero-copy h1 {
-  font-size: 22px !important;
-  line-height: 1.15 !important;
-  letter-spacing: -1.5px !important;
-}
 /* HEADER BACKGROUND COLOR */
 
 .exam-topbar {
-  min-height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 10px 28px;
-
   background: linear-gradient(90deg, #E9E3FF 0%, #F3F0FF 50%, #E8E5FF 100%);
   border-bottom: 1px solid #D8CEFF;
 }
@@ -2389,12 +2381,6 @@ body {
   font-size: inherit !important;
 }
 
-@media (max-width: 700px) {
-  .exam-hero .hero-copy h1 {
-    font-size: 30px !important;
-  }
-}
-
   .hero-student {
     width: 55%;
     height: 45%;
@@ -2402,7 +2388,7 @@ body {
   }
 
   .hero-features {
-    flex-direction: column;
+    grid-template-columns: 1fr;
     gap: 8px;
     margin-top: 23px;
   }

@@ -9,3 +9,6 @@ build/
 .expo/
 coverage/
 .DS_Store
+apps.zip
+*.bak
+apps/mobile/.env

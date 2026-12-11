@@ -851,13 +851,7 @@ export default function ExamPage() {
                 Your Dream, Our Mission
               </div>
 
-              <h1
-                style={{
-                  fontSize: "35px",
-                  lineHeight: "1.15",
-                  letterSpacing: "-1.5px"
-                }}
-              >
+              <h1>
                 Select Your <span>Exam</span>
               </h1>
 
