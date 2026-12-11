@@ -2,18 +2,21 @@
   "name": "examportal",
   "version": "1.0.0",
   "private": true,
-<<<<<<< Updated upstream
+  "workspaces": [
+    "apps/mobile",
+    "apps/web",
+    "apps/api"
+  ],
   "main": "index.js",
-=======
-  "main": "expo/AppEntry",
->>>>>>> Stashed changes
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "web": "expo start --web",
-<<<<<<< Updated upstream
-    "web:dev": "npm --prefix apps/web run dev",
-    "web:build": "npm --prefix apps/web run build",
+    "start": "npm run mobile",
+    "mobile": "npm run start --workspace=@examportal/mobile",
+    "mobile:web": "npm run start:web --workspace=@examportal/mobile",
+    "web": "npm run dev --workspace=@examportal/web -- --host 0.0.0.0 --port 5173",
+    "web:dev": "npm run web",
+    "web:build": "npm run build --workspace=@examportal/web",
+    "api": "npm run dev --workspace=@examportal/api",
+    "start:all": "concurrently -k -n WEB,MOBILE,API \"npm run web\" \"npm run mobile\" \"npm run api\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -31,25 +34,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
-=======
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@expo/metro-runtime": "~57.0.17",
-    "@react-navigation/native": "^7.5.1",
-    "@react-navigation/native-stack": "^7.21.0",
-    "expo": "57.0.28",
-    "expo-status-bar": "~57.0.1",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "react-native": "0.86.3",
-    "react-native-safe-area-context": "~5.7.0",
-    "react-native-screens": "~4.26.0",
-    "react-native-web": "^0.21.2"
-  },
-  "devDependencies": {
-    "@types/react": "~19.2.0",
->>>>>>> Stashed changes
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "concurrently": "^9.2.1"
   }
 }

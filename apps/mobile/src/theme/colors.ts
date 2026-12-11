@@ -1,20 +1,27 @@
-export const colors = {
-  primary: "#6957FF",
-  primaryDark: "#101D42",
-  primaryDeep: "#07152D",
-  primaryLight: "#9B7BFF",
-  accent: "#FFAA24",
-  background: "#F7F8FF",
-  surface: "#FFFFFF",
-  text: "#102344",
-  muted: "#62708A",
-  border: "#E3E8F5",
-  danger: "#D63447",
-  success: "#00B894",
+
+const colors = {
+  primaryBackground: "#07152D",
+  secondaryBackground: "#101D42",
+  primaryPurple: "#6957FF",
+  lightPurple: "#9B7BFF",
   white: "#FFFFFF",
-  tintPurple: "#EAE7FF",
-  tintGreen: "#DDF8F1",
-  tintOrange: "#FFF1D9",
-  tintBlue: "#E3F0FF",
-  tintPink: "#FFE1EA",
-} as const;
+  sectionBackground: "#F7F8FF",
+  headingText: "#102344",
+  green: "#00B894",
+  orange: "#FFAA24",
+  blue: "#1685FF",
+
+  // Additional UI colors
+  mutedText: "#718096",
+  border: "#E1E7F0",
+  lightBorder: "#D5DCEC",
+  lightGreen: "#DDF8EB",
+  lightRed: "#FFE3E3",
+  red: "#E5484D",
+  yellow: "#FFF2B3",
+  gray: "#E5E9F0",
+  darkGray: "#64748B",
+  overlay: "rgba(7, 21, 45, 0.65)",
+};
+
+export default colors;

@@ -1,5 +1,18 @@
 {
-  "plugins": [
-    "expo-status-bar"
-  ]
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "bd7acebe-6f97-43d4-8f26-47286927af61"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.sajagar.examportal",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.sajagar.examportal"
+    }
+  }
 }
