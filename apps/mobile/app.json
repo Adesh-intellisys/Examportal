@@ -1,41 +1,29 @@
+
 {
   "expo": {
-    "name": "ExamPortal",
+    "name": "Examportal",
     "slug": "examportal",
     "version": "1.0.0",
-    "scheme": "examportal",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "plugins": [
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "ExamPortal uses the camera to monitor your presence during mock tests.",
-          "recordAudioAndroid": false
-        }
-      ],
-      "expo-status-bar"
-    ],
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#F8F7FF"
+    },
     "ios": {
-      "bundleIdentifier": "com.examportal.app",
-      "supportsTablet": true,
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
-      }
+      "supportsTablet": true
     },
     "android": {
-      "package": "com.examportal.app",
-      "permissions": [
-        "android.permission.CAMERA"
-      ]
+      "adaptiveIcon": {
+        "backgroundColor": "#F8F7FF"
+      }
     },
     "web": {
       "bundler": "metro"
     },
-    "extra": {
-      "eas": {
-        "projectId": "bd7acebe-6f97-43d4-8f26-47286927af61"
-      }
-    }
+    "plugins": [
+      "@react-native-community/datetimepicker"
+    ]
   }
 }
