@@ -1,13 +1,4 @@
 {
-  "extends": "./node_modules/expo/tsconfig.base.json",
-  "compilerOptions": {
-    "strict": true,
-    "jsx": "react-native",
-    "esModuleInterop": true,
-    "skipLibCheck": true
-  },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx"
-  ]
+  "compilerOptions": {},
+  "extends": "expo/tsconfig.base"
 }

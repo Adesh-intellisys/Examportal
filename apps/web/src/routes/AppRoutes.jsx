@@ -1,25 +1,52 @@
-import React from "react";
-import { Link, Navigate, Route, Routes } from "react-router-dom";
-import HomePage from "../pages/HomePage.jsx";
-import QuestionsPage from "../components/admin/QuestionsPage.jsx";
-import NotificationsPage from "../components/admin/NotificationsPage.jsx";
-import Profile from "../components/student/Profile.jsx";
-import ExamPage from "../components/student/ExamPage.jsx";
 
-function NotFound() {
-  return <main style={{ padding: 32 }}><h1>Page not found</h1><Link to="/">Return home</Link></main>;
-}
+import { Routes, Route, Navigate } from "react-router-dom";
 
-export default function AppRoutes() {
+import AdminLayout from "../components/layout/AdminLayout.jsx";
+import Dashboard from "../components/admin/Dashboard.jsx";
+import UsersManagement from "../components/admin/UsersManagement.jsx";
+import Notifications from "../components/admin/NotificationsPage.jsx";
+import Questions from "../components/admin/Questions.jsx";
+import AdminLogin from "../pages/auth/AdminLogin";
+
+function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/admin/questions" element={<QuestionsPage />} />
-      <Route path="/admin/notifications" element={<NotificationsPage />} />
-      <Route path="/student/profile" element={<Profile />} />
-      <Route path="/student/exams" element={<ExamPage />} />
-      <Route path="/student/my-exams" element={<Navigate to="/student/exams" replace />} />
-      <Route path="*" element={<NotFound />} />
+
+      {/* Default route */}
+      <Route
+        path="/"
+        element={<Navigate to="/admin/dashboard" replace />}
+      />
+
+      {/* Admin Login */}
+      <Route path="/admin/login" element={<AdminLogin />} />
+
+      {/* Admin Layout */}
+      <Route path="/admin" element={<AdminLayout />}>
+
+        <Route
+          index
+          element={<Navigate to="dashboard" replace />}
+        />
+
+        <Route path="dashboard" element={<Dashboard />} />
+
+        <Route path="users" element={<UsersManagement />} />
+
+        <Route path="notifications" element={<Notifications />} />
+
+        <Route path="questions" element={<Questions />} />
+
+      </Route>
+
+      {/* Invalid routes */}
+      <Route
+        path="*"
+        element={<Navigate to="/admin/dashboard" replace />}
+      />
+
     </Routes>
   );
 }
+
+export default AppRoutes;

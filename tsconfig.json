@@ -1,13 +1,4 @@
-
 {
-  "extends": "expo/tsconfig.base",
-  "compilerOptions": {
-    "jsx": "react-native",
-    "strict": true,
-    "noEmit": true
-  },
-  "include": [
-    "apps/mobile/**/*.ts",
-    "apps/mobile/**/*.tsx"
-  ]
+  "compilerOptions": {},
+  "extends": "expo/tsconfig.base"
 }
