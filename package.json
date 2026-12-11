@@ -2,23 +2,10 @@
   "name": "examportal",
   "version": "1.0.0",
   "private": true,
-  "main": "apps/mobile/index.ts",
   "workspaces": [
-    "apps/mobile",
-    "apps/web"
+    "apps/mobile"
   ],
   "scripts": {
-    "start:mobile": "npm run start --workspace examprep-mobile",
-    "start:mobile:tunnel": "npm run start:dev-client:tunnel --workspace examprep-mobile",
-    "start:web": "npm run dev --workspace examprep-web",
-    "build:web": "npm run build --workspace examprep-web"
-  },
-  "dependencies": {
-    "@mediapipe/tasks-vision": "^1.2.3",
-    "@react-native-ml-kit/face-detection": "^2.0.1",
-    "expo": "~58.1.0",
-    "react": "19.3.0",
-    "react-native": "0.88.1",
-    "react-native-webview": "14.0.1"
+    "mobile": "npm run start --workspace=apps/mobile"
   }
 }

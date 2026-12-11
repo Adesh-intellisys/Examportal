@@ -3,39 +3,13 @@
     "name": "ExamPortal",
     "slug": "examportal",
     "version": "1.0.0",
-    "scheme": "examportal",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "plugins": [
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "ExamPortal uses the camera to monitor your presence during mock tests.",
-          "recordAudioAndroid": false
-        }
-      ],
-      "expo-status-bar"
-    ],
-    "ios": {
-      "bundleIdentifier": "com.examportal.app",
-      "supportsTablet": true,
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
-      }
-    },
     "android": {
-      "package": "com.examportal.app",
-      "permissions": [
-        "android.permission.CAMERA"
-      ]
+      "package": "com.examportal.app"
     },
-    "web": {
-      "bundler": "metro"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "bd7acebe-6f97-43d4-8f26-47286927af61"
-      }
+    "ios": {
+      "bundleIdentifier": "com.examportal.app"
     }
   }
 }

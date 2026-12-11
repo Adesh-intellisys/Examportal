@@ -1,0 +1,1398 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+/* =========================================
+   EXAMPREP STUDENT PROFILE - GLOBAL THEME
+   ========================================= */
+
+:root {
+  --sp-primary-bg: #07152D;
+  --sp-secondary-bg: #101D42;
+  --sp-purple: #6957FF;
+  --sp-purple-dark: #5140E8;
+  --sp-light-purple: #9B7BFF;
+
+  --sp-page-bg: #F7F8FF;
+  --sp-section-bg: #F7F8FF;
+  --sp-lavender: #EEF0FF;
+
+  --sp-text: #102344;
+  --sp-heading: #102344;
+  --sp-body-text: #34415D;
+  --sp-muted: #71809B;
+  --sp-white: #FFFFFF;
+
+  --sp-border: #DFE5F2;
+  --sp-green: #00B894;
+  --sp-orange: #FFAA24;
+  --sp-blue: #1685FF;
+}
+
+.sp-app,
+.sp-app * {
+  box-sizing: border-box;
+}
+
+.sp-app {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  color: var(--sp-text);
+  background: var(--sp-page-bg);
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 14px;
+}
+
+.sp-app button,
+.sp-app input {
+  font-family: inherit;
+}
+
+.sp-app button {
+  cursor: pointer;
+}
+
+.sp-app button:focus-visible,
+.sp-app input:focus-visible {
+  outline: 2px solid var(--sp-light-purple);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   TOP HEADER
+   ========================================= */
+
+.sp-topbar {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  height: 72px;
+  padding: 0 27px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--sp-white);
+  background: var(--sp-primary-bg);
+  border-bottom: 1px solid var(--sp-secondary-bg);
+}
+
+.sp-brand {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.sp-brand-icon {
+  flex-shrink: 0;
+  color: var(--sp-white);
+  fill: var(--sp-white);
+  stroke: var(--sp-white);
+}
+
+.sp-brand-name {
+  color: var(--sp-white);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  white-space: nowrap;
+}
+
+.sp-brand-divider {
+  width: 1px;
+  height: 30px;
+  margin: 0 8px;
+  background: #FFFFFF4A;
+}
+
+.sp-brand-tagline {
+  color: #FFFFFFDF;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.sp-topbar-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 27px;
+}
+
+.sp-notification-button {
+  position: relative;
+  width: 36px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  color: var(--sp-white);
+  background: transparent;
+}
+
+.sp-notification-button:hover {
+  color: var(--sp-light-purple);
+}
+
+.sp-notification-dot {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--sp-primary-bg);
+  border-radius: 50%;
+  background: var(--sp-orange);
+}
+
+.sp-account-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 0;
+  border: 0;
+  color: var(--sp-white);
+  background: transparent;
+  text-align: left;
+}
+
+.sp-header-avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid #9B7BFF66;
+  border-radius: 50%;
+  color: var(--sp-light-purple);
+  background: var(--sp-secondary-bg);
+}
+
+.sp-header-user {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sp-header-user strong {
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--sp-white);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-header-user small {
+  color: #FFFFFFD4;
+  font-size: 12px;
+}
+
+.sp-account-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 30;
+  width: 190px;
+  padding: 7px;
+  border: 1px solid var(--sp-border);
+  border-radius: 11px;
+  background: var(--sp-white);
+  box-shadow: 0 12px 30px #07152D20;
+}
+
+.sp-account-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--sp-heading);
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+}
+
+.sp-account-menu button:hover {
+  background: var(--sp-lavender);
+}
+
+/* =========================================
+   PAGE LAYOUT AND SIDEBAR
+   ========================================= */
+
+.sp-layout {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100vh - 72px);
+  display: flex;
+  align-items: stretch;
+}
+
+.sp-sidebar {
+  position: relative;
+  width: 241px;
+  min-width: 241px;
+  min-height: calc(100vh - 72px);
+  padding: 25px 11px 16px;
+  display: flex;
+  flex-direction: column;
+  color: var(--sp-white);
+  background: var(--sp-secondary-bg);
+}
+
+.sp-navigation {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp-nav-link {
+  width: 100%;
+  min-height: 49px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #FFFFFFED;
+  background: transparent;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 400;
+  transition: background 0.18s ease;
+}
+
+.sp-nav-link svg {
+  flex-shrink: 0;
+}
+
+.sp-nav-link:hover {
+  background: #6957FF25;
+}
+
+.sp-nav-link.active {
+  border-color: #9B7BFF55;
+  color: var(--sp-white);
+  background: var(--sp-purple);
+  font-weight: 600;
+}
+
+.sp-support-card {
+  width: 100%;
+  min-height: 76px;
+  margin-top: auto;
+  padding: 15px 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #9B7BFF55;
+  border-radius: 15px;
+  color: var(--sp-white);
+  background: var(--sp-primary-bg);
+  text-align: left;
+}
+
+.sp-support-card:hover {
+  background: var(--sp-purple);
+}
+
+.sp-support-card > svg:first-child {
+  flex-shrink: 0;
+}
+
+.sp-support-card > span {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sp-support-card strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sp-support-card small {
+  color: #FFFFFFCE;
+  font-size: 11px;
+}
+
+/* =========================================
+   MAIN CONTENT
+   ========================================= */
+
+.sp-main {
+  min-width: 0;
+  flex: 1;
+  padding: 18px clamp(16px, 2vw, 32px) 32px;
+  background: var(--sp-page-bg);
+}
+
+.sp-page-heading {
+  width: 100%;
+  margin-bottom: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.sp-page-heading h1 {
+  margin: 0 0 6px;
+  color: var(--sp-heading);
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.75px;
+  line-height: 1.2;
+}
+
+.sp-page-heading p {
+  margin: 0;
+  color: var(--sp-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.sp-primary-button {
+  min-height: 45px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  border-radius: 28px;
+  color: var(--sp-white);
+  background: var(--sp-purple);
+  box-shadow: 0 3px 8px #6957FF25;
+  font-size: 13px;
+  font-weight: 600;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.sp-primary-button:hover {
+  background: var(--sp-purple-dark);
+  box-shadow: 0 6px 14px #6957FF35;
+  transform: translateY(-1px);
+}
+
+.sp-edit-profile {
+  min-width: 160px;
+  flex-shrink: 0;
+}
+
+/* Success / information notification */
+
+.sp-notice {
+  margin: -18px 0 22px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #9B7BFF55;
+  border-radius: 10px;
+  color: var(--sp-heading);
+  background: var(--sp-lavender);
+  font-size: 13px;
+}
+
+.sp-notice > svg {
+  flex-shrink: 0;
+  color: var(--sp-purple);
+}
+
+.sp-notice span {
+  flex: 1;
+}
+
+.sp-notice button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  color: inherit;
+  background: transparent;
+}
+
+/* =========================================
+   TWO-COLUMN PROFILE GRID
+   ========================================= */
+
+.sp-content-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(0, 0.97fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.sp-left-column,
+.sp-right-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sp-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  background: var(--sp-white);
+  box-shadow: 0 2px 4px #1023440A;
+}
+
+/* =========================================
+   STUDENT PROFILE CARD
+   ========================================= */
+
+.sp-identity-card {
+  min-height: 223px;
+  padding: 23px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 26px;
+  background: var(--sp-secondary-bg);
+  border: 1px solid var(--sp-purple);
+}
+
+.sp-photo-wrap {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  flex: 0 0 124px;
+  margin-top: 1px;
+}
+
+.sp-profile-photo,
+.sp-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.sp-profile-photo {
+  object-fit: cover;
+  background: var(--sp-lavender);
+}
+
+.sp-photo-placeholder {
+  color: var(--sp-white);
+  background: linear-gradient(
+    145deg,
+    var(--sp-light-purple),
+    var(--sp-purple)
+  );
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.sp-camera-button {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--sp-secondary-bg);
+  border-radius: 50%;
+  color: var(--sp-white);
+  background: var(--sp-purple);
+}
+
+.sp-camera-button:hover {
+  background: var(--sp-purple-dark);
+}
+
+.sp-identity-details {
+  min-width: 0;
+  padding-top: 7px;
+}
+
+.sp-identity-details h2 {
+  margin: 0 0 8px;
+  color: var(--sp-white);
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sp-role {
+  margin: 0 0 22px;
+  color: var(--sp-light-purple);
+  font-size: 15px;
+}
+
+.sp-contact-line {
+  min-width: 0;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #D5DDF0;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.sp-contact-line svg {
+  flex-shrink: 0;
+  color: var(--sp-light-purple);
+}
+
+/* =========================================
+   CARD SECTION HEADINGS
+   ========================================= */
+
+.sp-section-heading {
+  min-height: 66px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--sp-heading);
+}
+
+.sp-section-heading > svg {
+  flex-shrink: 0;
+  color: var(--sp-purple);
+}
+
+.sp-section-heading h2 {
+  margin: 0;
+  color: var(--sp-heading);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.sp-tinted-heading {
+  border-bottom: 1px solid var(--sp-border);
+  background: var(--sp-lavender);
+}
+
+/* =========================================
+   ACCOUNT INFORMATION
+   ========================================= */
+
+.sp-account-information {
+  padding: 13px 24px 21px;
+}
+
+.sp-info-row {
+  padding: 11px 0;
+  display: grid;
+  grid-template-columns: minmax(110px, 0.95fr) 10px minmax(0, 1.2fr);
+  align-items: start;
+  gap: 10px;
+  color: var(--sp-body-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sp-info-label {
+  color: var(--sp-body-text);
+}
+
+.sp-info-colon {
+  color: var(--sp-muted);
+  text-align: center;
+}
+
+.sp-info-value {
+  min-width: 0;
+  color: #4F5D78;
+  overflow-wrap: anywhere;
+}
+
+.sp-status {
+  min-height: 29px;
+  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 20px;
+  color: var(--sp-green);
+  background: #DDF8F0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sp-status-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--sp-green);
+}
+
+/* =========================================
+   SELECTED EXAM INFORMATION
+   ========================================= */
+
+.sp-exam-card {
+  padding-bottom: 24px;
+}
+
+.sp-exam-panel {
+  margin: 0 24px;
+  padding: 13px 22px 0;
+  border-radius: 12px;
+  background: var(--sp-section-bg);
+}
+
+.sp-exam-panel .sp-info-row {
+  padding: 11px 0;
+}
+
+.sp-exam-panel .sp-info-label,
+.sp-exam-panel .sp-info-value {
+  color: var(--sp-heading);
+}
+
+.sp-exam-panel .sp-info-value {
+  font-weight: 500;
+}
+
+/* Certificate */
+
+.sp-certificate-row {
+  width: 100%;
+  min-height: 96px;
+  margin-top: 14px;
+  padding: 17px 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 0;
+  border-top: 1px solid var(--sp-border);
+  color: var(--sp-heading);
+  background: transparent;
+  text-align: left;
+}
+
+.sp-certificate-row:hover .sp-certificate-copy strong {
+  color: var(--sp-purple);
+}
+
+.sp-certificate-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--sp-white);
+  background: var(--sp-purple);
+}
+
+.sp-certificate-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sp-certificate-copy strong {
+  color: var(--sp-heading);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.sp-certificate-copy small {
+  color: var(--sp-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* =========================================
+   ACTIONS CARD
+   ========================================= */
+
+.sp-actions-card {
+  padding-bottom: 25px;
+}
+
+.sp-action-buttons {
+  padding: 7px 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sp-action-button {
+  width: 100%;
+  min-height: 51px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: none;
+  border-radius: 14px;
+  color: var(--sp-white);
+  background: var(--sp-purple);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 550;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.sp-action-button:hover {
+  background: var(--sp-purple-dark);
+  box-shadow: 0 6px 14px #6957FF35;
+  transform: translateY(-1px);
+}
+
+.sp-action-button > svg:first-child {
+  flex-shrink: 0;
+}
+
+.sp-action-button span {
+  min-width: 0;
+  flex: 1;
+}
+
+.sp-action-button > svg:last-child {
+  flex-shrink: 0;
+}
+
+.sp-security-hint {
+  margin: 17px 24px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sp-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   EDIT / UPDATE / PASSWORD MODALS
+   ========================================= */
+
+.sp-modal-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  background: #07152DCC;
+  backdrop-filter: blur(3px);
+}
+
+.sp-modal {
+  width: min(100%, 480px);
+  padding: 25px;
+  border: 1px solid var(--sp-border);
+  border-radius: 18px;
+  background: var(--sp-white);
+  box-shadow: 0 22px 70px #07152D40;
+}
+
+.sp-modal-heading {
+  padding-bottom: 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid var(--sp-border);
+}
+
+.sp-modal-heading h2 {
+  margin: 0 0 7px;
+  color: var(--sp-heading);
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.sp-modal-heading p {
+  margin: 0;
+  color: var(--sp-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.sp-close-button {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--sp-purple);
+  background: var(--sp-lavender);
+}
+
+.sp-close-button:hover {
+  background: #E5E0FF;
+}
+
+.sp-form {
+  padding-top: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.sp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--sp-heading);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.sp-field > input,
+.sp-password-input input {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--sp-border);
+  border-radius: 9px;
+  color: var(--sp-heading);
+  background: var(--sp-white);
+  font-size: 13px;
+  transition: border-color 0.18s ease;
+}
+
+.sp-field > input:focus,
+.sp-password-input input:focus {
+  border-color: var(--sp-purple);
+  outline: none;
+}
+
+.sp-password-input {
+  position: relative;
+}
+
+.sp-password-input input {
+  padding-right: 43px;
+}
+
+.sp-password-toggle {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 38px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  color: var(--sp-purple);
+  background: transparent;
+}
+
+.sp-form-error {
+  margin: 0;
+  color: #B42335;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sp-modal-actions {
+  padding-top: 7px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.sp-secondary-button {
+  min-height: 43px;
+  padding: 0 19px;
+  border: 1px solid var(--sp-border);
+  border-radius: 24px;
+  color: var(--sp-heading);
+  background: var(--sp-white);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sp-secondary-button:hover {
+  background: var(--sp-lavender);
+}
+
+/* =========================================
+   RESPONSIVE TABLET LAYOUT
+   ========================================= */
+
+@media (max-width: 1100px) {
+  .sp-sidebar {
+    width: 205px;
+    min-width: 205px;
+  }
+
+  .sp-main {
+    padding: 27px 22px 35px;
+  }
+
+  .sp-content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sp-left-column,
+  .sp-right-column {
+    gap: 18px;
+  }
+
+  .sp-identity-card {
+    min-height: 195px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE MOBILE LAYOUT
+   ========================================= */
+
+@media (max-width: 650px) {
+  .sp-topbar {
+    height: 64px;
+    padding: 0 14px;
+  }
+
+  .sp-brand {
+    gap: 8px;
+  }
+
+  .sp-brand-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .sp-brand-name {
+    font-size: 19px;
+  }
+
+  .sp-brand-divider,
+  .sp-brand-tagline {
+    display: none;
+  }
+
+  .sp-topbar-right {
+    gap: 12px;
+  }
+
+  .sp-header-avatar {
+    width: 35px;
+    height: 35px;
+  }
+
+  .sp-header-user {
+    display: none;
+  }
+
+  .sp-account-button {
+    gap: 5px;
+  }
+
+  .sp-layout {
+    min-height: calc(100vh - 64px);
+    flex-direction: column;
+  }
+
+  .sp-sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 8px 10px;
+    overflow-x: auto;
+  }
+
+  .sp-navigation {
+    width: max-content;
+    min-width: 100%;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .sp-nav-link {
+    width: auto;
+    min-height: 43px;
+    padding: 0 12px;
+    gap: 7px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .sp-nav-link svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .sp-support-card {
+    display: none;
+  }
+
+  .sp-main {
+    padding: 23px 14px 30px;
+  }
+
+  .sp-page-heading {
+    margin-bottom: 24px;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .sp-page-heading h1 {
+    font-size: 25px;
+  }
+
+  .sp-page-heading p {
+    max-width: 280px;
+    font-size: 12px;
+  }
+
+  .sp-edit-profile {
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 13px;
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  .sp-content-grid,
+  .sp-left-column,
+  .sp-right-column {
+    gap: 16px;
+  }
+
+  .sp-identity-card {
+    min-height: auto;
+    padding: 19px 15px;
+    gap: 15px;
+  }
+
+  .sp-photo-wrap {
+    width: 88px;
+    height: 88px;
+    flex-basis: 88px;
+  }
+
+  .sp-camera-button {
+    width: 31px;
+    height: 31px;
+    border-width: 2px;
+  }
+
+  .sp-identity-details {
+    padding-top: 1px;
+  }
+
+  .sp-identity-details h2 {
+    font-size: 17px;
+  }
+
+  .sp-role {
+    margin-bottom: 14px;
+    font-size: 12px;
+  }
+
+  .sp-contact-line {
+    margin-top: 10px;
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  .sp-contact-line svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .sp-section-heading {
+    min-height: 57px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .sp-section-heading h2 {
+    font-size: 14px;
+  }
+
+  .sp-section-heading > svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .sp-account-information {
+    padding: 10px 15px 14px;
+  }
+
+  .sp-info-row {
+    grid-template-columns: minmax(85px, 0.9fr) 8px minmax(0, 1fr);
+    gap: 7px;
+    padding: 9px 0;
+    font-size: 11px;
+  }
+
+  .sp-exam-card {
+    padding-bottom: 17px;
+  }
+
+  .sp-exam-panel {
+    margin: 0 13px;
+    padding: 9px 12px 0;
+  }
+
+  .sp-certificate-row {
+    min-height: 83px;
+    gap: 9px;
+  }
+
+  .sp-certificate-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .sp-certificate-copy strong {
+    font-size: 12px;
+  }
+
+  .sp-certificate-copy small {
+    font-size: 10px;
+  }
+
+  .sp-actions-card {
+    padding-bottom: 18px;
+  }
+
+  .sp-action-buttons {
+    padding: 5px 14px 0;
+    gap: 12px;
+  }
+
+  .sp-action-button {
+    min-height: 47px;
+    padding: 0 14px;
+    gap: 10px;
+    border-radius: 13px;
+    font-size: 12px;
+  }
+
+  .sp-security-hint {
+    margin: 14px 15px 0;
+    font-size: 10px;
+  }
+
+  .sp-modal {
+    padding: 20px 17px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE SCREENS
+   ========================================= */
+
+@media (max-width: 380px) {
+  .sp-page-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sp-edit-profile {
+    align-self: flex-start;
+  }
+
+  .sp-identity-card {
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sp-photo-wrap {
+    width: 70px;
+    height: 70px;
+    flex-basis: 70px;
+  }
+
+  .sp-identity-details h2 {
+    font-size: 15px;
+  }
+
+  .sp-contact-line {
+    font-size: 10px;
+  }
+
+  .sp-info-row {
+    grid-template-columns: minmax(80px, 0.85fr) 7px minmax(0, 1fr);
+    gap: 5px;
+    font-size: 10px;
+  }
+}
+
+
+/* =========================================
+   LIGHT STUDENT PROFILE CARD
+   ========================================= */
+
+.sp-identity-card {
+  background: #5809b9db;
+  border: 1px solid #DFE5F2;
+  box-shadow: 0 3px 10px #1023440A;
+}
+
+.sp-identity-details h2 {
+  color: #102344;
+}
+
+.sp-role {
+  color: #6957FF;
+  font-weight: 600;
+}
+
+.sp-contact-line {
+  color: #34415D;
+}
+
+.sp-contact-line svg {
+  color: #6957FF;
+}
+
+.sp-camera-button {
+  border-color: #F7F8FF;
+  background: #6957FF;
+}
+
+/* =========================================
+   ACTION BUTTONS - REDUCED WIDTH
+   ========================================= */
+
+.sp-action-buttons {
+  gap: 14px;
+  align-items: center;
+}
+
+.sp-action-button {
+  width: 85%;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 11px;
+  justify-content: flex-start;
+}
+
+/* Update Information */
+.sp-action-button:first-child {
+  background: #6957FF;
+}
+
+.sp-action-button:first-child:hover {
+  background: #5140E8;
+}
+
+/* Change Password */
+.sp-action-button:last-child {
+  background: #101D42;
+}
+
+.sp-action-button:last-child:hover {
+  background: #07152D;
+}
+
+/* Mobile Responsive */
+@media (max-width: 650px) {
+  .sp-action-button {
+    width: 95%;
+  }
+}
+
+/* PROFILE CARD BACKGROUND */
+.sp-identity-card {
+  background: #5e44d4;
+  border: 1px solid #DFE5F2;
+  box-shadow: 0 3px 10px #1023440A;
+}
+
+.sp-identity-details h2 {
+  color: #FFFFFF;
+}
+
+.sp-role {
+  color: #9B7BFF;
+  font-weight: 600;
+}
+
+.sp-contact-line {
+  color: #FFFFFF;
+}
+
+.sp-contact-line svg {
+  color: #9B7BFF;
+}
+
+.sp-camera-button {
+  border: 2px solid #07152D;
+  background: #6957FF;
+}
+/* ACTIONS CARD BACKGROUND */
+.sp-actions-card {
+  background: #EEF0FF;
+  border: 1px solid #DFE5F2;
+  border-radius: 14px;
+}
+
+/* ACTION BUTTONS */
+.sp-action-buttons {
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* UPDATE INFORMATION */
+.sp-action-button:first-child {
+  width: 85%;
+  background: #6957FF;
+  color: #FFFFFF;
+}
+
+.sp-action-button:first-child:hover {
+  background: #5140E8;
+}
+
+/* CHANGE PASSWORD */
+.sp-action-button:last-child {
+  width: 85%;
+  background: #6957FF;
+  color: #FFFFFF;
+}
+
+.sp-action-button:last-child:hover {
+  background: #102344;
+}
+
+/* MOBILE */
+@media (max-width: 650px) {
+  .sp-action-button:first-child,
+  .sp-action-button:last-child {
+    width: 100%;
+  }
+}

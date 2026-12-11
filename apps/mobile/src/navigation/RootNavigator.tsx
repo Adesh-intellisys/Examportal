@@ -1,28 +1,31 @@
+import React from "react";
+import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import MockTestScreen from "../screens/student/MockTestScreen";
-import ResultsScreen from "../screens/student/ResultsScreen";
+import Exam from "../components/student/Exam";
+import ProfileScreen from "../components/student/ProfileScreen";
 
 export type RootStackParamList = {
-  MockTest: undefined;
-  Results: undefined;
+  Exam: undefined;
+  Profile: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
   return (
-    <Stack.Navigator initialRouteName="MockTest">
-      <Stack.Screen
-        name="MockTest"
-        component={MockTestScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="Results"
-        component={ResultsScreen}
-        options={{ headerShown: false }}
-      />
-    </Stack.Navigator>
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Exam" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Exam">
+          {({ navigation }) => (
+            <Exam onNavigate={(route) => navigation.navigate(route)} />
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="Profile">
+          {({ navigation }) => (
+            <ProfileScreen onNavigateToExam={() => navigation.navigate("Exam")} />
+          )}
+        </Stack.Screen>
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
-
