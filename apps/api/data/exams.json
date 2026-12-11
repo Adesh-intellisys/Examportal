@@ -6,7 +6,7 @@
     "id": 1,
     "code": "JEE",
     "name": "Joint Enterance Examination",
-    "active": false,
+    "active": true,
     "modes": [
       "timed"
     ],
@@ -50,7 +50,7 @@
     "negativeMarking": 0,
     "code": "FMGE",
     "name": "FMGE",
-    "active": false,
+    "active": true,
     "modes": [
       "sectional"
     ],

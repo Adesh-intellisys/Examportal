@@ -13,15 +13,13 @@ export default function Topbar({ onMenuClick }) {
       <div className="topbar__brand">
         <div className="topbar__logo">E</div>
         <span>EXAM HUB</span>
-      </div>
-
-      
+      </div>      
 
       <div className="topbar__right">
         <button
           className="topbar__icon-btn topbar__search-toggle"
           onClick={() => setSearchOpen((o) => !o)}
-          aria-label="Toggle search"
+          ar ia-label="Toggle search"
         >
           <Search size={22} />
         </button>
