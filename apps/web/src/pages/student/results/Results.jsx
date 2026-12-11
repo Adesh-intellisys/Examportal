@@ -1,21 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import "./Results.css";
-
-/* Change these paths if your routes are different */
-const menuItems = [
-  { label: "Dashboard", icon: "⌂", path: "/student/dashboard" },
-  { label: "Profile", icon: "♟", path: "/student/profile" },
-  { label: "My Exams", icon: "▣", path: "/student/my-exams" },
-  { label: "Preparation", icon: "◫", path: "/student/preparation" },
-  { label: "Mock Tests", icon: "▤", path: "/student/mock-tests" },
-  { label: "Practice Questions", icon: "?", path: "/student/practice-questions" },
-  { label: "Results", icon: "▥", path: "/student/results" },
-  { label: "History", icon: "◷", path: "/student/history" },
-  { label: "Bookmarks", icon: "◆", path: "/student/bookmarks" },
-];
-
-const NOTIFICATION_COUNT = 3;
+import "../../../styles/Student-Results.css";
 
 const sampleResults = [
   {
@@ -124,86 +108,6 @@ const sampleResults = [
 const examFilters = ["All Exams", "NEET", "JEE", "CET", "FMGE"];
 const statusFilters = ["All Status", "Passed", "Failed", "Pending"];
 
-function ResultsSidebar({ open, onClose, onLogout }) {
-  return (
-    <aside className={`rs-sidebar${open ? " open" : ""}`}>
-      <div className="rs-brand">
-        <img src={`${import.meta.env.BASE_URL}exam-hub-logo.png`} alt="Exam Hub" />
-      </div>
-
-      <nav className="rs-nav" aria-label="Student menu">
-        {menuItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            onClick={onClose}
-            className={({ isActive }) => `rs-link${isActive ? " active" : ""}`}
-          >
-            <span className="rs-link-icon" aria-hidden="true">{item.icon}</span>
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-
-        <button type="button" className="rs-link rs-logout" onClick={onLogout}>
-          <span className="rs-link-icon" aria-hidden="true">⇥</span>
-          <span>Logout</span>
-        </button>
-      </nav>
-    </aside>
-  );
-}
-
-function ResultsTopbar({ user, search, onSearch, onMenuClick }) {
-  const navigate = useNavigate();
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const userName = user?.name || "Vedika Sapkal";
-  const photo = user?.avatar || `${import.meta.env.BASE_URL}vedika.jpg`;
-
-  return (
-    <header className="rs-topbar">
-      <button type="button" className="rs-menu-btn" onClick={onMenuClick} aria-label="Open menu">
-        ☰
-      </button>
-
-      <label className="rs-search">
-        <span className="rs-search-icon" aria-hidden="true">⌕</span>
-        <input
-          type="search"
-          placeholder="Search exams, tests, topics..."
-          aria-label="Search"
-          value={search}
-          onChange={(e) => onSearch(e.target.value)}
-        />
-      </label>
-
-      <button
-        type="button"
-        className="rs-bell"
-        aria-label="Notifications"
-        onClick={() => navigate("/student/notifications")}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-          <path d="M10 21h4" />
-        </svg>
-        <span className="rs-badge">{NOTIFICATION_COUNT}</span>
-      </button>
-
-      <button type="button" className="rs-profile" onClick={() => navigate("/student/profile")}>
-        <span className="rs-avatar">
-          {photoFailed ? (
-            userName.charAt(0).toUpperCase()
-          ) : (
-            <img src={photo} alt="" onError={() => setPhotoFailed(true)} />
-          )}
-        </span>
-        <span className="rs-name">{userName}</span>
-        <span className="rs-caret" aria-hidden="true">v</span>
-      </button>
-    </header>
-  );
-}
-
 function StatusBadge({ status }) {
   return (
     <span className={`result-status ${status.toLowerCase()}`}>
@@ -276,13 +180,6 @@ export default function Results() {
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [search, setSearch] = useState("");
   const [expandedId, setExpandedId] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    navigate("/login");
-  };
-
   const latestResult = results[0];
 
   const stats = useMemo(() => ({
@@ -319,23 +216,7 @@ export default function Results() {
     : 0;
 
   return (
-    <div className="rs-shell">
-      <ResultsSidebar
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onLogout={handleLogout}
-      />
-
-      {menuOpen && <div className="rs-backdrop" onClick={() => setMenuOpen(false)} />}
-
-      <div className="rs-main">
-        <ResultsTopbar
-          user={null}
-          search={search}
-          onSearch={setSearch}
-          onMenuClick={() => setMenuOpen(true)}
-        />
-
+    <>
         <main className="results-page">
           {/* PAGE HEADER */}
           <header className="results-page-header">
@@ -718,7 +599,6 @@ export default function Results() {
             </div>
           </section>
         </main>
-      </div>
-    </div>
+    </>
   );
 }

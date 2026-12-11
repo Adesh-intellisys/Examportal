@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
-import "./MockTest.css";
+import "../../../styles/Student-MockTest.css";
 
 /* =========================================================
    EXAMPREP MOCK TEST - DEMO QUESTIONS
