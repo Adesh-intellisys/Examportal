@@ -1,3 +1,12 @@
+<<<<<<< HEAD
+=======
+import { Routes, Route, Navigate } from "react-router-dom";
+import AdminLayout from "../components/layout/AdminLayout.jsx";
+import Exam from "../pages/admin/Exam.jsx";
+import Subscription, { AllSubscriptions } from "../pages/admin/Subscription.jsx";
+import NotificationsPage from "../components/admin/NotificationsPage.jsx";
+import QuestionsPage from "../components/admin/QuestionsPage.jsx";
+>>>>>>> 6312349fd13f7e909f08aa056185505c383355a1
 
 import { Routes, Route, Navigate } from "react-router-dom";
 
@@ -23,6 +32,7 @@ function AppRoutes() {
 
       {/* Admin Layout */}
       <Route path="/admin" element={<AdminLayout />}>
+<<<<<<< HEAD
 
         <Route
           index
@@ -37,6 +47,14 @@ function AppRoutes() {
 
         <Route path="questions" element={<Questions />} />
 
+=======
+        <Route index element={<Navigate to="exams" replace />} />
+        <Route path="exams" element={<Exam />} />
+        <Route path="subscriptions" element={<Subscription />} />
+        <Route path="subscriptions/all" element={<AllSubscriptions />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="questions" element={<QuestionsPage />} />
+>>>>>>> 6312349fd13f7e909f08aa056185505c383355a1
       </Route>
 
       {/* Invalid routes */}
@@ -48,5 +66,8 @@ function AppRoutes() {
     </Routes>
   );
 }
+<<<<<<< HEAD
 
 export default AppRoutes;
+=======
+>>>>>>> 6312349fd13f7e909f08aa056185505c383355a1
