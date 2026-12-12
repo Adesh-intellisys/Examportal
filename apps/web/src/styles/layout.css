@@ -1,0 +1,66 @@
+.student-layout {
+  display: flex;
+  min-height: 100vh;
+  color: var(--text);
+  background: #f7f8ff;
+}
+
+.student-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.student-content {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 18px 8px;
+  background: #f7f8ff;
+  border-radius: 0;
+}
+
+.student-page {
+  animation: studentPageIn 0.45s var(--ease) both;
+}
+
+.student-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(26, 14, 40, 0.55);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.student-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 1024px) {
+  .student-content {
+    padding: 0 14px 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .student-content {
+    margin: 0;
+    padding: 0 12px 100px;
+    border-radius: 0;
+  }
+}
+
+@keyframes studentPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,14 @@
+.notifications-page { max-width:940px; margin:0 auto; display:grid; gap:12px; }
+.notifications-page header { margin-bottom:4px; }
+.notifications-page header span { color:#7851b2; font-size:10px; font-weight:900; letter-spacing:.14em; }
+.notifications-page h1 { margin:5px 0 3px; color:#302640; font-size:23px; }
+.notifications-page header p { margin:0; color:#777087; font-size:12px; }
+.notification-card { display:flex; align-items:flex-start; gap:13px; padding:15px; background:#fff; border:1px solid #ece7f4; border-radius:15px; box-shadow:0 5px 16px rgba(56,36,78,.05); }
+.notification-icon { display:grid; place-items:center; width:42px; height:42px; flex:none; background:#eee8fa; border-radius:13px; font-size:20px; }
+.notification-icon.color-1 { background:#fff2d7; }
+.notification-icon.color-2 { background:#dff6e9; }
+.notification-card div { flex:1; min-width:0; }
+.notification-card strong { color:#302640; font-size:13px; }
+.notification-card p { margin:4px 0; color:#716a81; font-size:12px; line-height:1.45; }
+.notification-card small { color:#8e879d; font-size:10px; }
+.notification-card i { width:8px; height:8px; flex:none; margin-top:5px; background:#7b4a9c; border-radius:50%; }
