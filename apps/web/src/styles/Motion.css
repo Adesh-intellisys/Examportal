@@ -1,0 +1,65 @@
+/* ===== Reveal ===== */
+.reveal {
+  display: flex;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease), translate 0.8s var(--ease), scale 0.8s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+.reveal-up    { translate: 0 34px; scale: 0.96; }
+.reveal-left  { translate: -44px 0; scale: 0.97; }
+.reveal-right { translate: 44px 0; scale: 0.97; }
+.reveal-zoom  { translate: 0 10px; scale: 0.8; }
+.reveal.in    { opacity: 1; translate: 0 0; scale: 1; }
+.reveal > * { flex: 1; min-width: 0; }
+
+/* ===== Shine ===== */
+.shine {
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: -30%;
+  width: 28px;
+  background: rgba(255, 255, 255, var(--shine-o, 0.35));
+  transform: rotate(20deg);
+  pointer-events: none;
+  animation: shineSweep var(--shine-t, 4200ms) ease-in-out var(--shine-delay, 0ms) infinite;
+}
+@keyframes shineSweep {
+  0%   { left: -30%; }
+  35%  { left: 130%; }
+  100% { left: 130%; }
+}
+
+/* ===== Float ===== */
+.float { animation: floatY var(--float-t, 3000ms) ease-in-out var(--float-delay, 0ms) infinite; }
+@keyframes floatY {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 calc(var(--float-d, 8px) * -1); }
+}
+
+/* ===== Orb ===== */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: orbDrift var(--orb-t, 7000ms) ease-in-out infinite alternate;
+}
+@keyframes orbDrift {
+  from { translate: 0 0; scale: 1; }
+  to { translate: var(--orb-d, 16px) calc(var(--orb-d, 16px) * 1.2); scale: 1.15; }
+}
+
+/* ===== Wave ===== */
+.wave {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: waveHand 3.2s ease-in-out infinite;
+}
+@keyframes waveHand {
+  0%   { rotate: 0deg; }
+  10%  { rotate: 18deg; }
+  20%  { rotate: -18deg; }
+  30%  { rotate: 14deg; }
+  40%  { rotate: -8deg; }
+  50%, 100% { rotate: 0deg; }
+}

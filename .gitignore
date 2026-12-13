@@ -9,6 +9,14 @@ build/
 .expo/
 coverage/
 .DS_Store
+<<<<<<< HEAD
 apps.zip
 *.bak
 apps/mobile/.env
+=======
+# Android generated debug signing keys
+**/debug.keystore
+
+# Android generated debug signing keys
+**/debug.keystore
+>>>>>>> origin/vedika

@@ -4,6 +4,7 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
+<<<<<<< HEAD
   "start": "expo start --go --port 8082",
   "start:web": "expo start --go --web --port 8082",
   "start:all": "expo start --go --port 8082",
@@ -31,6 +32,30 @@
     "@expo/ngrok": "^4.1.3",
     "@types/react": "~19.3.0",
     "concurrently": "^10.1.0",
+=======
+    "start": "expo start",
+    "start:web": "expo start --web --port 8082",
+    "start:all": "expo start --port 8082",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/datetimepicker": "9.2.1",
+    "axios": "^1.13.0",
+    "expo": "~58.1.3",
+    "expo-camera": "^58.0.15",
+    "expo-linear-gradient": "^58.0.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-web": "^0.21.2"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+>>>>>>> origin/vedika
     "typescript": "~6.0.3"
   }
 }

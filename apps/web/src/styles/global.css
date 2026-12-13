@@ -1,0 +1,114 @@
+:root {
+  --primary: #7b4a9c;
+  --primary-dark: #5d3578;
+  --primary-light: #a599e9;
+  --accent: #f5b942;
+  --bg: #f4f2fb;
+  --surface: #ffffff;
+  --text: #241b35;
+  --muted: #6f6885;
+  --border: #e6e1f2;
+  --danger: #d63447;
+  --sidebar-width: 208px;
+  --topbar-height: 72px;
+  --radius: 14px;
+  --shadow: 0 4px 14px rgba(91, 53, 120, 0.12);
+  --shadow-3d: 0 2px 4px rgba(91, 53, 120, 0.06),
+    0 14px 28px rgba(91, 53, 120, 0.12), 0 34px 60px rgba(91, 53, 120, 0.1);
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a599e9, #7b4a9c);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 10px;
+}
+
+/* Reusable button effect (used by other pages) */
+.btn-fx {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s, filter 0.25s;
+}
+.btn-fx::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.7s var(--ease);
+  pointer-events: none;
+}
+.btn-fx:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+.btn-fx:hover::after {
+  left: 130%;
+}
+.btn-fx:active {
+  transform: translateY(0) scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Nexora dashboard palette */
+:root {
+  --primary: #07152D;
+  --primary-dark: #101D42;
+  --primary-light: #9B7BFF;
+  --accent: #6957FF;
+  --bg: #F7F8FF;
+  --surface: #FFFFFF;
+  --text: #102344;
+  --muted: #62708A;
+  --border: #E3E8F5;
+  --danger: #D63447;
+  --shadow: 0 8px 24px rgba(7, 21, 45, .08);
+  --shadow-3d: 0 2px 4px rgba(7, 21, 45, .05), 0 14px 28px rgba(7, 21, 45, .10), 0 34px 60px rgba(7, 21, 45, .08);
+}

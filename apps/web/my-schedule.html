@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Schedule</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import React from "react";
+      import { createRoot } from "react-dom/client";
+      import { BrowserRouter } from "react-router-dom";
+      import ScheduleRoutes from "./src/pages/student/schedule/ScheduleRoutes.jsx";
+
+      createRoot(document.getElementById("root")).render(
+        React.createElement(
+          BrowserRouter,
+          null,
+          React.createElement(ScheduleRoutes),
+        ),
+      );
+    </script>
+  </body>
+</html>

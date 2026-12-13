@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "extends": "./node_modules/expo/tsconfig.base.json",
   "compilerOptions": {
     "strict": true,
@@ -10,4 +11,8 @@
     "**/*.ts",
     "**/*.tsx"
   ]
+=======
+  "compilerOptions": {},
+  "extends": "expo/tsconfig.base"
+>>>>>>> origin/vedika
 }
