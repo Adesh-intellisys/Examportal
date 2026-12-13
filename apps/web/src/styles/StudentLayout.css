@@ -1,55 +1,94 @@
-.student-layout {
-  display: flex;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-}
+/* ===== Student layout: sidebar + top bar + content + footer ===== */
+/* --- reset the Vite starter defaults (index.css / App.css) that squeeze the layout --- */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0 !important; padding: 0 !important; }
+body { display: block !important; place-items: initial !important; min-width: 0 !important; font-family: "Poppins", "Segoe UI", system-ui, sans-serif; background: #F7F8FF; color: #102344; }
+#root { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; text-align: left !important; height: 100%; }
 
-.student-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
+/* fixed to the screen, so no parent CSS can break it */
+.xh-shell { position: fixed; inset: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); overflow: hidden; background: #F7F8FF; }
 
-.student-content {
-  flex: 1;
-  padding: 20px;
-}
+/* ---------- sidebar ---------- */
+.xh-side { display: flex; flex-direction: column; background: #07152D; padding: 18px 12px; overflow-y: auto; z-index: 40; }
+.xh-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px; }
+.xh-brand-logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 22px; background: linear-gradient(135deg, #8B5CF6, #2F8BFF); }
+.xh-brand-name { font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.4px; }
+.xh-brand-name b { color: #9B7BFF; }
+.xh-close { display: none; margin-left: auto; width: 34px; height: 34px; border: 0; border-radius: 10px; color: #fff; background: rgba(255,255,255,0.16); cursor: pointer; }
 
-.student-page {
-  animation: studentPageIn 0.5s var(--ease) both;
-}
+.xh-menu { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.xh-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 500; text-decoration: none; transition: background .2s, transform .2s; }
+.xh-item:hover { background: rgba(255,255,255,0.14); transform: translateX(3px); }
+.xh-item.active { background: #1685FF; font-weight: 800; color: #fff; box-shadow: 0 4px 14px rgba(22,133,255,0.4); }
+.xh-item-icon { width: 22px; text-align: center; font-size: 18px; }
+.xh-logout { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 11px 10px; border: 0; border-radius: 12px; background: transparent; color: #FFD9D9; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+.xh-logout:hover { background: rgba(231,76,90,0.85); }
+.xh-overlay { display: none; }
 
-.student-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 55;
-  background: rgba(26, 14, 40, 0.55);
-  backdrop-filter: blur(3px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s;
-}
+/* ---------- main column ---------- */
+.xh-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; }
 
-.student-overlay.show {
-  opacity: 1;
-  pointer-events: auto;
-}
+/* ---------- top bar ---------- */
+.xh-top { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 24px; background: #101D42; box-shadow: 0 6px 14px rgba(16,29,66,0.28); position: relative; z-index: 30; }
+.xh-burger { display: none; }
+.xh-top-title { display: none; min-width: 0; }
+.xh-top-title h2 { margin: 0; font-size: 17px; font-weight: 800; color: #fff; }
+.xh-top-title p { margin: 0; font-size: 11px; color: rgba(255,255,255,0.8); }
 
-@media (max-width: 768px) {
-  .student-content {
-    padding: 14px 12px 100px;
-  }
-}
+.xh-search { position: relative; flex: 1; max-width: 560px; }
+.xh-search input { width: 100%; height: 44px; padding: 0 14px 0 52px; font-size: 13px; font-family: inherit; color: #102344; background: #DCEBFF; border: 1px solid #B9D8FF; border-radius: 999px; outline: none; }
+.xh-search input:focus { border-color: #5B3CF0; box-shadow: 0 0 0 3px rgba(91,60,240,0.2); }
+.xh-search-icon { position: absolute; left: 7px; top: 7px; display: grid; place-items: center; width: 30px; height: 30px; background: #fff; border-radius: 10px; box-shadow: 0 2px 5px rgba(53,67,140,0.18); }
 
-@keyframes studentPageIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.xh-icon-btn { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 12px; color: #fff; font-size: 18px; background: rgba(255,255,255,0.18); cursor: pointer; }
+.xh-icon-btn:hover { background: rgba(255,255,255,0.28); }
+.xh-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #fff; background: #E74C5A; border-radius: 9px; }
+.xh-dd { position: relative; margin-left: auto; }
+.xh-search + .xh-dd { margin-left: auto; }
+.xh-profile { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.12); color: #fff; cursor: pointer; font-family: inherit; }
+.xh-avatar { display: grid; place-items: center; width: 38px; height: 38px; overflow: hidden; border-radius: 50%; border: 2px solid rgba(155,123,255,0.8); background: #fff; color: #5B3CF0; font-weight: 800; }
+.xh-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.xh-profile-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
+.xh-caret { color: rgba(255,255,255,0.85); }
+
+.xh-panel { position: absolute; right: 0; top: 52px; width: 320px; background: #fff; border-radius: 16px; box-shadow: 0 18px 40px rgba(16,29,66,0.25); overflow: hidden; z-index: 60; }
+.xh-panel-head { padding: 12px 16px; font-weight: 800; border-bottom: 1px solid #EEF0FA; }
+.xh-note { display: flex; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #F3F4FB; }
+.xh-note strong { font-size: 13px; }
+.xh-note p { margin: 2px 0; font-size: 12px; color: #58739B; }
+.xh-note small { font-size: 11px; color: #8A94B8; }
+.xh-panel-foot { width: 100%; padding: 12px; border: 0; background: #F5F3FF; color: #5B3CF0; font-weight: 700; cursor: pointer; }
+
+/* ---------- content + footer ---------- */
+.xh-content { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px; }
+.xh-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 44px; padding: 8px 24px; font-size: 12px; color: rgba(255,255,255,0.78); background: #101D42; }
+.xh-footer-links { display: flex; gap: 18px; }
+.xh-footer-links a { color: rgba(255,255,255,0.85); text-decoration: none; }
+.xh-footer-links a:hover { color: #fff; text-decoration: underline; }
+
+/* ---------- bottom tab bar (phone) ---------- */
+.xh-bottom { display: none; }
+
+/* ---------- tablet / phone: sidebar becomes a drawer ---------- */
+@media (max-width: 899px) {
+  .xh-shell { grid-template-columns: minmax(0, 1fr); }
+  .xh-side { position: fixed; top: 0; bottom: 0; left: 0; width: 280px; transform: translateX(-105%); transition: transform .3s ease; }
+  .xh-side.open { transform: none; box-shadow: 10px 0 40px rgba(0,0,0,0.4); }
+  .xh-close { display: grid; place-items: center; }
+  .xh-overlay { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(26,14,40,0.55); }
+  .xh-burger { display: grid; }
+  .xh-top { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
+  .xh-top-title { display: block; flex: 1; }
+  .xh-search { order: 5; flex: 1 1 100%; max-width: none; }
+  .xh-dd { margin-left: 0; }
+  .xh-profile-name, .xh-caret { display: none; }
+  .xh-profile { padding: 0; background: none; }
+  .xh-content { padding: 14px; }
+  .xh-footer { padding: 8px 14px; justify-content: center; text-align: center; }
+  .xh-main { padding-bottom: 66px; }
+  .xh-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -4px 14px rgba(16,29,66,0.15); }
+  .xh-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0; border: 0; background: none; font-family: inherit; font-size: 11px; font-weight: 600; color: #6B7A99; text-decoration: none; cursor: pointer; }
+  .xh-tab span { display: grid; place-items: center; width: 38px; height: 32px; font-size: 18px; background: #F4F2FF; border-radius: 11px; transition: transform .2s; }
+  .xh-tab.active { color: #1685FF; }
+  .xh-tab.active span { background: #E3F0FF; transform: translateY(-3px) scale(1.12); }
 }

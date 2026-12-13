@@ -3,8 +3,7 @@ import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import Svg, { Circle, Line } from "react-native-svg";
 
 /**
- * Search bar (React Native / Expo web).
- * Same look as your current one (pill, 44px, #DCEBFF) but the icon is on the LEFT.
+ * Search bar (React Native / Expo web). Icon on the LEFT.
  * Location: apps/mobile/src/components/common/SearchBar.tsx
  */
 type Props = {
@@ -32,7 +31,6 @@ export default function SearchBar({ placeholder = "Search exams, tests, topics..
         style={styles.input}
       />
 
-      {/* icon sits on the LEFT (absolute, left: 7) */}
       <Pressable onPress={submit} accessibilityRole="button" accessibilityLabel="Search" style={styles.icon}>
         <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#5B3CF0" strokeWidth={2.4} strokeLinecap="round">
           <Circle cx={11} cy={11} r={7} />
@@ -44,10 +42,10 @@ export default function SearchBar({ placeholder = "Search exams, tests, topics..
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: "relative", justifyContent: "center" },
+  wrap: { position: "relative", justifyContent: "center", width: "100%" },
   input: {
     height: 44,
-    paddingLeft: 46, // room for the icon on the left (was paddingRight: 46)
+    paddingLeft: 46,
     paddingRight: 12,
     fontSize: 13,
     color: "#102344",
@@ -59,7 +57,7 @@ const styles = StyleSheet.create({
   },
   icon: {
     position: "absolute",
-    left: 7, // was right: 7
+    left: 7,
     top: 7,
     width: 30,
     height: 30,

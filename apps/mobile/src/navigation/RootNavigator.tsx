@@ -10,11 +10,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from "react-native";
-import { StackActions } from "@react-navigation/native";
+import { NavigationContainer, StackActions, createNavigationContainerRef } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
@@ -42,8 +41,10 @@ import {
   HistoryScreen,
 } from "../screens/student/ComingsoonScreen";
 
+import SearchBar from "../components/common/SearchBar";
 import { colors } from "../theme/colors";
 import { radius, spacing } from "../theme/spacing";
+import { DESKTOP_BREAKPOINT, SIDEBAR_WIDTH } from "../theme/layout";
 
 export type RootStackParamList = {
   Dashboard: undefined;
@@ -105,8 +106,6 @@ const bottomItems: MenuItem[] = [
 type BottomTabItem = { name: string; label: string; icon: string };
 
 const DRAWER_WIDTH = 290;
-const SIDEBAR_WIDTH = 184;
-const DESKTOP_BREAKPOINT = 1024;
 
 const showLogoutNotice = () => {
   const unavailableMessage = "The authentication logout flow is not connected yet.";
@@ -134,12 +133,7 @@ const showLogoutNotice = () => {
 function Avatar({ name, size = 42 }: { name: string; size?: number }) {
   const [failed, setFailed] = useState(false);
   return (
-    <View
-      style={[
-        styles.avatar,
-        { width: size, height: size, borderRadius: size / 2 },
-      ]}
-    >
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
       {failed ? (
         <Text style={styles.avatarText}>{name.charAt(0).toUpperCase()}</Text>
       ) : (
@@ -182,18 +176,10 @@ function DrawerItem({
   return (
     <Animated.View
       style={{
-        opacity: progress.interpolate({
-          inputRange: [start, 1],
-          outputRange: [0, 1],
-          extrapolate: "clamp",
-        }),
+        opacity: progress.interpolate({ inputRange: [start, 1], outputRange: [0, 1], extrapolate: "clamp" }),
         transform: [
           {
-            translateX: progress.interpolate({
-              inputRange: [start, 1],
-              outputRange: [-24, 0],
-              extrapolate: "clamp",
-            }),
+            translateX: progress.interpolate({ inputRange: [start, 1], outputRange: [-24, 0], extrapolate: "clamp" }),
           },
         ],
       }}
@@ -210,9 +196,7 @@ function DrawerItem({
         }}
       >
         <Text style={styles.drawerIcon}>{item.icon}</Text>
-        <Text style={[styles.drawerLabel, active && styles.drawerLabelActive]}>
-          {item.label}
-        </Text>
+        <Text style={[styles.drawerLabel, active && styles.drawerLabelActive]}>{item.label}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -242,10 +226,7 @@ function SidebarMenu({
     <View
       style={[
         styles.menuRoot,
-        {
-          paddingTop: topInset + spacing.lg,
-          paddingBottom: Math.max(bottomInset, spacing.lg),
-        },
+        { paddingTop: topInset + spacing.lg, paddingBottom: Math.max(bottomInset, spacing.lg) },
       ]}
     >
       <View style={styles.drawerHeader}>
@@ -284,10 +265,7 @@ function SidebarMenu({
         onPress={onLogout}
         style={(state) => {
           const hovered = (state as unknown as { hovered?: boolean }).hovered;
-          return [
-            styles.logout,
-            (state.pressed || hovered) && styles.logoutPressed,
-          ];
+          return [styles.logout, (state.pressed || hovered) && styles.logoutPressed];
         }}
       >
         <Text style={styles.drawerIcon}>⇥</Text>
@@ -298,15 +276,7 @@ function SidebarMenu({
 }
 
 /* ---------- Bottom tab with spring animation ---------- */
-function BottomTab({
-  item,
-  active,
-  onPress,
-}: {
-  item: BottomTabItem;
-  active: boolean;
-  onPress: () => void;
-}) {
+function BottomTab({ item, active, onPress }: { item: BottomTabItem; active: boolean; onPress: () => void }) {
   const anim = useRef(new Animated.Value(active ? 1 : 0)).current;
   const plainIcon = item.name === "Dashboard";
 
@@ -330,27 +300,15 @@ function BottomTab({
             transform: plainIcon
               ? undefined
               : [
-                  {
-                    translateY: anim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [0, -4],
-                    }),
-                  },
-                  {
-                    scale: anim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [1, 1.15],
-                    }),
-                  },
+                  { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) },
+                  { scale: anim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] }) },
                 ],
           },
         ]}
       >
         <Text style={[styles.tabIcon, plainIcon && styles.tabIconPlain]}>{item.icon}</Text>
       </Animated.View>
-      <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
-        {item.label}
-      </Text>
+      <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{item.label}</Text>
     </Pressable>
   );
 }
@@ -369,7 +327,7 @@ function StudentShell({
   const { width } = useWindowDimensions();
 
   // Sidebar layout only in a browser with a wide window. Phones keep the drawer.
-  const isDesktop = Platform.OS === "web" && width >= DESKTOP_BREAKPOINT;
+  const isDesktop = width >= DESKTOP_BREAKPOINT;
 
   const [open, setOpen] = useState(false);
   const progress = useRef(new Animated.Value(0)).current; // phone drawer 0..1
@@ -393,16 +351,18 @@ function StudentShell({
 
   // Page entrance animation (runs each time a screen opens)
   useEffect(() => {
+    page.setValue(0);
     Animated.timing(page, {
       toValue: 1,
       duration: 450,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: Platform.OS !== "web",
     }).start();
-  }, [page]);
+  }, [page, routeName]);
 
   // Android back button closes the drawer first
   useEffect(() => {
+    if (Platform.OS === "web") return; // BackHandler does not exist on web
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (open) {
         toggleDrawer(false);
@@ -429,14 +389,7 @@ function StudentShell({
 
   const pageStyle = {
     opacity: page,
-    transform: [
-      {
-        translateY: page.interpolate({
-          inputRange: [0, 1],
-          outputRange: [18, 0],
-        }),
-      },
-    ],
+    transform: [{ translateY: page.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }],
   };
 
   /* ===== WEB / LAPTOP LAYOUT: permanent sidebar ===== */
@@ -444,38 +397,20 @@ function StudentShell({
     return (
       <View style={styles.deskRoot}>
         <View style={styles.deskSidebar}>
-          <SidebarMenu
-            progress={staticProgress}
-            routeName={routeName}
-            onNavigate={go}
-            onLogout={logout}
-          />
+          <SidebarMenu progress={staticProgress} routeName={routeName} onNavigate={go} onLogout={logout} />
         </View>
 
         <View style={styles.deskMain}>
+          {/* Top bar: search on the LEFT, notification + profile pinned to the far RIGHT */}
           <View style={styles.deskTopbar}>
-            <View style={styles.deskHeading}>
-              <Text style={styles.deskTitle} numberOfLines={1}>
-                {current.label}
-              </Text>
-              <Text style={styles.deskSub} numberOfLines={1}>
-                Learn, practice, and prepare for your exams.
-              </Text>
-            </View>
-
             <View style={styles.deskSearchWrap}>
-              <View style={styles.searchIcon3d}><Text style={styles.deskSearchIcon}>⌕</Text></View>
-              <TextInput
-                placeholder="Search exams, tests, topics..."
-                placeholderTextColor="#58739B"
-                style={styles.deskSearch}
-              />
+              <SearchBar />
             </View>
 
-            <Pressable
-              style={styles.iconButton}
-              onPress={() => go("Notifications")}
-            >
+            {/* pushes notification + profile to the far right */}
+            <View style={styles.deskSpacer} />
+
+            <Pressable style={styles.iconButton} onPress={() => go("Notifications")}>
               <BellIcon />
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>3</Text>
@@ -494,6 +429,11 @@ function StudentShell({
           <Animated.View style={[styles.deskContent, pageStyle]}>
             <View style={styles.deskInner}>{children}</View>
           </Animated.View>
+
+          <View style={styles.deskFooter}>
+            <Text style={styles.deskFooterText}>© 2026 Exam Hub. All rights reserved.</Text>
+            <Text style={styles.deskFooterText}>Learn · Practice · Succeed</Text>
+          </View>
         </View>
       </View>
     );
@@ -529,50 +469,25 @@ function StudentShell({
         </Pressable>
       </View>
 
-      {/* Mobile search: icon is on the LEFT (same as the web version) */}
+      {/* Mobile search: icon on the LEFT (same as web) */}
       <View style={styles.mobileSearchWrap}>
-        <View style={styles.mobileSearchIcon3d}><Text style={styles.mobileSearchIcon}>⌕</Text></View>
-        <TextInput
-          placeholder="Search exams, tests, topics..."
-          placeholderTextColor="#58739B"
-          style={styles.mobileSearch}
-        />
+        <SearchBar />
       </View>
 
       {/* Screen content with fade-up animation */}
       <Animated.View style={[styles.content, pageStyle]}>{children}</Animated.View>
 
       {/* Bottom navigation */}
-      <View
-        style={[
-          styles.bottomBar,
-          { paddingBottom: Math.max(insets.bottom, spacing.sm) },
-        ]}
-      >
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
         {bottomItems.map((item) => (
-          <BottomTab
-            key={item.name}
-            item={item}
-            active={item.name === routeName}
-            onPress={() => go(item.name)}
-          />
+          <BottomTab key={item.name} item={item} active={item.name === routeName} onPress={() => go(item.name)} />
         ))}
-        <BottomTab
-          item={{ name: "menu", label: "Menu", icon: "☰" }}
-          active={false}
-          onPress={() => toggleDrawer(true)}
-        />
+        <BottomTab item={{ name: "menu", label: "Menu", icon: "☰" }} active={false} onPress={() => toggleDrawer(true)} />
       </View>
 
       {/* Drawer overlay */}
-      <Animated.View
-        pointerEvents={open ? "auto" : "none"}
-        style={[styles.overlay, { opacity: progress }]}
-      >
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={() => toggleDrawer(false)}
-        />
+      <Animated.View pointerEvents={open ? "auto" : "none"} style={[styles.overlay, { opacity: progress }]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => toggleDrawer(false)} />
       </Animated.View>
 
       {/* Drawer */}
@@ -581,12 +496,7 @@ function StudentShell({
           styles.drawer,
           {
             transform: [
-              {
-                translateX: progress.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [-DRAWER_WIDTH - 20, 0],
-                }),
-              },
+              { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-DRAWER_WIDTH - 20, 0] }) },
             ],
           },
         ]}
@@ -610,56 +520,76 @@ function StudentShell({
 
 /* ---------- Navigator ---------- */
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const navRef = createNavigationContainerRef<RootStackParamList>();
 
+const SCREENS: { name: RouteName; component: React.ComponentType<any> }[] = [
+  { name: "Dashboard", component: DashboardScreen },
+  { name: "Profile", component: ProfileScreen },
+  { name: "ExamSelection", component: ExamSelectionScreen },
+  { name: "Jee", component: JeeScreen },
+  { name: "Neet", component: NeetScreen },
+  { name: "Cet", component: CetScreen },
+  { name: "Fmge", component: FmgeScreen },
+  { name: "SubjectTests", component: SubjectTestsScreen },
+  { name: "MockTests", component: MockTestsScreen },
+  { name: "Practice", component: PracticeScreen },
+  { name: "OnlineExam", component: OnlineExamScreen },
+  { name: "Schedule", component: ScheduleScreen },
+  { name: "MySchedule", component: MyScheduleScreen },
+  { name: "Results", component: ResultsScreen },
+  { name: "History", component: HistoryScreen },
+  { name: "Bookmarks", component: BookmarksScreen },
+  { name: "Notifications", component: NotificationsScreen },
+  { name: "Subscriptions", component: SubscriptionsScreen },
+  { name: "Offers", component: OffersScreen },
+  { name: "PaymentHistory", component: PaymentHistoryScreen },
+  { name: "Settings", component: SettingsScreen },
+];
+
+/**
+ * This component OWNS the NavigationContainer and draws the student layout
+ * (sidebar / top bar / bottom bar / footer) around the whole navigator, once.
+ * So App.tsx must NOT add its own <NavigationContainer>.
+ */
 export default function RootNavigator() {
+  const [routeName, setRouteName] = useState<RouteName>("Dashboard");
+
+  const syncRoute = () => {
+    const name = navRef.getCurrentRoute()?.name as RouteName | undefined;
+    if (name) setRouteName(name);
+  };
+
   return (
-    <Stack.Navigator
-      initialRouteName="Dashboard"
-      screenOptions={{ headerShown: false, animation: "none" }}
-      screenLayout={({ navigation, route, children }) => (
-        <StudentShell
-          routeName={route.name as RouteName}
-          onReplace={(name) => navigation.dispatch(StackActions.replace(name))}
-        >
-          {children}
-        </StudentShell>
-      )}
-    >
-      <Stack.Screen name="Dashboard" component={DashboardScreen} />
-      <Stack.Screen name="Profile" component={ProfileScreen} />
-      <Stack.Screen name="ExamSelection" component={ExamSelectionScreen} />
-      <Stack.Screen name="Jee" component={JeeScreen} />
-      <Stack.Screen name="Neet" component={NeetScreen} />
-      <Stack.Screen name="Cet" component={CetScreen} />
-      <Stack.Screen name="Fmge" component={FmgeScreen} />
-      <Stack.Screen name="SubjectTests" component={SubjectTestsScreen} />
-      <Stack.Screen name="MockTests" component={MockTestsScreen} />
-      <Stack.Screen name="Practice" component={PracticeScreen} />
-      <Stack.Screen name="OnlineExam" component={OnlineExamScreen} />
-      <Stack.Screen name="Schedule" component={ScheduleScreen} />
-      <Stack.Screen name="MySchedule" component={MyScheduleScreen} />
-      <Stack.Screen name="Results" component={ResultsScreen} />
-      <Stack.Screen name="History" component={HistoryScreen} />
-      <Stack.Screen name="Bookmarks" component={BookmarksScreen} />
-      <Stack.Screen name="Notifications" component={NotificationsScreen} />
-      <Stack.Screen name="Subscriptions" component={SubscriptionsScreen} />
-      <Stack.Screen name="Offers" component={OffersScreen} />
-      <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} />
-      <Stack.Screen name="Settings" component={SettingsScreen} />
-    </Stack.Navigator>
+    <NavigationContainer ref={navRef} onReady={syncRoute} onStateChange={syncRoute}>
+      <StudentShell
+        routeName={routeName}
+        onReplace={(name) => {
+          if (navRef.isReady()) navRef.dispatch(StackActions.replace(name));
+        }}
+      >
+        <Stack.Navigator initialRouteName="Dashboard" screenOptions={{ headerShown: false, animation: "none" }}>
+          {SCREENS.map((x) => (
+            <Stack.Screen key={x.name} name={x.name} component={x.component} />
+          ))}
+        </Stack.Navigator>
+      </StudentShell>
+    </NavigationContainer>
   );
 }
 
 /* ---------- Styles ---------- */
+const WEB_FULL_HEIGHT = Platform.OS === "web" ? ({ height: "100vh" } as object) : null;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  root: { flex: 1, backgroundColor: colors.background },
+  root: { flex: 1, backgroundColor: colors.background, ...WEB_FULL_HEIGHT },
 
   /* ----- Web / laptop layout ----- */
   deskRoot: {
     flex: 1,
     flexDirection: "row",
     backgroundColor: "#F7F8FF",
+    ...WEB_FULL_HEIGHT,
   },
   deskSidebar: {
     width: SIDEBAR_WIDTH,
@@ -668,7 +598,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0,
     elevation: 0,
   },
-  deskMain: { flex: 1, minWidth: 0 },
+  deskMain: { flex: 1, minWidth: 0, minHeight: 0 },
   deskTopbar: {
     flexDirection: "row",
     alignItems: "center",
@@ -686,48 +616,27 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 2,
   },
-  deskHeading: { width: 0, flexShrink: 0, overflow: "hidden" },
-  deskTitle: { fontSize: 16, fontWeight: "800", color: colors.white },
-  deskSub: { fontSize: 12, color: "rgba(255,255,255,0.85)" },
-  deskSearchWrap: { flex: 1, alignItems: "flex-start", justifyContent: "center", position: "relative" },
-  deskSearchIcon: { color: colors.primary, fontSize: 16, lineHeight: 18, textAlign: "center" },
-  searchIcon3d: {
-    position: "absolute",
-    left: 9,
-    top: 5,
-    zIndex: 1,
-    width: 28,
-    height: 34,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 9,
-    shadowColor: colors.primaryDeep,
-    shadowOpacity: 0.18,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 4,
-  },
-  deskSearch: {
-    width: "100%",
-    maxWidth: 560,
-    height: 44,
-    paddingLeft: 48,
-    paddingRight: 16,
-    fontSize: 12,
-    color: "#102344",
-    backgroundColor: "#DCEBFF",
-    borderWidth: 1,
-    borderColor: "#B9D8FF",
-    borderRadius: radius.pill,
-  },
-  deskContent: { flex: 1, padding: 0, backgroundColor: "#F7F8FF" },
+  // search: compact on the left, never stretches across the whole bar
+  deskSearchWrap: { flexGrow: 1, flexShrink: 1, flexBasis: 0, maxWidth: 460, minWidth: 0, justifyContent: "center" },
+  // free space between the search and the notification + profile
+  deskSpacer: { flex: 1 },
+  deskContent: { flex: 1, minHeight: 0, padding: 0, backgroundColor: "#F7F8FF" },
   deskInner: {
     flex: 1,
+    minHeight: 0,
     width: "100%",
     maxWidth: 1640,
     alignSelf: "center",
   },
+  deskFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 40,
+    paddingHorizontal: spacing.lg,
+    backgroundColor: "#101D42",
+  },
+  deskFooterText: { fontSize: 12, color: "rgba(255,255,255,0.75)" },
   profileChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -778,37 +687,7 @@ const styles = StyleSheet.create({
   topbarTitle: { fontSize: 18, fontWeight: "800", color: colors.white },
   topbarSub: { fontSize: 11, color: "rgba(255,255,255,0.8)" },
 
-  /* mobile search: icon on the LEFT, so the text gets paddingLeft (not paddingRight) */
-  mobileSearchWrap: { position: "relative", marginHorizontal: spacing.md, marginTop: spacing.sm },
-  mobileSearch: {
-    height: 44,
-    paddingLeft: 46,
-    paddingRight: spacing.md,
-    fontSize: 13,
-    color: "#102344",
-    backgroundColor: "#DCEBFF",
-    borderWidth: 1,
-    borderColor: "#B9D8FF",
-    borderRadius: radius.pill,
-  },
-  mobileSearchIcon3d: {
-    position: "absolute",
-    left: 7,
-    top: 8,
-    zIndex: 1,
-    width: 28,
-    height: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 9,
-    shadowColor: colors.primaryDeep,
-    shadowOpacity: 0.18,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 4,
-  },
-  mobileSearchIcon: { fontSize: 16, lineHeight: 18, color: colors.primary, textAlign: "center" },
+  mobileSearchWrap: { marginHorizontal: spacing.md, marginTop: spacing.sm },
 
   badge: {
     position: "absolute",
@@ -891,10 +770,7 @@ const styles = StyleSheet.create({
   },
 
   /* ----- Shared sidebar content ----- */
-  menuRoot: {
-    flex: 1,
-    paddingHorizontal: spacing.md,
-  },
+  menuRoot: { flex: 1, paddingHorizontal: spacing.md },
   drawerHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -934,11 +810,7 @@ const styles = StyleSheet.create({
   drawerItemActive: { backgroundColor: "#1685FF", shadowColor: "#1685FF", shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 },
   drawerItemPressed: { backgroundColor: "rgba(255,255,255,0.14)" },
   drawerIcon: { width: 22, color: "#fff", fontSize: 19, textAlign: "center" },
-  drawerLabel: {
-    fontSize: 13,
-    fontWeight: "500",
-    color: "rgba(255,255,255,0.9)",
-  },
+  drawerLabel: { fontSize: 13, fontWeight: "500", color: "rgba(255,255,255,0.9)" },
   drawerLabelActive: { fontWeight: "800", color: colors.white },
   logout: {
     flexDirection: "row",

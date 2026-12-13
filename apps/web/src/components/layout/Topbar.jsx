@@ -12,12 +12,13 @@ export default function Topbar({ onMenuClick, onLogout }) {
   const userName = user?.name || "Student";
   const initial = userName.charAt(0).toUpperCase();
 
-  // /vedika.jpg first, then generated avatar, then the first letter
+  // user avatar first, then /vedika.jpg, then the first letter
   const [photoFailed, setPhotoFailed] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const avatarSrc = !photoFailed && user?.avatar
-    ? user.avatar
-    : `${import.meta.env.BASE_URL}vedika.jpg`;
+  const avatarSrc =
+    !photoFailed && user?.avatar
+      ? user.avatar
+      : `${import.meta.env.BASE_URL}vedika.jpg`;
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -134,7 +135,11 @@ export default function Topbar({ onMenuClick, onLogout }) {
           <button
             type="button"
             className="student-profile-button"
-            onClick={() => navigate("/student/profile")}
+            onClick={() => {
+              setProfileOpen((v) => !v);
+              setNotifOpen(false);
+            }}
+            aria-label="Profile menu"
           >
             <span className="student-avatar">
               {avatarFailed ? (
