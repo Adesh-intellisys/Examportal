@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   View, Text, TextInput, Pressable, ScrollView, Image, Modal, StyleSheet, Platform,
 } from "react-native";
-import type { ScrollViewInstance } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -396,7 +395,7 @@ type ExamProps = {
 export default function Exam({ onNavigate }: ExamProps) {
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
-  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const scrollRef = useRef<React.ElementRef<typeof ScrollView> | null>(null);
   const [cardsY, setCardsY] = useState(0);
 
   const [search, setSearch] = useState("");

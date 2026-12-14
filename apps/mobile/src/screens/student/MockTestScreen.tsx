@@ -13,7 +13,6 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import type { ScrollViewInstance } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import QuestionPalette from "../../components/student/QuestionPalette";
 import QuickStats from "../../components/student/QuickStats";
@@ -166,7 +165,7 @@ const getQuestionStatus = (
 
 export default function MockTestScreen() {
   const { width } = useWindowDimensions();
-  const mainScrollRef = useRef<ScrollViewInstance>(null);
+  const mainScrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const cameraRef = useRef<CameraView>(null);
   const webFaceLandmarkerRef = useRef<any>(null);
   const objectDetectorRef = useRef<any>(null);
