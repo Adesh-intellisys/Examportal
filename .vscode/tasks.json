@@ -1,0 +1,13 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "npm",
+			"script": "android",
+			"path": "apps/mobile",
+			"problemMatcher": [],
+			"label": "npm: android - apps/mobile",
+			"detail": "expo start --android --port 8082"
+		}
+	]
+}
