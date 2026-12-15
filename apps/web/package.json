@@ -4,14 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite --host 0.0.0.0 --port 8082 --strictPort",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "lucide-react": "^1.84.0",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
     "react-router-dom": "^7.18.5"
   },
   "devDependencies": {

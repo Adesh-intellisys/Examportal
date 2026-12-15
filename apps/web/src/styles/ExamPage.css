@@ -181,14 +181,38 @@ body {
 }
 
 .exam-topbar {
-  min-height: 76px;
+  width: 100%;
+  min-height: 83px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 10px 28px;
-  background: #F8F8FF;
-  border-bottom: 1px solid #E9E9F5;
+  padding: 10px clamp(16px, 2vw, 32px);
+  color: #FFFFFF;
+  background: #102344;
+  border-bottom: 1px solid #102344;
+  box-shadow: 0 6px 14px rgba(16, 35, 68, 0.28);
+}
+
+.exam-topbar-title {
+  min-width: 0;
+  flex: 0 1 270px;
+}
+
+.exam-topbar-title h1 {
+  margin: 0 0 6px;
+  color: #FFFFFF;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.75px;
+  line-height: 1.2;
+}
+
+.exam-topbar-title p {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 
@@ -196,6 +220,8 @@ body {
 /* SEARCH BAR */
 .exam-search {
   width: min(420px, 55%);
+  max-width: 420px;
+  flex: 1 1 260px;
   height: 46px;
   display: flex;
   align-items: center;
@@ -228,7 +254,7 @@ body {
 }
 
 .exam-search input::placeholder {
-  color: #D0C9FF;
+  color: #FFFFFF;
   opacity: 1;
 }
 .hero-exam-pills span {
@@ -269,7 +295,7 @@ body {
   width: 17px;
   height: 17px;
   place-items: center;
-  border: 2px solid #101D42;
+  border: 2px solid #102344;
   border-radius: 50%;
   background: #FF4D67;
   color: #FFFFFF;
@@ -2311,10 +2337,6 @@ body {
     padding: 12px;
   }
 
-  .exam-topbar {
-    padding: 10px 13px;
-  }
-
   .exam-search {
     width: 60%;
   }
@@ -2345,12 +2367,6 @@ body {
   .hero-exam-pills {
     display: none;
   }
-/* HEADER BACKGROUND COLOR */
-
-.exam-topbar {
-  background: linear-gradient(90deg, #E9E3FF 0%, #F3F0FF 50%, #E8E5FF 100%);
-  border-bottom: 1px solid #D8CEFF;
-}
 /* DARK HEADER THEME */
 
 .exam-topbar .topbar-bell {
@@ -2366,7 +2382,7 @@ body {
 }
 
 .exam-topbar .student-profile small {
-  color: #D0C9FF !important;
+  color: #FFFFFF !important;
 }
 
 .exam-topbar .topbar-separator {
@@ -2374,7 +2390,9 @@ body {
 }
 
 .exam-topbar .exam-search {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
 }
 
 .exam-hero .hero-copy h1 span {
@@ -2444,4 +2462,184 @@ body {
     transition: none;
   }
   
+}
+
+/* Student exams page spacing and desktop card sizing */
+.exam-page-content {
+  padding: 12px clamp(12px, 1.2vw, 20px) 28px;
+}
+
+.exam-hero {
+  width: 100%;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.exam-cards-section {
+  padding-top: 18px;
+}
+
+.cards-heading {
+  margin-bottom: 13px;
+}
+
+.cards-heading h2 {
+  margin: 4px 0;
+  font-size: 21px;
+}
+
+.exam-cards-grid {
+  gap: 14px;
+}
+
+.exam-card-banner {
+  min-height: 158px;
+  padding: 20px 17px;
+}
+
+.exam-status {
+  top: 13px;
+  right: 12px;
+  padding: 6px 9px;
+  font-size: 9px;
+}
+
+.exam-banner-text h2 {
+  margin: 12px 0 8px;
+  font-size: 29px;
+}
+
+.exam-banner-text p {
+  font-size: 11px;
+}
+
+.exam-art {
+  width: 96px;
+  height: 96px;
+}
+
+.exam-card-body {
+  padding: 13px 12px 12px;
+}
+
+.exam-stats {
+  padding-bottom: 9px;
+}
+
+.exam-stats button {
+  gap: 3px;
+  padding: 5px 1px;
+}
+
+.exam-stats span {
+  font-size: 9px;
+}
+
+.exam-stats strong {
+  font-size: 12px;
+}
+
+.exam-subjects {
+  min-height: 66px;
+  margin-top: 9px;
+}
+
+.exam-subjects h4 {
+  margin-bottom: 7px;
+}
+
+.exam-subjects span {
+  padding: 5px 7px;
+}
+
+.exam-availability {
+  min-height: 42px;
+  margin-top: 4px;
+}
+
+@media (min-width: 1101px) {
+  .exam-cards-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) and (min-width: 701px) {
+  .exam-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .exam-page-content {
+    padding: 12px;
+  }
+
+  .exam-cards-section {
+    padding-top: 14px;
+  }
+
+  .exam-card-banner {
+    min-height: 150px;
+  }
+}
+
+/* The StudentLayout content padding caused an outer inset around this header. */
+.xh-content:has(.exam-dashboard) {
+  padding: 0;
+}
+
+.exam-topbar .exam-search svg,
+.exam-topbar .topbar-bell,
+.exam-topbar .student-profile,
+.exam-topbar .student-profile strong,
+.exam-topbar .student-profile small {
+  color: #FFFFFF;
+}
+
+@media (max-width: 700px) {
+  .exam-topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 14px;
+  }
+
+  .exam-topbar-title {
+    flex: 1 1 100%;
+  }
+
+  .exam-topbar .exam-search {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .exam-topbar .topbar-right {
+    flex: 0 0 auto;
+    gap: 9px;
+  }
+
+  .exam-topbar .topbar-separator {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .exam-topbar-title h1 {
+    font-size: 25px;
+  }
+
+  .exam-topbar-title p {
+    max-width: 280px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .exam-topbar {
+    gap: 10px;
+  }
+
+  .exam-topbar-title {
+    flex-basis: 100%;
+  }
 }

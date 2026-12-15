@@ -10,7 +10,7 @@ import {
   Ban
 } from "lucide-react";
 
-import "../../styles/ExamPage.css";
+import "../../../styles/ExamPage.css";
 
 /* =====================================
    EXAM DATA
@@ -697,74 +697,18 @@ export default function ExamPage() {
 
       {/* SIDEBAR */}
 
-      <aside className="exam-sidebar">
-        <div className="exam-logo">
-          <GraduationCap size={43} />
-          <span>Exam<span>Prep</span></span>
-        </div>
-
-        <div className="sidebar-caption">MAIN MENU</div>
-
-        <nav>
-          {navItems.map(([label, Icon]) => (
-            <button
-              key={label}
-              className={activeNav === label ? "active" : ""}
-              onClick={() => {
-                if (label === "Profile") {
-                  navigate("/student/profile");
-                  return;
-                }
-
-                if (label === "Exams") {
-                  navigate("/student/exams");
-                }
-
-                setActiveNav(label);
-              }}
-            >
-              <Icon size={21} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-upgrade">
-          <Crown size={29} />
-          <h3>Upgrade to Premium Plan</h3>
-          <p>
-            Get unlimited mock tests, advanced analytics and more!
-          </p>
-
-          <button
-            onClick={() => setToast("Premium plans coming soon!")}
-          >
-            View Plans
-            <ArrowRight size={16} />
-          </button>
-        </div>
-
-        <div className="sidebar-bottom">
-          <CheckCircle2 size={15} />
-          Secure Examination Portal
-        </div>
-      </aside>
-
       {/* MAIN */}
 
       <main className="exam-main">
 
         {/* TOPBAR */}
 
-        <header
-          className="exam-topbar"
-          style={{
-            backgroundColor: "#101D42",
-            backgroundImage:
-              "linear-gradient(100deg, #101D42 0%, #25205E 100%)",
-            borderBottom: "1px solid #383078"
-          }}
-        >
+        <header className="exam-topbar">
+          <div className="exam-topbar-title">
+            <h1>Exams</h1>
+            <p>Browse and manage your examinations.</p>
+          </div>
+
           <div className="exam-search">
             <Search size={20} />
 

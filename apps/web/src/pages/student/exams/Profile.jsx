@@ -1,17 +1,8 @@
-import "../../styles/Profile.css";
+import "../../../styles/profile.css";
 import { useRef, useState } from "react";
 import {
-  GraduationCap,
-  Bell,
-  ChevronDown,
   ChevronRight,
-  House,
-  ClipboardList,
-  BookOpen,
-  ChartNoAxesColumn,
   UserRound,
-  Settings,
-  Headset,
   Pencil,
   Camera,
   Mail,
@@ -21,7 +12,6 @@ import {
   LockKeyhole,
   X,
   CheckCircle2,
-  LogOut,
   ShieldCheck,
   Eye,
   EyeOff,
@@ -45,15 +35,6 @@ const initialStudent = {
   attemptLimit: "3",
   questions: "30",
 };
-
-const navigation = [
-  { label: "Home", icon: House, path: "/student/dashboard" },
-  { label: "Exam", icon: ClipboardList, path: "/student/exams" },
-  { label: "Practice", icon: BookOpen, path: "/student/practice" },
-  { label: "Results", icon: ChartNoAxesColumn, path: "/student/results" },
-  { label: "Profile", icon: UserRound, path: "/student/profile" },
-  { label: "Settings", icon: Settings, path: "/student/settings" },
-];
 
 function InfoRow({ label, value, status }) {
   return (
@@ -278,7 +259,6 @@ export default function Profile() {
   const [student, setStudent] = useState(initialStudent);
   const [photo, setPhoto] = useState("");
   const [modalType, setModalType] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
   const showNotice = (message) => {
@@ -323,95 +303,9 @@ export default function Profile() {
     reader.readAsDataURL(file);
   };
 
-  const goTo = (path) => {
-    navigate(path);
-    setMenuOpen(false);
-  };
-
   return (
     <div className="sp-app">
-      <header className="sp-topbar">
-        <div className="sp-brand">
-          <GraduationCap className="sp-brand-icon" size={36} />
-          <span className="sp-brand-name">ExamPrep</span>
-          <span className="sp-brand-divider" />
-          <span className="sp-brand-tagline">Learn · Practice · Succeed</span>
-        </div>
-
-        <div className="sp-topbar-right">
-          <button
-            type="button"
-            className="sp-notification-button"
-            aria-label="Notifications"
-            onClick={() => goTo("/student/notifications")}
-          >
-            <Bell size={23} />
-            <span className="sp-notification-dot" />
-          </button>
-
-          <button
-            type="button"
-            className="sp-account-button"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-expanded={menuOpen}
-          >
-            <span className="sp-header-avatar">
-              <UserRound size={27} />
-            </span>
-            <span className="sp-header-user">
-              <strong>{student.name}</strong>
-              <small>Student</small>
-            </span>
-            <ChevronDown size={17} />
-          </button>
-
-          {menuOpen && (
-            <div className="sp-account-menu">
-              <button type="button" onClick={() => goTo("/student/profile")}>
-                <UserRound size={16} /> My Profile
-              </button>
-              <button type="button" onClick={() => goTo("/student/settings")}>
-                <Settings size={16} /> Settings
-              </button>
-              <button type="button" onClick={() => goTo("/login")}>
-                <LogOut size={16} /> Logout
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
-
-      <div className="sp-layout">
-        <aside className="sp-sidebar">
-          <nav className="sp-navigation" aria-label="Student navigation">
-            {navigation.map(({ label, icon: Icon, path }) => (
-              <button
-                type="button"
-                key={label}
-                className={`sp-nav-link ${label === "Profile" ? "active" : ""}`}
-                onClick={() => goTo(path)}
-              >
-                <Icon size={24} strokeWidth={1.9} />
-                <span>{label}</span>
-              </button>
-            ))}
-          </nav>
-
-          <button
-            type="button"
-            className="sp-support-card"
-            onClick={() => goTo("/student/support")}
-          >
-            <Headset size={27} />
-            <span>
-              <strong>Need help?</strong>
-              <small>Contact support</small>
-            </span>
-            <ChevronRight size={18} />
-          </button>
-        </aside>
-
-        <main className="sp-main">
+      <main className="sp-main">
           <div className="sp-page-heading">
             <div>
               <h1>Profile</h1>
@@ -510,7 +404,7 @@ export default function Profile() {
                   <button
                     type="button"
                     className="sp-certificate-row"
-                    onClick={() => goTo("/student/results")}
+                    onClick={() => navigate("/student/results")}
                   >
                     <span className="sp-certificate-icon">
                       <FileText size={24} />
@@ -582,8 +476,7 @@ export default function Profile() {
               </section>
             </div>
           </div>
-        </main>
-      </div>
+      </main>
 
       {modalType && (
         <ProfileModal

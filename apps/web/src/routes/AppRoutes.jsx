@@ -13,11 +13,15 @@ import StudentLayout from "../layouts/student/StudentLayout";
 
 // Student Pages
 import Dashboard from "../pages/student/Dashboard";
-import Profile from "../pages/student/profile/Profile";
+import Profile from "../pages/student/exams/Profile.jsx";
 import Results from "../pages/student/results/Results";
-import Notifications from "../pages/student/notifications/Notifications";
 import Settings from "../pages/student/settings/Settings";
-import ExamPage from "../pages/student/ExamPage";
+import ExamPage from "../pages/student/exams/ExamPage.jsx";
+import MockTest from "../pages/student/mock-test/MockTest.jsx";
+import BookmarkPage from "../components/student/BookmarkButton.jsx";
+import StudentNotification from "../components/student/Studentnotification.jsx";
+import MySchedule from "../pages/student/schedule/MySchedule.jsx";
+import ScheduleExam from "../pages/student/schedule/ScheduleExam.jsx";
 
 // Common Components
 import ComingSoon from "../components/layout/Comingsoon";
@@ -45,16 +49,17 @@ const studentRoutes = [
   { path: "fmge", element: placeholder("🩻", "FMGE", "Your FMGE preparation dashboard is coming soon.") },
 
   { path: "subject-tests", element: placeholder("📚", "Subject Tests", "Practise chapter-wise and subject-wise tests.") },
-  { path: "mock-tests", element: placeholder("📝", "Mock Tests", "Full-length mock tests that feel like the real exam.") },
+  { path: "mock-tests", element: <MockTest /> },
   { path: "practice", element: placeholder("❓", "Practice Questions", "Solve topic-wise questions and track your accuracy.") },
   { path: "online-exam", element: placeholder("💻", "Online Exam", "Take your scheduled exam online.") },
   { path: "history", element: placeholder("🕒", "History", "See all the tests you have attempted.") },
 
-  { path: "schedule-exam", element: placeholder("🗓️", "Schedule Exam", "Plan and book an upcoming exam.") },
-  { path: "my-schedule", element: placeholder("📅", "My Schedule", "Your upcoming tests and study plans will appear here.") },
+  { path: "schedule-exam", element: <ScheduleExam /> },
+  { path: "my-schedule", element: <MySchedule /> },
   { path: "results", element: <Results /> },
-  { path: "bookmarks", element: placeholder("🔖", "Notes & Bookmarks", "Your saved notes and bookmarked questions will appear here.") },
-  { path: "notifications", element: <Notifications /> },
+  { path: "bookmarks", element: <BookmarkPage /> },
+  { path: "bookmarks/:resourceId", element: <BookmarkPage /> },
+  { path: "notifications", element: <StudentNotification /> },
   { path: "subscriptions", element: placeholder("👑", "Subscriptions", "Manage your study plan and subscription.") },
   { path: "offers", element: placeholder("🎁", "Offers", "Available study plan offers will appear here.") },
   { path: "checkout", element: placeholder("🛒", "Checkout", "Review your order before checkout.") },

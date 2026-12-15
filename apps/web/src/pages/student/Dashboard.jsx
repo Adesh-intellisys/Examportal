@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "../../styles/student-dashboard.css";
+import "../../styles/dashboard.css";
 
 /* =====================================================
    SUBSCRIPTION RULES

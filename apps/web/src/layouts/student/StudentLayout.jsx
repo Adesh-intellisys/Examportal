@@ -1,18 +1,18 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
-import "../../styles/student-layout.css";
+import "../../styles/StudentLayout.css";
 
 /* Sidebar menu. Change the paths if your routes are different. */
 export const MENU = [
   { label: "Dashboard", path: "/student/dashboard", icon: "⌂" },
   { label: "Profile", path: "/student/profile", icon: "♙" },
-  { label: "My Exams", path: "/student/exams", icon: "▣" },
-  { label: "Preparation", path: "/student/subject-tests", icon: "◫" },
-  { label: "Mock Tests", path: "/student/mock-tests", icon: "▤" },
-  { label: "Practice Questions", path: "/student/practice", icon: "?" },
+  { label: "Notifications", path: "/student/notifications", icon: "♧" },
+  { label: "Schedule Exam", path: "/student/schedule-exam", icon: "▦" },
+  { label: "My Schedule", path: "/student/my-schedule", icon: "▣" },
+  { label: "Exams", path: "/student/exams", icon: "▣" },
+  { label: "Mock Test", path: "/student/mock-tests", icon: "▤" },
   { label: "Results", path: "/student/results", icon: "▥" },
-  { label: "History", path: "/student/history", icon: "◷" },
   { label: "Bookmarks", path: "/student/bookmarks", icon: "◆" },
   { label: "Settings", path: "/student/settings", icon: "⚙" },
 ];
@@ -41,7 +41,12 @@ export default function StudentLayout() {
   const [photoFailed, setPhotoFailed] = useState(false);
   const notifRef = useRef(null);
 
-  const current = MENU.find((m) => location.pathname.startsWith(m.path)) || MENU[0];
+  const pageSegment = location.pathname.replace(/^\/student\/?/, "").split("/")[0] || "dashboard";
+  const pageTitle = pageSegment
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+  const isDashboard = location.pathname === "/student/dashboard";
 
   useEffect(() => {
     setDrawer(false);
@@ -91,11 +96,12 @@ export default function StudentLayout() {
       {/* ---------- MAIN ---------- */}
       <div className="xh-main">
         {/* TOP BAR */}
+        {isDashboard && (
         <header className="xh-top">
           <button type="button" className="xh-icon-btn xh-burger" onClick={() => setDrawer(true)} aria-label="Open menu">☰</button>
 
           <div className="xh-top-title">
-            <h2>{current.label}</h2>
+            <h2>{pageTitle}</h2>
             <p>Learn, practice, and prepare for your exams.</p>
           </div>
 
@@ -149,6 +155,7 @@ export default function StudentLayout() {
             <span className="xh-caret">▾</span>
           </button>
         </header>
+        )}
 
         {/* PAGE CONTENT */}
         <main className="xh-content">
