@@ -1,447 +1,58 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-
+import React, { useEffect, useMemo, useState } from "react";
 import "../../../styles/MySchedule.css";
 
 /* =========================================================
-   CONFIG - edit these to match your app
+   CONFIGURATION
 ========================================================= */
 
-const STORAGE_KEY = "scheduledExams"; // same key as Schedule Exam
-const REMINDER_KEY = "examScheduleReminders"; // same key as Schedule Exam
-const STUDENT_NAME = "Akash";
-const NOTIFICATION_COUNT = 2;
+const STORAGE_KEY = "scheduledExams";
+const REMINDER_STORAGE_KEY = "examScheduleReminders";
+const FIRST_SEEN_KEY = "my-schedule-first-seen";
 
-const NAV_ITEMS = [
-  { label: "My Schedule", icon: "calendarDots", to: "/student/my-schedule", active: true },
-  { label: "Schedule Exam", icon: "calendarClock", to: "/student/schedule-exam" },
-  { label: "Dashboard", icon: "grid", to: "/student/dashboard" },
-  { label: "Profile", icon: "user", to: "/student/profile" },
-  { label: "Logout", icon: "logout", to: "/" },
+const statuses = [
+  "All",
+  "Scheduled",
+  "Upcoming",
+  "Rescheduled",
+  "Completed",
+  "Missed",
+  "Canceled",
 ];
 
-const SCHEDULE_EXAM_PATH = "/student/schedule-exam";
+const modes = ["Online", "Offline"];
 
-const EXAM_DURATION_MS = 3 * 60 * 60 * 1000; // a booking counts as "Missed" 3h after start
-const ONE_HOUR_MS = 60 * 60 * 1000;
-const ONE_DAY_MS = 24 * ONE_HOUR_MS;
-const WEEK_MS = 7 * ONE_DAY_MS;
-const PAGE_SIZE = 8;
+const cancellationReasons = [
+  "Plans changed",
+  "Unable to attend",
+  "Booked by mistake",
+  "Payment issue",
+  "Other",
+];
 
-const REMINDER_TIMES = [
+const reminderTimes = [
   { key: "24-hours", minutes: 1440, label: "24 hours" },
   { key: "1-hour", minutes: 60, label: "1 hour" },
 ];
-const REMINDER_GRACE_MS = 60 * 1000;
 
-const TIME_SLOTS = [
-  { value: "09:00", remaining: 18 },
-  { value: "10:00", remaining: 4 },
-  { value: "11:00", remaining: 0 },
-  { value: "12:00", remaining: 12 },
-  { value: "14:00", remaining: 5 },
-  { value: "16:00", remaining: 2 },
-];
+const MAX_RESCHEDULE_DAYS = 30;
+const MAX_RESCHEDULES = 1;
+const ONE_DAY = 24 * 60 * 60 * 1000;
 
-const SORTS = [
-  { value: "earliest", label: "Date (Earliest)" },
-  { value: "latest", label: "Date (Latest)" },
-  { value: "exam", label: "Exam: A to Z" },
-  { value: "status", label: "Status" },
-];
-
-const STATUS_ORDER = ["Scheduled", "Rescheduled", "Completed", "Missed", "Canceled"];
-
-/* text shown on the status pill (a "Scheduled" booking reads "Active") */
-const STATUS_LABEL = {
-  Scheduled: "Active",
-  Rescheduled: "Rescheduled",
-  Completed: "Completed",
-  Missed: "Missed",
-  Canceled: "Canceled",
+const todayISO = () => {
+  const date = new Date();
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
 };
-
-const STATUS_CLASS = {
-  Scheduled: "scheduled",
-  Rescheduled: "rescheduled",
-  Completed: "completed",
-  Missed: "missed",
-  Canceled: "cancelled",
-};
-
-/* =========================================================
-   Icons (inline SVG, no icon library)
-========================================================= */
-
-const ICON_PATHS = {
-  calendar: (
-    <>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
-    </>
-  ),
-  calendarDots: (
-    <>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
-    </>
-  ),
-  calendarClock: (
-    <>
-      <path d="M20 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7M3 10h17M8 3v4M15 3v4" />
-      <circle cx="18" cy="18" r="4" />
-      <path d="M18 16v2l1.3 1" />
-    </>
-  ),
-  grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
-  user: (
-    <>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-    </>
-  ),
-  logout: <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />,
-  search: (
-    <>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-4-4" />
-    </>
-  ),
-  bell: (
-    <>
-      <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
-      <path d="M10 21a2 2 0 0 0 4 0" />
-    </>
-  ),
-  chevron: <path d="M6 9l6 6 6-6" />,
-  plus: <path d="M12 5v14M5 12h14" />,
-  download: <path d="M12 4v11M7 11l5 5 5-5M4 20h16" />,
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </>
-  ),
-  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
-  x: <path d="M6 6l12 12M18 6L6 18" />,
-  ban: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9l6 6M15 9l-6 6" />
-    </>
-  ),
-  pause: (
-    <>
-      <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none" />
-      <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none" />
-    </>
-  ),
-  clipboard: (
-    <>
-      <rect x="6" y="4" width="12" height="17" rx="2" />
-      <path d="M9 4h6v3H9zM9 12h6M9 16h4" />
-    </>
-  ),
-  kebab: (
-    <>
-      <circle cx="12" cy="5" r="1.7" fill="currentColor" />
-      <circle cx="12" cy="12" r="1.7" fill="currentColor" />
-      <circle cx="12" cy="19" r="1.7" fill="currentColor" />
-    </>
-  ),
-  list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
-  filter: <path d="M4 5h16l-6 8v6l-4-2v-4z" />,
-  wifi: (
-    <>
-      <path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.7 16a5 5 0 0 1 6.6 0" />
-      <circle cx="12" cy="19.2" r="0.8" fill="currentColor" />
-    </>
-  ),
-  book: <path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" />,
-  sort: <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />,
-  history: <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2" />,
-  print: <path d="M7 8V3h10v5M6 17H4v-7h16v7h-2M7 14h10v7H7z" />,
-  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
-  left: <path d="M15 6l-6 6 6 6" />,
-  right: <path d="M9 6l6 6-6 6" />,
-  info: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5M12 8h.01" />
-    </>
-  ),
-  edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
-  trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
-  reset: <path d="M4 4v6h6M20 20v-6h-6M5.5 15A8 8 0 0 0 19 17M18.5 9A8 8 0 0 0 5 7" />,
-};
-
-function Icon({ name, size = 20, className = "" }) {
-  return (
-    <svg
-      className={`icon ${className}`.trim()}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {ICON_PATHS[name]}
-    </svg>
-  );
-}
-
-/* =========================================================
-   Artwork
-   Every illustration below is inline SVG, so the page looks
-   right with no image files. To use your own pictures, put
-   their paths in ART_IMAGES (for example "/images/student.png").
-   If a file is missing or fails to load, the SVG shows instead.
-========================================================= */
-
-const ART_IMAGES = {
-  logo: "", // sidebar logo mark
-  capBooks: "", // cap-and-books picture at the bottom of the sidebar
-  calendar: "", // title icon
-  student: "", // student picture on the right of the title area
-};
-
-function Art({ src, className, children }) {
-  const [failed, setFailed] = useState(false);
-  if (src && !failed) {
-    return <img className={className} src={src} alt="" aria-hidden="true" onError={() => setFailed(true)} />;
-  }
-  return children;
-}
-
-function LogoMark({ className = "" }) {
-  return (
-    <Art src={ART_IMAGES.logo} className={className}>
-      <svg className={className} viewBox="0 0 64 56" aria-hidden="true">
-        <defs>
-          <linearGradient id="msLogoTop" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#C9BCFF" />
-            <stop offset="1" stopColor="#7C68FF" />
-          </linearGradient>
-          <linearGradient id="msLogoBase" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5B49F5" />
-            <stop offset="1" stopColor="#2A2CB8" />
-          </linearGradient>
-        </defs>
-        <path d="M14 28v14c0 6 8 10 18 10s18-4 18-10V28L32 36z" fill="url(#msLogoBase)" />
-        <polygon points="32,4 62,18 32,32 2,18" fill="url(#msLogoTop)" />
-        <polygon points="32,4 62,18 32,22 2,18" fill="#fff" opacity="0.28" />
-        <path d="M54 22v16" stroke="#F5B73B" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="54" cy="40" r="3.2" fill="#F5B73B" />
-      </svg>
-    </Art>
-  );
-}
-
-/* Graduation cap on a stack of books (bottom of the sidebar) */
-function CapBooks({ className = "" }) {
-  return (
-    <Art src={ART_IMAGES.capBooks} className={className}>
-      <svg className={className} viewBox="0 0 340 230" aria-hidden="true">
-        <defs>
-          <linearGradient id="msBoard" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#4A5FB8" />
-            <stop offset="0.55" stopColor="#1F2D73" />
-            <stop offset="1" stopColor="#0B1330" />
-          </linearGradient>
-          <linearGradient id="msBookA" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#2A3C9E" />
-            <stop offset="1" stopColor="#1A2766" />
-          </linearGradient>
-          <linearGradient id="msBookB" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#4F7BFF" />
-            <stop offset="1" stopColor="#2B4FE0" />
-          </linearGradient>
-          <linearGradient id="msPages" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#FFF4DE" />
-            <stop offset="1" stopColor="#E9D3AA" />
-          </linearGradient>
-          <radialGradient id="msShadow" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#000" stopOpacity="0.45" />
-            <stop offset="1" stopColor="#000" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        <ellipse cx="170" cy="212" rx="140" ry="12" fill="url(#msShadow)" />
-
-        {/* books */}
-        <rect x="46" y="176" width="248" height="30" rx="6" fill="url(#msBookA)" />
-        <rect x="58" y="182" width="226" height="18" rx="3" fill="url(#msPages)" />
-        <rect x="46" y="176" width="14" height="30" rx="6" fill="#0E1747" opacity="0.6" />
-
-        <rect x="62" y="146" width="216" height="30" rx="6" fill="url(#msBookB)" />
-        <rect x="74" y="152" width="194" height="18" rx="3" fill="url(#msPages)" />
-        <rect x="62" y="146" width="14" height="30" rx="6" fill="#1F3BC0" opacity="0.55" />
-
-        <rect x="76" y="116" width="190" height="30" rx="6" fill="url(#msBookA)" />
-        <rect x="88" y="122" width="168" height="18" rx="3" fill="url(#msPages)" />
-        <rect x="76" y="116" width="14" height="30" rx="6" fill="#0E1747" opacity="0.6" />
-
-        {/* cap */}
-        <path d="M118 76v30c0 22 104 22 104 0V76l-52 24z" fill="#0A1128" />
-        <polygon points="170,16 300,58 170,100 40,58" fill="url(#msBoard)" />
-        <polygon points="170,16 300,58 170,64 40,58" fill="#fff" opacity="0.14" />
-        <path d="M170 58l86 12v44" fill="none" stroke="#F5B73B" strokeWidth="4" strokeLinecap="round" />
-        <rect x="250" y="112" width="12" height="34" rx="4" fill="#F5B73B" />
-        <rect x="250" y="112" width="12" height="8" rx="3" fill="#FFD36A" />
-        <circle cx="170" cy="58" r="6" fill="#F5B73B" />
-      </svg>
-    </Art>
-  );
-}
-
-/* title icon: purple outline calendar */
-function CalendarArt({ className = "" }) {
-  return (
-    <Art src={ART_IMAGES.calendar} className={className}>
-      <svg className={className} viewBox="0 0 80 80" aria-hidden="true">
-        <rect x="8" y="14" width="64" height="58" rx="12" fill="#fff" stroke="#5B49F5" strokeWidth="5" />
-        <path d="M8 34h64" stroke="#5B49F5" strokeWidth="5" />
-        <rect x="22" y="4" width="7" height="18" rx="3.5" fill="#5B49F5" />
-        <rect x="51" y="4" width="7" height="18" rx="3.5" fill="#5B49F5" />
-        {[0, 1].map((r) =>
-          [0, 1, 2].map((c) => (
-            <rect key={`${r}${c}`} x={18 + c * 17} y={44 + r * 12} width="10" height="8" rx="2.5" fill="#5B49F5" />
-          ))
-        )}
-      </svg>
-    </Art>
-  );
-}
-
-/* simple illustrated student at a desk (right side of the title area) */
-function StudentArt({ className = "" }) {
-  return (
-    <Art src={ART_IMAGES.student} className={className}>
-      <svg className={className} viewBox="0 0 440 170" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-        <defs>
-          <linearGradient id="msJacket" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5B93E0" />
-            <stop offset="1" stopColor="#2F5DAA" />
-          </linearGradient>
-          <linearGradient id="msDesk" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#B7A9FF" />
-            <stop offset="1" stopColor="#8C7BF2" />
-          </linearGradient>
-        </defs>
-
-        {/* books */}
-        <rect x="352" y="146" width="88" height="14" rx="3" fill="#2A3C9E" />
-        <rect x="358" y="134" width="76" height="12" rx="3" fill="#F2E6CC" />
-        <rect x="364" y="122" width="64" height="12" rx="3" fill="#6957FF" />
-
-        {/* body */}
-        <path d="M110 170C110 128 150 108 200 108s90 20 90 62z" fill="url(#msJacket)" />
-        <path d="M178 110l22 38 22-38z" fill="#fff" />
-        <rect x="190" y="92" width="20" height="20" rx="8" fill="#C58A60" />
-
-        {/* head */}
-        <ellipse cx="200" cy="68" rx="30" ry="33" fill="#D79A6E" />
-        <path d="M168 66C164 34 190 24 208 28c24 2 30 24 24 38-6-16-20-20-36-18-14 2-24 8-28 18z" fill="#1B1824" />
-        <path d="M186 70q4-4 8 0M208 70q4-4 8 0" stroke="#1B1824" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-        <path d="M190 82q10 10 20 0z" fill="#fff" stroke="#1B1824" strokeWidth="2" strokeLinejoin="round" />
-
-        {/* arm, paper and desk */}
-        <path d="M250 120c25 10 35 28 12 38l-22-8c10-10 6-18-4-22z" fill="#3F76C8" />
-        <circle cx="258" cy="156" r="8" fill="#D79A6E" />
-        <rect x="215" y="150" width="60" height="8" rx="2" fill="#fff" transform="rotate(-6 245 154)" />
-        <rect x="90" y="156" width="350" height="14" rx="3" fill="url(#msDesk)" />
-      </svg>
-    </Art>
-  );
-}
-
-/* faint graduation cap floating in the title area */
-function FaintCap({ className = "" }) {
-  return (
-    <svg className={className} viewBox="0 0 100 80" aria-hidden="true">
-      <polygon points="50,6 96,26 50,46 4,26" fill="#8D7DFF" />
-      <path d="M26 38v18c0 9 48 9 48 0V38L50 48z" fill="#6957FF" />
-      <path d="M88 29v24" stroke="#6957FF" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="88" cy="56" r="4" fill="#6957FF" />
-    </svg>
-  );
-}
-
-/* faint clipboard behind the Up Next banner */
-function ClipboardArt({ className = "" }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 160 160"
-      fill="none"
-      stroke="#fff"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="34" y="22" width="92" height="116" rx="10" />
-      <path d="M62 22v-6h36v6M50 52h60M50 70h60M50 88h36" />
-      <circle cx="112" cy="118" r="18" />
-      <path d="M103 118l7 7 12-14" />
-    </svg>
-  );
-}
-
-function HeroWaves() {
-  return (
-    <svg className="ms-hero-waves" viewBox="0 0 1400 160" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="msHeroA" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#F6F3FF" stopOpacity="0" />
-          <stop offset="0.6" stopColor="#C9BEFF" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#A999FF" stopOpacity="0.65" />
-        </linearGradient>
-      </defs>
-      <path d="M0 160V120C250 150 420 60 700 80s400 70 700-40V160z" fill="url(#msHeroA)" />
-      <path className="ms-wave-drift" d="M300 160C520 110 700 150 900 100s350-40 500-10V160z" fill="#fff" opacity="0.35" />
-    </svg>
-  );
-}
-
-function SidebarWave() {
-  return (
-    <svg className="ms-side-wave" viewBox="0 0 262 220" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="msSideA" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3D32D0" />
-          <stop offset="1" stopColor="#1B1F8F" />
-        </linearGradient>
-        <linearGradient id="msSideB" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6957FF" />
-          <stop offset="1" stopColor="#2A2CB8" />
-        </linearGradient>
-      </defs>
-      <path d="M0 90C50 40 100 130 160 100s80-60 102-36v156H0z" fill="url(#msSideB)" opacity="0.5" />
-      <path d="M0 140C60 110 110 170 170 150s70-30 92-14v84H0z" fill="url(#msSideA)" />
-    </svg>
-  );
-}
-
-/* =========================================================
-   Date / time helpers
-========================================================= */
-
-const pad = (value) => String(value).padStart(2, "0");
-
-const toDateInput = (date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-
-const getToday = () => toDateInput(new Date());
 
 const isValidDate = (value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
+
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(year, month - 1, day);
+
   return (
     date.getFullYear() === year &&
     date.getMonth() === month - 1 &&
@@ -449,1250 +60,1928 @@ const isValidDate = (value) => {
   );
 };
 
-const isValidTime = (value) => {
-  if (!/^\d{2}:\d{2}$/.test(value || "")) return false;
-  const [hours, minutes] = value.split(":").map(Number);
-  return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
-};
+const formatDate = (value) => {
+  if (!isValidDate(value)) return "Date not set";
 
-const formatDate = (value) =>
-  isValidDate(value)
-    ? new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "";
+  const [year, month, day] = value.split("-").map(Number);
+
+  return new Date(year, month - 1, day).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const formatTime = (value) => {
-  if (!isValidTime(value)) return "";
+  if (!/^\d{2}:\d{2}$/.test(value || "")) return "Time not set";
+
   const [hours, minutes] = value.split(":").map(Number);
-  return new Date(2000, 0, 1, hours, minutes)
-    .toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    })
-    .toLowerCase();
+
+  if (hours > 23 || minutes > 59) return "Invalid time";
+
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
-const getStart = (booking) => new Date(`${booking.date}T${booking.time}:00`);
+const getExamTimestamp = (booking) => {
+  if (
+    !isValidDate(booking.date) ||
+    !/^\d{2}:\d{2}$/.test(booking.time || "")
+  ) {
+    return NaN;
+  }
 
-const startOfDay = (timestamp) => {
-  const date = new Date(timestamp);
+  return new Date(`${booking.date}T${booking.time}:00`).getTime();
+};
+
+const getStatus = (booking) => {
+  if (["Completed", "Canceled", "Missed"].includes(booking.status)) {
+    return booking.status;
+  }
+
+  const examAt = getExamTimestamp(booking);
+
+  if (!Number.isFinite(examAt)) return booking.status || "Scheduled";
+  if (examAt < Date.now()) return "Missed";
+
+  if (
+    booking.status === "Rescheduled" ||
+    (booking.rescheduleCount || 0) > 0
+  ) {
+    return "Rescheduled";
+  }
+
+  if (booking.date === todayISO()) return "Upcoming";
+
+  return "Scheduled";
+};
+
+const isUpcoming = (booking) => {
+  const status = getStatus(booking);
+
+  return (
+    ["Scheduled", "Upcoming", "Rescheduled"].includes(status) &&
+    getExamTimestamp(booking) > Date.now()
+  );
+};
+
+const countdownText = (booking) => {
+  const diff = getExamTimestamp(booking) - Date.now();
+
+  if (!Number.isFinite(diff)) return "Date/time unavailable";
+  if (diff <= 0) return "Exam time passed";
+
+  const days = Math.floor(diff / ONE_DAY);
+  const hours = Math.floor((diff % ONE_DAY) / 3600000);
+  const minutes = Math.floor((diff % 3600000) / 60000);
+
+  if (days) return `${days}d ${hours}h remaining`;
+  if (hours) return `${hours}h ${minutes}m remaining`;
+
+  return `${minutes}m remaining`;
+};
+
+const getCountdownParts = (booking, now) => {
+  const diff = getExamTimestamp(booking) - now;
+
+  if (!Number.isFinite(diff) || diff <= 0) return null;
+
+  const totalSeconds = Math.floor(diff / 1000);
+  return [
+    { label: "DAYS", value: Math.floor(totalSeconds / 86400) },
+    { label: "HRS", value: Math.floor((totalSeconds % 86400) / 3600) },
+    { label: "MINS", value: Math.floor((totalSeconds % 3600) / 60) },
+    { label: "SECS", value: totalSeconds % 60 },
+  ];
+};
+
+function UpcomingCountdown({ booking }) {
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const parts = getCountdownParts(booking, now);
+
+  if (!parts) {
+    return <div className="upcoming-countdown">{countdownText(booking)}</div>;
+  }
+
+  return (
+    <div
+      className="upcoming-countdown"
+      aria-label={parts.map(({ value, label }) => `${value} ${label.toLowerCase()}`).join(", ")}
+    >
+      {parts.map(({ label, value }) => (
+        <div className="countdown-unit" key={label}>
+          <strong>{String(value).padStart(2, "0")}</strong>
+          <span>{label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const getMaxRescheduleDate = () => {
+  const date = new Date();
   date.setHours(0, 0, 0, 0);
-  return date.getTime();
+  date.setDate(date.getDate() + MAX_RESCHEDULE_DAYS);
+
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
 };
 
-/* small tag under the time: Today / Tomorrow / Upcoming (within a week) */
-const getDayTag = (row, now) => {
-  if (!isActive(row) || row.start <= now) return "";
-  const days = Math.round((startOfDay(row.start) - startOfDay(now)) / ONE_DAY_MS);
-  if (days === 0) return "Today";
-  if (days === 1) return "Tomorrow";
-  if (days <= 7) return "Upcoming";
+const getRescheduleError = (booking) => {
+  if ((booking.rescheduleCount || 0) >= MAX_RESCHEDULES) {
+    return "This exam has already used its one allowed reschedule.";
+  }
+
+  const examAt = getExamTimestamp(booking);
+
+  if (!Number.isFinite(examAt)) {
+    return "This exam does not have a valid date and time.";
+  }
+
+  if (examAt - Date.now() < ONE_DAY) {
+    return "Rescheduling is allowed until 24 hours before the exam.";
+  }
+
   return "";
 };
 
-/* =========================================================
-   Storage + status helpers
-========================================================= */
+const isRefundEligible = (booking) => {
+  const examAt = getExamTimestamp(booking);
 
-const loadBookings = () => {
+  return Number.isFinite(examAt) && examAt - Date.now() >= ONE_DAY;
+};
+
+const readStorage = (key, fallback) => {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item) =>
-        item &&
-        typeof item === "object" &&
-        item.id &&
-        isValidDate(item.date) &&
-        isValidTime(item.time)
-    );
-  } catch (error) {
-    console.error("Unable to load scheduled exams:", error);
-    return [];
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
   }
 };
 
-const saveBookings = (list) => {
+const writeStorage = (key, value) => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    localStorage.setItem(key, JSON.stringify(value));
     return true;
-  } catch (error) {
-    console.error("Unable to save scheduled exams:", error);
+  } catch {
     return false;
   }
 };
 
-const loadReminders = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(REMINDER_KEY) || "{}");
-    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
-  } catch (error) {
-    return {};
-  }
+const displayLabel = (status) => {
+  if (status === "Scheduled" || status === "Upcoming") return "Active";
+  return status;
 };
 
-const saveReminders = (value) => {
-  try {
-    localStorage.setItem(REMINDER_KEY, JSON.stringify(value));
-    return true;
-  } catch (error) {
-    console.error("Unable to save reminders:", error);
-    return false;
-  }
+const statusClass = (status) => {
+  return `status-${displayLabel(status).toLowerCase()}`;
 };
 
-/** Status shown on screen. "Missed" is worked out from the date, not stored. */
-const getDisplayStatus = (booking, now) => {
-  if (booking.status === "Canceled" || booking.status === "Cancelled") return "Canceled";
-  if (booking.status === "Completed") return "Completed";
-  const end = getStart(booking).getTime() + EXAM_DURATION_MS;
-  if (end < now) return "Missed";
-  return booking.status === "Rescheduled" ? "Rescheduled" : "Scheduled";
-};
+const getCategory = (exam) => {
+  const name = exam.toLowerCase();
 
-const isActive = (row) => row.display === "Scheduled" || row.display === "Rescheduled";
+  if (name.includes("jee")) return "JEE";
+  if (name.includes("neet")) return "NEET";
+  if (name.includes("cet")) return "CET";
+  if (name.includes("fmge")) return "FMGE";
 
-const escapeCsv = (value) => {
-  let text = String(value ?? "");
-  if (/^[=+\-@]/.test(text)) text = `'${text}`; // stop spreadsheet formula injection
-  return `"${text.replace(/"/g, '""')}"`;
+  return "Other";
 };
 
 /* =========================================================
-   Small components
+   MAIN COMPONENT
 ========================================================= */
 
-function CountUp({ value }) {
-  const [shown, setShown] = useState(0);
-
-  useEffect(() => {
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || value === 0) {
-      setShown(value);
-      return undefined;
-    }
-    let frame;
-    const startedAt = performance.now();
-    const tick = (time) => {
-      const progress = Math.min((time - startedAt) / 700, 1);
-      setShown(Math.round(value * (1 - Math.pow(1 - progress, 3))));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [value]);
-
-  return <>{shown}</>;
-}
-
-function Sidebar({ navigate }) {
-  return (
-    <aside className="ms-sidebar" aria-label="Student navigation">
-      <SidebarWave />
-
-      <div className="ms-logo">
-        <LogoMark className="ms-logo-mark" />
-        <div>
-          <strong>ExamPortal</strong>
-          <small>Your Exam, Our Mission</small>
-        </div>
-      </div>
-
-      <nav className="ms-nav">
-        {NAV_ITEMS.map((item, index) => (
-          <button
-            type="button"
-            key={item.label}
-            style={{ "--i": index }}
-            className={`ms-nav-link ${item.active ? "active" : ""}`}
-            aria-current={item.active ? "page" : undefined}
-            onClick={() => !item.active && navigate(item.to)}
-          >
-            <Icon name={item.icon} size={26} />
-            <span>{item.label}</span>
-          </button>
-        ))}
-      </nav>
-
-      <CapBooks className="ms-side-art" />
-    </aside>
+export default function MySchedule({
+  bookings: externalBookings,
+  onStatusChange,
+  onUpdate,
+  onScheduleAnother,
+  loading = false,
+  storageMessage = "",
+  searchValue,
+  onSearchChange,
+  showExamReminders,
+  onOpenExamReminders,
+  onCloseExamReminders,
+}) {
+  const [localBookings, setLocalBookings] = useState(() =>
+    readStorage(STORAGE_KEY, [])
   );
-}
 
-function Header({ searchValue, onSearchChange }) {
-  return (
-    <header className="ms-header">
-      <label className="ms-search">
-        <Icon name="search" size={22} />
-        <input
-          type="search"
-          value={searchValue}
-          placeholder="Search exams..."
-          aria-label="Search exams"
-          onChange={(event) => onSearchChange(event.target.value)}
-        />
-      </label>
+  const bookings = Array.isArray(externalBookings)
+    ? externalBookings
+    : localBookings;
 
-      <div className="ms-profile">
-        <button type="button" className="ms-bell" aria-label={`${NOTIFICATION_COUNT} notifications`}>
-          <Icon name="bell" size={26} />
-          {NOTIFICATION_COUNT > 0 && <span className="ms-bell-badge">{NOTIFICATION_COUNT}</span>}
-        </button>
-        <div className="ms-user">
-          <span className="ms-avatar">{STUDENT_NAME.charAt(0)}</span>
-          <span>{STUDENT_NAME}</span>
-          <Icon name="chevron" size={18} />
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function StatusPill({ status }) {
-  return <span className={`ms-pill ${STATUS_CLASS[status]}`}>{STATUS_LABEL[status]}</span>;
-}
-
-function ExamRow({ row, index, now, menuOpen, onToggleMenu, actions }) {
-  const status = STATUS_CLASS[row.display];
-  const active = isActive(row);
-  const canComplete = active || row.display === "Missed";
-  const tag = getDayTag(row, now);
-
-  return (
-    <article
-      className={`ms-row ${status}`}
-      style={{ "--i": index }}
-      role="button"
-      tabIndex={0}
-      aria-label={`${row.exam}, ${formatDate(row.date)} at ${formatTime(row.time)}, ${STATUS_LABEL[row.display]}`}
-      onClick={() => actions.view(row)}
-      onKeyDown={(event) => {
-        if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault();
-          actions.view(row);
-        }
-      }}
-    >
-      <div className="ms-row-main">
-        <span className="ms-row-avatar">{row.exam.charAt(0).toUpperCase()}</span>
-        <div className="ms-row-name">
-          <strong>{row.exam}</strong>
-          <span>
-            {row.mode} Exam • {row.subject || "Full Test"}
-          </span>
-          <small>Booking ID: {row.id}</small>
-        </div>
-      </div>
-
-      <div className="ms-row-when">
-        <span>
-          <Icon name="calendar" size={16} />
-          {formatDate(row.date)}
-        </span>
-        <span>
-          <Icon name="clock" size={16} />
-          {formatTime(row.time)}
-        </span>
-        {tag && <em className={`ms-tag ${tag.toLowerCase()}`}>{tag}</em>}
-      </div>
-
-      <div className="ms-row-mode">
-        <i className={`ms-mode-dot ${row.mode === "Offline" ? "offline" : ""}`} />
-        <strong>{row.mode}</strong>
-      </div>
-
-      <div className="ms-row-status">
-        <StatusPill status={row.display} />
-      </div>
-
-      <div className="ms-row-menu" data-menu-root>
-        <button
-          type="button"
-          className="ms-kebab"
-          aria-label={`Actions for ${row.exam}`}
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleMenu(row.id);
-          }}
-        >
-          <Icon name="kebab" size={20} />
-        </button>
-
-        {menuOpen && (
-          <div className="ms-menu" role="menu" onClick={(event) => event.stopPropagation()}>
-            <button type="button" role="menuitem" onClick={() => actions.view(row)}>
-              <Icon name="info" size={16} /> View details
-            </button>
-            {active && (
-              <button type="button" role="menuitem" onClick={() => actions.reschedule(row)}>
-                <Icon name="edit" size={16} /> Reschedule
-              </button>
-            )}
-            {canComplete && (
-              <button type="button" role="menuitem" onClick={() => actions.complete(row)}>
-                <Icon name="check" size={16} /> Mark as completed
-              </button>
-            )}
-            {active && (
-              <button type="button" role="menuitem" className="danger" onClick={() => actions.cancel(row)}>
-                <Icon name="ban" size={16} /> Cancel exam
-              </button>
-            )}
-            <button type="button" role="menuitem" className="danger" onClick={() => actions.remove(row)}>
-              <Icon name="trash" size={16} /> Delete
-            </button>
-          </div>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function CalendarView({ rows, onView }) {
-  const [cursor, setCursor] = useState(() => {
-    const first = rows[0];
-    const base = first ? getStart(first) : new Date();
-    return new Date(base.getFullYear(), base.getMonth(), 1);
-  });
-
-  const year = cursor.getFullYear();
-  const month = cursor.getMonth();
-  const firstWeekday = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const today = getToday();
-
-  const byDate = useMemo(() => {
-    const map = {};
-    rows.forEach((row) => {
-      (map[row.date] = map[row.date] || []).push(row);
-    });
-    Object.values(map).forEach((list) => list.sort((a, b) => a.time.localeCompare(b.time)));
-    return map;
-  }, [rows]);
-
-  const cells = Array.from({ length: 42 }, (_, index) => {
-    const day = index - firstWeekday + 1;
-    return day >= 1 && day <= daysInMonth ? day : null;
-  });
-
-  return (
-    <section className="ms-calendar" aria-label="Calendar view">
-      <div className="ms-cal-head">
-        <button type="button" aria-label="Previous month" onClick={() => setCursor(new Date(year, month - 1, 1))}>
-          <Icon name="left" size={18} />
-        </button>
-        <h3>{cursor.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</h3>
-        <button type="button" aria-label="Next month" onClick={() => setCursor(new Date(year, month + 1, 1))}>
-          <Icon name="right" size={18} />
-        </button>
-      </div>
-
-      <div className="ms-cal-grid">
-        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name) => (
-          <span key={name} className="ms-cal-dow">
-            {name}
-          </span>
-        ))}
-
-        {cells.map((day, index) => {
-          if (!day) return <span key={index} className="ms-cal-cell empty" />;
-          const key = `${year}-${pad(month + 1)}-${pad(day)}`;
-          const items = byDate[key] || [];
-          return (
-            <div key={index} className={`ms-cal-cell ${key === today ? "today" : ""}`}>
-              <b>{day}</b>
-              {items.slice(0, 2).map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  className={`ms-cal-chip ${STATUS_CLASS[item.display]}`}
-                  onClick={() => onView(item)}
-                  title={`${item.exam} - ${formatTime(item.time)} - ${STATUS_LABEL[item.display]}`}
-                >
-                  {item.exam}
-                </button>
-              ))}
-              {items.length > 2 && <em>+{items.length - 2} more</em>}
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-/* =========================================================
-   Page
-========================================================= */
-
-export default function MySchedule() {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const [bookings, setBookings] = useState(loadBookings);
-  const [now, setNow] = useState(Date.now());
-
-  const [search, setSearch] = useState("");
-  const [tab, setTab] = useState("all");
-  const [view, setView] = useState("list");
-  const [historyOnly, setHistoryOnly] = useState(
-    () => new URLSearchParams(location.search).get("history") === "1"
-  );
-  const [category, setCategory] = useState("All Exams");
+  const [search, setSearch] = useState(searchValue || "");
+  const [activeStatus, setActiveStatus] = useState("All");
+  const [examType, setExamType] = useState("All Exams");
   const [modeFilter, setModeFilter] = useState("All Modes");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [sort, setSort] = useState("earliest");
-  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [sortBy, setSortBy] = useState("current");
 
+  const [view, setView] = useState("list");
+  const [calendarMonth, setCalendarMonth] = useState(new Date());
+
+  const [selectedDetails, setSelectedDetails] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [canceling, setCanceling] = useState(null);
+
+  const [editDate, setEditDate] = useState("");
+  const [editTime, setEditTime] = useState("");
+  const [editMode, setEditMode] = useState("Online");
+
+  const [cancellationReason, setCancellationReason] = useState("");
+  const [customReason, setCustomReason] = useState("");
+
+  const [reminders, setReminders] = useState(() =>
+    readStorage(REMINDER_STORAGE_KEY, {})
+  );
+
+  const [reminderExam, setReminderExam] = useState(null);
+  const [reminderMessage, setReminderMessage] = useState("");
+  const [remindersOpen, setRemindersOpen] = useState(false);
+
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyTab, setHistoryTab] = useState("Canceled");
+
+  const [message, setMessage] = useState("");
   const [menuId, setMenuId] = useState(null);
-  const [detail, setDetail] = useState(null); // booking id
-  const [reschedule, setReschedule] = useState(null); // { id, date, time, error }
-  const [toast, setToast] = useState("");
-  const toastTimer = useRef(null);
+  const [clock, setClock] = useState(Date.now());
 
-  const showToast = useCallback((text) => {
-    setToast(text);
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(""), 3800);
+  const isControlled = Array.isArray(externalBookings);
+
+  const updateLocalBookings = (next) => {
+    setLocalBookings(next);
+
+    if (!writeStorage(STORAGE_KEY, next)) {
+      setMessage("Unable to save your schedule in this browser.");
+    }
+  };
+
+  useEffect(() => {
+    if (searchValue !== undefined) setSearch(searchValue);
+  }, [searchValue]);
+
+  useEffect(() => {
+    if (!isControlled) {
+      setLocalBookings(readStorage(STORAGE_KEY, []));
+    }
+  }, [isControlled]);
+
+  useEffect(() => {
+    writeStorage(REMINDER_STORAGE_KEY, reminders);
+  }, [reminders]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 30000);
+    return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
-
-  /* keep the clock moving so "Missed" and "Up next" stay correct */
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30000);
-    return () => window.clearInterval(timer);
-  }, []);
+    if (showExamReminders) setRemindersOpen(true);
+    else if (showExamReminders === false) setRemindersOpen(false);
+  }, [showExamReminders]);
 
-  /* sync when another tab (e.g. Schedule Exam) changes the data */
-  useEffect(() => {
-    const onStorage = (event) => {
-      if (event.key === STORAGE_KEY || event.key === null) setBookings(loadBookings());
-    };
-    const onFocus = () => setBookings(loadBookings());
-    window.addEventListener("storage", onStorage);
-    window.addEventListener("focus", onFocus);
-    return () => {
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("focus", onFocus);
-    };
-  }, []);
+  const enriched = useMemo(() => {
+    return bookings.map((booking) => ({
+      booking,
+      status: getStatus(booking),
+    }));
+  }, [bookings, clock]);
 
-  /* close menus / dialogs */
-  useEffect(() => {
-    const onKey = (event) => {
-      if (event.key !== "Escape") return;
-      setMenuId(null);
-      setDetail(null);
-      setReschedule(null);
-    };
-    const onClick = (event) => {
-      if (!event.target.closest("[data-menu-root]")) setMenuId(null);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onClick);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onClick);
-    };
-  }, []);
+  const counts = useMemo(() => {
+    const result = { All: bookings.length };
 
-  /* fire browser reminders while this page is open */
-  useEffect(() => {
-    if (typeof Notification === "undefined") return undefined;
-
-    const check = () => {
-      if (Notification.permission !== "granted") return;
-      const saved = loadReminders();
-      const byId = new Map(bookings.map((booking) => [booking.id, booking]));
-      const current = Date.now();
-      let changed = false;
-
-      Object.entries(saved).forEach(([id, entry]) => {
-        const booking = byId.get(id);
-        if (!booking || !["Scheduled", "Rescheduled"].includes(booking.status)) return;
-
-        const examAt = getStart(booking).getTime();
-        const attempted = new Set(entry.attempted || []);
-
-        REMINDER_TIMES.forEach(({ key, minutes, label }) => {
-          const notifyAt = examAt - minutes * 60 * 1000;
-          if (attempted.has(key) || current < notifyAt) return;
-
-          attempted.add(key);
-          changed = true;
-
-          if (current - notifyAt <= REMINDER_GRACE_MS) {
-            try {
-              new Notification(`${booking.exam} exam in ${label}`, {
-                body: `${formatDate(booking.date)} at ${formatTime(booking.time)} (${booking.mode})`,
-                tag: `${id}-${key}`,
-              });
-            } catch (error) {
-              console.error("Unable to show reminder:", error);
-            }
-          }
-        });
-
-        saved[id] = { ...entry, examAt, attempted: Array.from(attempted) };
-      });
-
-      if (changed) saveReminders(saved);
-    };
-
-    check();
-    const timer = window.setInterval(check, 15000);
-    return () => window.clearInterval(timer);
-  }, [bookings]);
-
-  /* ---------- derived data ---------- */
-
-  const rows = useMemo(
-    () =>
-      bookings.map((booking) => ({
-        ...booking,
-        start: getStart(booking).getTime(),
-        display: getDisplayStatus(booking, now),
-      })),
-    [bookings, now]
-  );
-
-  const today = getToday();
-
-  const TABS = useMemo(
-    () => [
-      { key: "all", label: "All", match: () => true },
-      { key: "scheduled", label: "Scheduled", match: (r) => r.display === "Scheduled" },
-      {
-        key: "upcoming",
-        label: "Upcoming",
-        match: (r) => isActive(r) && r.start > now && r.start - now <= WEEK_MS,
-      },
-      { key: "rescheduled", label: "Rescheduled", match: (r) => r.display === "Rescheduled" },
-      { key: "completed", label: "Completed", match: (r) => r.display === "Completed" },
-      { key: "missed", label: "Missed", match: (r) => r.display === "Missed" },
-      { key: "cancelled", label: "Canceled", match: (r) => r.display === "Canceled" },
-    ],
-    [now]
-  );
-
-  const tabCounts = useMemo(() => {
-    const counts = {};
-    TABS.forEach((item) => {
-      counts[item.key] = rows.filter(item.match).length;
+    statuses.slice(1).forEach((status) => {
+      result[status] = enriched.filter(
+        (item) => item.status === status
+      ).length;
     });
-    return counts;
-  }, [rows, TABS]);
 
-  const stats = useMemo(
-    () => [
-      { key: "all", label: "Total Exams", value: rows.length, icon: "calendar", tone: "total" },
-      { key: "scheduled", label: "Scheduled", value: tabCounts.scheduled, icon: "check", tone: "scheduled" },
-      {
-        key: "upcoming",
-        label: "Upcoming Today",
-        value: rows.filter((r) => isActive(r) && r.date === today && r.start > now).length,
-        icon: "clock",
-        tone: "upcoming",
-      },
-      { key: "completed", label: "Completed", value: tabCounts.completed, icon: "check", tone: "completed" },
-      { key: "missed", label: "Missed", value: tabCounts.missed, icon: "x", tone: "missed" },
-      { key: "cancelled", label: "Canceled", value: tabCounts.cancelled, icon: "pause", tone: "canceled" },
-    ],
-    [rows, tabCounts, today, now]
-  );
+    return result;
+  }, [bookings.length, enriched]);
 
-  const nextExam = useMemo(
-    () =>
-      rows
-        .filter((r) => isActive(r) && r.start > now)
-        .sort((a, b) => a.start - b.start)[0] || null,
-    [rows, now]
-  );
+  const upcomingCount = enriched.filter(({ booking }) =>
+    isUpcoming(booking)
+  ).length;
 
-  const categories = useMemo(
-    () => ["All Exams", ...Array.from(new Set(rows.map((r) => r.exam))).sort()],
-    [rows]
-  );
+  const upcomingTodayCount = enriched.filter(
+    ({ booking }) => isUpcoming(booking) && booking.date === todayISO()
+  ).length;
 
   const filtered = useMemo(() => {
-    const activeTab = TABS.find((item) => item.key === tab) || TABS[0];
     const query = search.trim().toLowerCase();
 
-    const list = rows.filter((row) => {
-      if (!activeTab.match(row)) return false;
-      if (historyOnly && !["Completed", "Missed", "Canceled"].includes(row.display)) return false;
-      if (category !== "All Exams" && row.exam !== category) return false;
-      if (modeFilter !== "All Modes" && row.mode !== modeFilter) return false;
-      if (from && row.date < from) return false;
-      if (to && row.date > to) return false;
-      if (
-        query &&
-        ![row.exam, row.mode, row.subject, row.display, STATUS_LABEL[row.display], formatDate(row.date)]
+    const start = dateFrom && dateTo && dateFrom > dateTo
+      ? dateTo
+      : dateFrom;
+
+    const end = dateFrom && dateTo && dateFrom > dateTo
+      ? dateFrom
+      : dateTo;
+
+    return enriched
+      .filter(({ booking, status }) => {
+        const searchable = [
+          booking.exam,
+          booking.id,
+          booking.mode,
+          status,
+          displayLabel(status),
+          formatDate(booking.date),
+        ]
           .join(" ")
-          .toLowerCase()
-          .includes(query)
-      ) {
-        return false;
-      }
-      return true;
+          .toLowerCase();
+
+        const matchesStatus =
+          activeStatus === "All" ||
+          (activeStatus === "Upcoming"
+            ? isUpcoming(booking)
+            : status === activeStatus);
+
+        return (
+          matchesStatus &&
+          (!query || searchable.includes(query)) &&
+          (examType === "All Exams" ||
+            getCategory(booking.exam) === examType) &&
+          (modeFilter === "All Modes" ||
+            booking.mode?.toLowerCase() === modeFilter.toLowerCase()) &&
+          (!start || booking.date >= start) &&
+          (!end || booking.date <= end)
+        );
+      })
+      .sort((a, b) => {
+        if (sortBy === "name") {
+          return a.booking.exam.localeCompare(b.booking.exam);
+        }
+
+        const aDate = getExamTimestamp(a.booking);
+        const bDate = getExamTimestamp(b.booking);
+
+        if (sortBy === "date-desc") return bDate - aDate;
+        if (sortBy === "date-asc") return aDate - bDate;
+
+        const aUpcoming = isUpcoming(a.booking);
+        const bUpcoming = isUpcoming(b.booking);
+
+        if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+
+        return aDate - bDate;
+      });
+  }, [
+    enriched,
+    search,
+    activeStatus,
+    examType,
+    modeFilter,
+    dateFrom,
+    dateTo,
+    sortBy,
+  ]);
+
+  const upcoming = useMemo(() => {
+    return enriched
+      .filter(({ booking }) => isUpcoming(booking))
+      .sort(
+        (a, b) =>
+          getExamTimestamp(a.booking) - getExamTimestamp(b.booking)
+      )[0]?.booking || null;
+  }, [enriched]);
+
+  const calendarCells = useMemo(() => {
+    const firstDay = new Date(
+      calendarMonth.getFullYear(),
+      calendarMonth.getMonth(),
+      1
+    ).getDay();
+
+    const days = new Date(
+      calendarMonth.getFullYear(),
+      calendarMonth.getMonth() + 1,
+      0
+    ).getDate();
+
+    return Array.from({ length: 42 }, (_, index) => {
+      const day = index - firstDay + 1;
+      return day > 0 && day <= days ? day : null;
     });
+  }, [calendarMonth]);
 
-    const sorters = {
-      earliest: (a, b) => a.start - b.start,
-      latest: (a, b) => b.start - a.start,
-      exam: (a, b) => a.exam.localeCompare(b.exam) || a.start - b.start,
-      status: (a, b) =>
-        STATUS_ORDER.indexOf(a.display) - STATUS_ORDER.indexOf(b.display) || a.start - b.start,
-    };
-    return list.sort(sorters[sort]);
-  }, [rows, TABS, tab, historyOnly, category, modeFilter, from, to, search, sort]);
+  const cancellationHistory = bookings.flatMap((booking) => {
+    const history = Array.isArray(booking.cancellationHistory)
+      ? booking.cancellationHistory
+      : [];
 
-  useEffect(() => {
-    setVisible(PAGE_SIZE);
-  }, [tab, historyOnly, category, modeFilter, from, to, search, sort]);
-
-  const filtersDirty =
-    category !== "All Exams" || modeFilter !== "All Modes" || from || to || sort !== "earliest" || search || tab !== "all" || historyOnly;
-
-  const detailRow = rows.find((row) => row.id === detail) || null;
-  const rescheduleRow = reschedule ? rows.find((row) => row.id === reschedule.id) : null;
-
-  /* ---------- actions ---------- */
-
-  const commit = (next, successText) => {
-    if (!saveBookings(next)) {
-      showToast("Unable to save your changes. Please try again.");
-      return false;
-    }
-    setBookings(next);
-    if (successText) showToast(successText);
-    return true;
-  };
-
-  const resetFilters = () => {
-    setCategory("All Exams");
-    setModeFilter("All Modes");
-    setFrom("");
-    setTo("");
-    setSort("earliest");
-    setSearch("");
-    setTab("all");
-    setHistoryOnly(false);
-  };
-
-  const openView = (row) => {
-    setMenuId(null);
-    setDetail(row.id);
-  };
-
-  const openReschedule = (row) => {
-    setMenuId(null);
-    setDetail(null);
-    setReschedule({ id: row.id, date: row.date, time: row.time, error: "" });
-  };
-
-  const markComplete = (row) => {
-    setMenuId(null);
-    commit(
-      bookings.map((item) => (item.id === row.id ? { ...item, status: "Completed" } : item)),
-      `${row.exam} marked as completed.`
-    );
-    setDetail(null);
-  };
-
-  const cancelExam = (row) => {
-    setMenuId(null);
-    if (!window.confirm(`Cancel your ${row.exam} exam on ${formatDate(row.date)}?`)) return;
-    commit(
-      bookings.map((item) => (item.id === row.id ? { ...item, status: "Canceled" } : item)),
-      `${row.exam} has been canceled.`
-    );
-    setDetail(null);
-  };
-
-  const removeExam = (row) => {
-    setMenuId(null);
-    if (!window.confirm(`Delete this ${row.exam} booking permanently?`)) return;
-    const reminders = loadReminders();
-    if (reminders[row.id]) {
-      delete reminders[row.id];
-      saveReminders(reminders);
-    }
-    commit(
-      bookings.filter((item) => item.id !== row.id),
-      `${row.exam} booking deleted.`
-    );
-    setDetail(null);
-  };
-
-  const submitReschedule = (event) => {
-    event.preventDefault();
-    if (!reschedule || !rescheduleRow) return;
-
-    const fail = (text) => setReschedule((current) => ({ ...current, error: text }));
-    const { date, time } = reschedule;
-
-    if (!isValidDate(date)) return fail("Please select a new exam date.");
-    if (date < getToday()) return fail("Please select today or a future date.");
-    if (!isValidTime(time)) return fail("Please select a new exam time.");
-    if (TIME_SLOTS.find((slot) => slot.value === time)?.remaining === 0) {
-      return fail("This time slot is full. Please select another time.");
+    if (history.length) {
+      return history.map((item, index) => ({
+        ...item,
+        booking,
+        key: `${booking.id}-cancel-${index}`,
+      }));
     }
 
-    const candidate = getStart({ date, time }).getTime();
-    if (candidate <= Date.now()) return fail("Please select a time in the future.");
-
-    const conflict = bookings.some((item) => {
-      if (item.id === reschedule.id || ["Canceled", "Cancelled", "Completed"].includes(item.status)) return false;
-      if (!isValidDate(item.date) || !isValidTime(item.time)) return false;
-      return Math.abs(getStart(item).getTime() - candidate) < ONE_HOUR_MS;
-    });
-    if (conflict) return fail("Another exam is scheduled within one hour of this time.");
-
-    const ok = commit(
-      bookings.map((item) =>
-        item.id === reschedule.id
-          ? {
-              ...item,
-              date,
-              time,
-              status: "Rescheduled",
-              rescheduledFrom: item.rescheduledFrom || `${item.date}T${item.time}`,
-            }
-          : item
-      ),
-      `${rescheduleRow.exam} rescheduled to ${formatDate(date)} at ${formatTime(time)}.`
-    );
-
-    if (ok) {
-      const reminders = loadReminders();
-      if (reminders[reschedule.id]) {
-        reminders[reschedule.id] = { examAt: candidate, attempted: [] };
-        saveReminders(reminders);
-      }
-      setReschedule(null);
+    if (booking.status === "Canceled") {
+      return [{
+        reason: booking.cancellationReason || "Not recorded",
+        canceledAt: booking.canceledAt,
+        refundEligible: booking.refundEligible,
+        booking,
+        key: `${booking.id}-cancel`,
+      }];
     }
-  };
 
-  const enableReminders = async () => {
-    if (typeof Notification === "undefined") {
-      showToast("This browser does not support exam reminders.");
+    return [];
+  }).sort(
+    (a, b) =>
+      new Date(b.canceledAt || 0) - new Date(a.canceledAt || 0)
+  );
+
+  const rescheduleHistory = bookings.flatMap((booking) => {
+    const history = Array.isArray(booking.rescheduleHistory)
+      ? booking.rescheduleHistory
+      : [];
+
+    if (history.length) {
+      return history.map((item, index) => ({
+        ...item,
+        booking,
+        key: `${booking.id}-reschedule-${index}`,
+      }));
+    }
+
+    if (
+      (booking.rescheduleCount || 0) > 0 ||
+      booking.status === "Rescheduled"
+    ) {
+      return [{
+        fromDate: "",
+        fromTime: "",
+        toDate: booking.date,
+        toTime: booking.time,
+        booking,
+        key: `${booking.id}-reschedule`,
+      }];
+    }
+
+    return [];
+  }).sort(
+    (a, b) =>
+      new Date(b.rescheduledAt || 0) - new Date(a.rescheduledAt || 0)
+  );
+
+  /* =========================================================
+     BOOKING ACTIONS
+  ========================================================= */
+
+  const startEdit = (booking) => {
+    const error = getRescheduleError(booking);
+
+    if (error) {
+      setMessage(error);
       return;
     }
 
-    const upcoming = rows.filter((row) => isActive(row) && row.start > Date.now() + ONE_HOUR_MS);
-    if (!upcoming.length) {
-      showToast("No upcoming exams need reminders. Reminders start at least one hour before an exam.");
+    setEditing(booking);
+    setEditDate(booking.date);
+    setEditTime(booking.time);
+    setEditMode(booking.mode || "Online");
+    setMessage("");
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+
+    if (editDate === editing.date && editTime === editing.time) {
+      setMessage("Change the exam date or time before saving.");
+      return;
+    }
+
+    const policyError = getRescheduleError(editing);
+
+    if (policyError) {
+      setMessage(policyError);
+      return;
+    }
+
+    if (
+      !isValidDate(editDate) ||
+      editDate < todayISO() ||
+      !/^\d{2}:\d{2}$/.test(editTime)
+    ) {
+      setMessage("Choose a valid date (today or later) and time.");
+      return;
+    }
+
+    const [hours, minutes] = editTime.split(":").map(Number);
+
+    if (hours > 23 || minutes > 59) {
+      setMessage("Choose a valid exam time.");
+      return;
+    }
+
+    if (
+      editDate !== editing.date &&
+      editDate > getMaxRescheduleDate()
+    ) {
+      setMessage(
+        `A rescheduled exam date must be within the next ${MAX_RESCHEDULE_DAYS} days.`
+      );
+      return;
+    }
+
+    const newExamAt = new Date(
+      `${editDate}T${editTime}:00`
+    ).getTime();
+
+    if (newExamAt <= Date.now()) {
+      setMessage("Choose a future exam date and time.");
+      return;
+    }
+
+    const updated = {
+      ...editing,
+      date: editDate,
+      time: editTime,
+      mode: editMode,
+      rescheduleCount: (editing.rescheduleCount || 0) + 1,
+      rescheduleHistory: [
+        ...(editing.rescheduleHistory || []),
+        {
+          fromDate: editing.date,
+          fromTime: editing.time,
+          toDate: editDate,
+          toTime: editTime,
+          rescheduledAt: new Date().toISOString(),
+        },
+      ],
+      status: "Rescheduled",
+    };
+
+    if (onUpdate) {
+      const error = await onUpdate(updated);
+
+      if (error) {
+        setMessage(error);
+        return;
+      }
+    } else {
+      const next = bookings.map((item) =>
+        item.id === editing.id ? updated : item
+      );
+      updateLocalBookings(next);
+    }
+
+    setEditing(null);
+    setMessage("Exam rescheduled successfully.");
+  };
+
+  const startCancel = (booking) => {
+    setCanceling(booking);
+    setCancellationReason("");
+    setCustomReason("");
+    setMessage("");
+  };
+
+  const confirmCancel = async () => {
+    if (!canceling) return;
+
+    const reason =
+      cancellationReason === "Other"
+        ? customReason.trim()
+        : cancellationReason;
+
+    if (!reason) {
+      setMessage("Select or enter a cancellation reason.");
+      return;
+    }
+
+    const canceledAt = new Date().toISOString();
+
+    const cancellation = {
+      cancellationReason: reason,
+      refundEligible: isRefundEligible(canceling),
+      canceledAt,
+    };
+
+    const updated = {
+      ...canceling,
+      status: "Canceled",
+      ...cancellation,
+      cancellationHistory: [
+        ...(canceling.cancellationHistory || []),
+        cancellation,
+      ],
+    };
+
+    if (onStatusChange) {
+      const error = await onStatusChange(
+        canceling.id,
+        "Canceled",
+        cancellation
+      );
+
+      if (error) {
+        setMessage(error);
+        return;
+      }
+    } else {
+      updateLocalBookings(
+        bookings.map((item) =>
+          item.id === canceling.id ? updated : item
+        )
+      );
+    }
+
+    setCanceling(null);
+    setMessage("Exam canceled successfully.");
+  };
+
+  const restoreBooking = async (booking) => {
+    const updated = {
+      ...booking,
+      status: "Scheduled",
+      cancellationReason: "",
+      canceledAt: "",
+      refundEligible: false,
+    };
+
+    if (onStatusChange) {
+      const error = await onStatusChange(booking.id, "Scheduled");
+
+      if (error) {
+        setMessage(error);
+        return;
+      }
+    } else {
+      updateLocalBookings(
+        bookings.map((item) =>
+          item.id === booking.id ? updated : item
+        )
+      );
+    }
+
+    setMessage("Booking restored successfully.");
+  };
+
+  /* =========================================================
+     REMINDERS
+  ========================================================= */
+
+  const openReminders = () => {
+    setReminderMessage("");
+    setRemindersOpen(true);
+
+    if (onOpenExamReminders) onOpenExamReminders();
+  };
+
+  const closeReminders = () => {
+    setRemindersOpen(false);
+
+    if (onCloseExamReminders) onCloseExamReminders();
+  };
+
+  const enableReminders = async () => {
+    if (!reminderExam) return;
+
+    if (!("Notification" in window)) {
+      setReminderMessage(
+        "Browser notifications are not supported in this browser."
+      );
+      return;
+    }
+
+    const examAt = getExamTimestamp(reminderExam);
+
+    if (!Number.isFinite(examAt) || examAt <= Date.now()) {
+      setReminderMessage("This exam has no valid upcoming date and time.");
+      return;
+    }
+
+    const pending = reminderTimes.filter(
+      ({ minutes }) =>
+        examAt - minutes * 60000 > Date.now()
+    );
+
+    if (!pending.length) {
+      setReminderMessage("Both reminder times have passed for this exam.");
       return;
     }
 
     let permission = Notification.permission;
+
     if (permission !== "granted") {
-      try {
-        permission = await Notification.requestPermission();
-      } catch (error) {
-        showToast("Unable to request browser notification permission.");
-        return;
-      }
+      permission = await Notification.requestPermission();
     }
+
     if (permission !== "granted") {
-      showToast("Notification permission was not granted.");
+      setReminderMessage(
+        "Allow browser notifications to enable exam reminders."
+      );
       return;
     }
 
-    const saved = loadReminders();
-    const current = Date.now();
-    upcoming.forEach((row) => {
-      const attempted = new Set(saved[row.id]?.attempted || []);
-      REMINDER_TIMES.forEach(({ key, minutes }) => {
-        if (current - (row.start - minutes * 60 * 1000) > REMINDER_GRACE_MS) attempted.add(key);
-      });
-      saved[row.id] = { examAt: row.start, attempted: Array.from(attempted) };
-    });
+    const next = {
+      ...reminders,
+      [reminderExam.id]: {
+        examAt,
+        attempted: [],
+      },
+    };
 
-    if (saveReminders(saved)) {
-      showToast(
-        `Reminders on for ${upcoming.length} upcoming exam${upcoming.length > 1 ? "s" : ""} (24 hours and 1 hour before). Keep this page open for alerts.`
-      );
-    } else {
-      showToast("Unable to save your exam reminders.");
-    }
+    setReminders(next);
+    writeStorage(REMINDER_STORAGE_KEY, next);
+
+    setMessage(
+      `Reminders enabled for ${pending
+        .map((item) => item.label)
+        .join(" and ")} before ${reminderExam.exam}. Keep My Schedule open.`
+    );
+
+    setReminderExam(null);
   };
 
-  const exportCsv = () => {
-    if (!filtered.length) {
-      showToast("There are no exams to export.");
-      return;
-    }
-    const lines = [
-      ["Booking ID", "Exam", "Mode", "Subject", "Date", "Time", "Status", "Booked on"],
-      ...filtered.map((row) => [
-        row.id,
-        row.exam,
-        row.mode,
-        row.subject || "Full Test",
-        formatDate(row.date),
-        formatTime(row.time),
-        STATUS_LABEL[row.display],
-        row.createdAt ? new Date(row.createdAt).toLocaleString("en-IN") : "",
-      ]),
-    ].map((line) => line.map(escapeCsv).join(","));
+  const disableReminders = () => {
+    if (!reminderExam) return;
 
-    const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const next = { ...reminders };
+    delete next[reminderExam.id];
+
+    setReminders(next);
+    writeStorage(REMINDER_STORAGE_KEY, next);
+
+    setMessage(`Reminders disabled for ${reminderExam.exam}.`);
+    setReminderExam(null);
+  };
+
+  useEffect(() => {
+    const next = { ...reminders };
+    let changed = false;
+
+    bookings.forEach((booking) => {
+      const saved = next[booking.id];
+
+      if (!saved) return;
+
+      if (!isUpcoming(booking)) {
+        delete next[booking.id];
+        changed = true;
+        return;
+      }
+
+      const examAt = getExamTimestamp(booking);
+
+      if (saved.examAt !== examAt) {
+        next[booking.id] = {
+          examAt,
+          attempted: [],
+        };
+        changed = true;
+        return;
+      }
+
+      const attempted = new Set(saved.attempted || []);
+
+      reminderTimes.forEach(({ key, minutes, label }) => {
+        const notifyAt = examAt - minutes * 60000;
+
+        if (attempted.has(key) || Date.now() < notifyAt) return;
+
+        attempted.add(key);
+
+        if (
+          Date.now() - notifyAt <= 60000 &&
+          "Notification" in window &&
+          Notification.permission === "granted"
+        ) {
+          new Notification(`${booking.exam} exam reminder`, {
+            body: `Your ${booking.exam} exam starts in ${label}.`,
+            tag: `exam-reminder-${booking.id}-${key}`,
+          });
+        }
+      });
+
+      next[booking.id] = {
+        examAt,
+        attempted: [...attempted],
+      };
+
+      changed = true;
+    });
+
+    if (changed) {
+      setReminders(next);
+      writeStorage(REMINDER_STORAGE_KEY, next);
+    }
+  }, [clock, bookings]);
+
+  /* =========================================================
+     UTILITIES
+  ========================================================= */
+
+  const resetFilters = () => {
+    setActiveStatus("All");
+    setSearch("");
+    onSearchChange?.("");
+    setExamType("All Exams");
+    setModeFilter("All Modes");
+    setDateFrom("");
+    setDateTo("");
+    setSortBy("current");
+  };
+
+  const exportCSV = () => {
+    const rows = [
+      ["Exam", "Date", "Time", "Mode", "Status", "Booking ID"],
+      ...filtered.map(({ booking, status }) => [
+        booking.exam,
+        booking.date,
+        booking.time,
+        booking.mode,
+        status,
+        booking.id,
+      ]),
+    ];
+
+    const csv = rows
+      .map((row) =>
+        row
+          .map((cell) =>
+            `"${String(cell ?? "").replace(/"/g, '""')}"`
+          )
+          .join(",")
+      )
+      .join("\n");
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
+
     link.href = url;
     link.download = "my-exam-schedule.csv";
     link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(`Exported ${filtered.length} exam${filtered.length > 1 ? "s" : ""}.`);
+
+    URL.revokeObjectURL(url);
   };
 
-  const actions = {
-    view: openView,
-    reschedule: openReschedule,
-    complete: markComplete,
-    cancel: cancelExam,
-    remove: removeExam,
+  const changeSearch = (value) => {
+    setSearch(value);
+    onSearchChange?.(value);
   };
 
-  const shownRows = filtered.slice(0, visible);
-  const goToSchedule = () => navigate(SCHEDULE_EXAM_PATH);
+  const handleScheduleAnother = () => {
+    if (onScheduleAnother) {
+      onScheduleAnother();
+    } else {
+      window.location.href = "/schedule-exam.html";
+    }
+  };
 
-  /* ---------- render ---------- */
+  const changeMonth = (amount) => {
+    setCalendarMonth(
+      new Date(
+        calendarMonth.getFullYear(),
+        calendarMonth.getMonth() + amount,
+        1
+      )
+    );
+  };
+
+  const statItems = [
+    { label: "Total Exams", count: counts.All, icon: "▦", color: "purple" },
+    { label: "Scheduled", count: counts.Scheduled, icon: "✓", color: "green" },
+    {
+      label: "Upcoming Today",
+      count: upcomingTodayCount,
+      icon: "◷",
+      color: "blue",
+    },
+    {
+      label: "Completed",
+      count: counts.Completed,
+      icon: "✓",
+      color: "teal",
+    },
+    { label: "Missed", count: counts.Missed, icon: "×", color: "red" },
+    {
+      label: "Canceled",
+      count: counts.Canceled,
+      icon: "Ⅱ",
+      color: "orange",
+    },
+  ];
+
+  const monthLabel = calendarMonth.toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+  });
+
+  /* =========================================================
+     RENDER
+  ========================================================= */
 
   return (
-    <div className="ms-app">
-      <main className="ms-main">
-        <Header searchValue={search} onSearchChange={setSearch} />
+    <div className="my-schedule-page">
+      {/* HERO */}
+      <section className="schedule-hero">
+        <div className="hero-decoration hero-decoration-one" />
+        <div className="hero-decoration hero-decoration-two" />
 
-        {/* TITLE AREA */}
-        <section className="ms-hero">
-          <HeroWaves />
-          <FaintCap className="ms-hero-cap" />
-          <div className="ms-hero-inner">
-            <div className="ms-title-block">
-              <CalendarArt className="ms-title-art" />
-              <div>
-                <h1>My Schedule</h1>
-                <p>Plan, manage and track your exam schedules.</p>
-              </div>
-            </div>
+        <div className="schedule-hero-inner">
+          <div className="schedule-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M7 3v4m10-4v4M3 9h18m-13 4h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" />
+            </svg>
           </div>
-          <StudentArt className="ms-hero-student" />
-        </section>
 
-        <section className="ms-content">
-          {/* UP NEXT BANNER */}
-          <div className="ms-banner">
-            <ClipboardArt className="ms-banner-art" />
+          <div className="schedule-hero-copy">
+            <h1>My Schedule</h1>
+            <p>Plan, manage and track your exam schedules.</p>
+          </div>
 
-            <div className="ms-banner-text">
-              <span className="ms-banner-kicker">{nextExam ? "UP NEXT" : "NO UPCOMING EXAMS"}</span>
-              {nextExam ? (
-                <>
-                  <strong>{nextExam.exam}</strong>
-                  <span className="ms-banner-meta">
-                    <Icon name="clock" size={18} />
-                    {formatDate(nextExam.date)} • {formatTime(nextExam.time)} • {nextExam.mode}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <strong>Nothing scheduled yet</strong>
-                  <span className="ms-banner-meta">Book your next exam in a few simple steps.</span>
-                </>
-              )}
+          <div className="hero-art" aria-hidden="true">
+            🗓️
+            <span>🧑‍💻</span>
+          </div>
+        </div>
+      </section>
+
+      <main className="schedule-container">
+        {/* UPCOMING BANNER */}
+        {upcoming && (
+          <section className="upcoming-banner">
+            <div className="upcoming-glow" />
+
+            <div className="upcoming-copy">
+              <span className="upcoming-label">UP NEXT</span>
+
+              <h2>{upcoming.exam}</h2>
+
+              <div className="upcoming-details">
+                <span>▦ {formatDate(upcoming.date)}</span>
+                <span>◷ {formatTime(upcoming.time)}</span>
+                <span>
+                  <i className={`mode-dot ${upcoming.mode === "Offline" ? "offline" : ""}`} />
+                  {upcoming.mode}
+                </span>
+              </div>
+
+              <UpcomingCountdown booking={upcoming} />
             </div>
+
+            <div className="upcoming-art">🎯</div>
 
             <button
-              type="button"
-              className="ms-btn primary banner-cta"
-              onClick={() => (nextExam ? openView(nextExam) : goToSchedule())}
+              className="upcoming-view-button"
+              onClick={() => setSelectedDetails(upcoming)}
             >
-              {nextExam ? "View Details" : "Schedule Exam"} <Icon name="arrow" size={18} />
+              View Details →
             </button>
-          </div>
+          </section>
+        )}
 
-          {/* STATS */}
-          <div className="ms-stats">
-            {stats.map((item, index) => (
-              <button
-                type="button"
-                key={item.label}
-                className="ms-stat"
-                style={{ "--i": index }}
-                onClick={() => {
-                  setTab(item.key);
-                  setView("list");
-                }}
-                aria-label={`${item.label}: ${item.value}. Show these exams`}
-              >
-                <span className={`ms-stat-icon ${item.tone}`}>
-                  <Icon name={item.icon} size={item.icon === "pause" ? 22 : 26} />
-                </span>
-                <span className="ms-stat-text">
-                  <strong>
-                    <CountUp value={item.value} />
-                  </strong>
-                  <small>{item.label}</small>
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {/* TABS + VIEW TOGGLE */}
-          <div className="ms-tabs-row">
-            <div className="ms-tabs" role="tablist" aria-label="Filter by status">
-              {TABS.map((item) => (
-                <button
-                  type="button"
-                  key={item.key}
-                  role="tab"
-                  aria-selected={tab === item.key}
-                  className={`ms-tab ${tab === item.key ? "active" : ""}`}
-                  onClick={() => setTab(item.key)}
-                >
-                  {item.label} ({tabCounts[item.key]})
-                </button>
-              ))}
-            </div>
-
-            <div className="ms-view-toggle" role="group" aria-label="Choose view">
-              <button
-                type="button"
-                className={view === "list" ? "active" : ""}
-                aria-pressed={view === "list"}
-                onClick={() => setView("list")}
-              >
-                <Icon name="list" size={17} /> List
-              </button>
-              <button
-                type="button"
-                className={view === "calendar" ? "active" : ""}
-                aria-pressed={view === "calendar"}
-                onClick={() => setView("calendar")}
-              >
-                <Icon name="grid" size={17} /> Calendar
-              </button>
-            </div>
-          </div>
-
-          {/* FILTERS */}
-          <div className="ms-filters">
-            <label className="ms-field">
-              <span className="ms-label">
-                <Icon name="book" size={18} /> Exam Category
-              </span>
-              <span className="ms-select">
-                <Icon name="user" size={18} className="lead" />
-                <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                  {categories.map((item) => (
-                    <option key={item}>{item}</option>
-                  ))}
-                </select>
-                <Icon name="chevron" size={18} className="chev" />
-              </span>
-            </label>
-
-            <label className="ms-field">
-              <span className="ms-label">
-                <Icon name="wifi" size={18} /> Mode
-              </span>
-              <span className="ms-select">
-                <Icon name="user" size={18} className="lead" />
-                <select value={modeFilter} onChange={(event) => setModeFilter(event.target.value)}>
-                  <option>All Modes</option>
-                  <option>Online</option>
-                  <option>Offline</option>
-                </select>
-                <Icon name="chevron" size={18} className="chev" />
-              </span>
-            </label>
-
-            <label className="ms-field">
-              <span className="ms-label">
-                <Icon name="calendar" size={18} /> From
-              </span>
-              <span className={`ms-date ${from ? "" : "empty"}`}>
-                <Icon name="calendar" size={18} className="lead" />
-                <input type="date" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} />
-                <em>Any Date</em>
-                <Icon name="calendar" size={18} className="trail" />
-              </span>
-            </label>
-
-            <label className="ms-field">
-              <span className="ms-label">
-                <Icon name="calendar" size={18} /> To
-              </span>
-              <span className={`ms-date ${to ? "" : "empty"}`}>
-                <Icon name="calendar" size={18} className="lead" />
-                <input type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} />
-                <em>Any Date</em>
-                <Icon name="calendar" size={18} className="trail" />
-              </span>
-            </label>
-
-            <label className="ms-field">
-              <span className="ms-label">
-                <Icon name="sort" size={18} /> Sort
-              </span>
-              <span className="ms-select">
-                <Icon name="sort" size={18} className="lead" />
-                <select value={sort} onChange={(event) => setSort(event.target.value)}>
-                  {SORTS.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-                <Icon name="chevron" size={18} className="chev" />
-              </span>
-            </label>
-
-            <button type="button" className="ms-reset" onClick={resetFilters} disabled={!filtersDirty}>
-              <Icon name="filter" size={18} /> Reset Filters
-            </button>
-          </div>
-
-          {/* RESULTS BAR */}
-          <div className="ms-results-bar">
-            <p>
-              {filtered.length} exam{filtered.length === 1 ? "" : "s"} found
-              {historyOnly && <span className="ms-history-tag">Booking history</span>}
-            </p>
-            <div className="ms-results-actions">
-              <button type="button" className="ms-chip-btn" onClick={enableReminders}>
-                <Icon name="bell" size={16} /> Reminders
-              </button>
-              <button type="button" className="ms-chip-btn" onClick={exportCsv}>
-                <Icon name="download" size={16} /> Export CSV
-              </button>
-              <button
-                type="button"
-                className={`ms-chip-btn ${historyOnly ? "on" : ""}`}
-                aria-pressed={historyOnly}
-                onClick={() => setHistoryOnly((value) => !value)}
-              >
-                <Icon name="history" size={16} /> {historyOnly ? "All Bookings" : "Booking History"}
-              </button>
-              <button type="button" className="ms-chip-btn" onClick={() => window.print()}>
-                <Icon name="print" size={16} /> Print
-              </button>
-            </div>
-          </div>
-
-          {/* LIST / CALENDAR */}
-          {view === "calendar" ? (
-            <CalendarView rows={filtered} onView={openView} />
-          ) : filtered.length === 0 ? (
-            <div className="ms-empty">
-              <span className="ms-empty-icon">
-                <Icon name="calendar" size={34} />
-              </span>
-              {rows.length === 0 ? (
-                <>
-                  <h3>No exams scheduled yet</h3>
-                  <p>Book your first exam and it will show up here.</p>
-                  <button type="button" className="ms-btn primary" onClick={goToSchedule}>
-                    <Icon name="plus" size={18} /> Schedule New Exam
-                  </button>
-                </>
-              ) : (
-                <>
-                  <h3>No exams match these filters</h3>
-                  <p>Try a different status, date range or search.</p>
-                  <button type="button" className="ms-btn outline" onClick={resetFilters}>
-                    <Icon name="reset" size={18} /> Reset Filters
-                  </button>
-                </>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="ms-list">
-                {shownRows.map((row, index) => (
-                  <ExamRow
-                    key={row.id}
-                    row={row}
-                    index={index % PAGE_SIZE}
-                    now={now}
-                    menuOpen={menuId === row.id}
-                    onToggleMenu={(id) => setMenuId((current) => (current === id ? null : id))}
-                    actions={actions}
-                  />
-                ))}
+        {/* STATISTICS */}
+        <section className="schedule-statistics">
+          {statItems.map((item) => (
+            <div className="stat-card" key={item.label}>
+              <div className={`stat-icon ${item.color}`}>
+                {item.icon}
               </div>
 
-              {filtered.length > visible && (
-                <button
-                  type="button"
-                  className="ms-more"
-                  onClick={() => setVisible((count) => count + PAGE_SIZE)}
-                >
-                  Show more ({filtered.length - visible} remaining)
-                </button>
-              )}
-            </>
-          )}
+              <div>
+                <h3>{item.count}</h3>
+                <p>{item.label}</p>
+              </div>
+            </div>
+          ))}
         </section>
+
+        {/* SEARCH */}
+        <div className="schedule-search">
+          <span>⌕</span>
+          <input
+            type="search"
+            placeholder="Search exams, booking ID or status..."
+            value={search}
+            onChange={(event) => changeSearch(event.target.value)}
+          />
+        </div>
+
+        {/* STATUS TABS */}
+        <section className="schedule-toolbar">
+          <div className="schedule-tabs">
+            {statuses.map((status) => {
+              const count =
+                status === "Upcoming"
+                  ? upcomingCount
+                  : counts[status] || 0;
+
+              return (
+                <button
+                  key={status}
+                  className={`schedule-tab ${
+                    activeStatus === status ? "active" : ""
+                  }`}
+                  onClick={() => setActiveStatus(status)}
+                >
+                  {status}
+                  <span>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="view-switch">
+            <button
+              className={view === "list" ? "selected" : ""}
+              onClick={() => setView("list")}
+            >
+              ☷ List
+            </button>
+
+            <button
+              className={view === "calendar" ? "selected" : ""}
+              onClick={() => setView("calendar")}
+            >
+              ▦ Calendar
+            </button>
+          </div>
+        </section>
+
+        {/* FILTERS */}
+        <section className="schedule-filter-card">
+          <div className="filter-field">
+            <label>📖 Exam Category</label>
+            <select
+              value={examType}
+              onChange={(event) => setExamType(event.target.value)}
+            >
+              <option>All Exams</option>
+              <option>JEE</option>
+              <option>NEET</option>
+              <option>CET</option>
+              <option>FMGE</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div className="filter-field">
+            <label>◉ Mode</label>
+            <select
+              value={modeFilter}
+              onChange={(event) => setModeFilter(event.target.value)}
+            >
+              <option>All Modes</option>
+              {modes.map((mode) => (
+                <option key={mode}>{mode}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="filter-field">
+            <label>From Date</label>
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(event) => setDateFrom(event.target.value)}
+            />
+          </div>
+
+          <div className="filter-field">
+            <label>To Date</label>
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(event) => setDateTo(event.target.value)}
+            />
+          </div>
+
+          <div className="filter-field">
+            <label>⇅ Sort By</label>
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+            >
+              <option value="current">Current First</option>
+              <option value="date-asc">Date (Earliest)</option>
+              <option value="date-desc">Date (Latest)</option>
+              <option value="name">Exam Name</option>
+            </select>
+          </div>
+
+          <button
+            className="reset-filter-button"
+            onClick={resetFilters}
+          >
+            ↻ Reset Filters
+          </button>
+        </section>
+
+        {/* RESULTS TOOLBAR */}
+        <section className="results-toolbar">
+          <p>
+            <strong>{filtered.length}</strong>{" "}
+            {filtered.length === 1 ? "exam" : "exams"} found
+          </p>
+
+          <div className="results-actions">
+            <button onClick={openReminders}>🔔 Reminders</button>
+            <button onClick={handleScheduleAnother}>＋ Schedule Exam</button>
+            <button onClick={exportCSV}>⇩ Export CSV</button>
+            <button onClick={() => setHistoryOpen(true)}>
+              ◷ Booking History
+            </button>
+            <button onClick={() => window.print()}>⎙ Print</button>
+          </div>
+        </section>
+
+        {(storageMessage || message) && (
+          <div className="schedule-message" role="alert">
+            {message || storageMessage}
+            <button onClick={() => setMessage("")}>×</button>
+          </div>
+        )}
+
+        {/* LIST VIEW */}
+        {view === "list" && (
+          <section className="schedule-list">
+            {loading ? (
+              <div className="schedule-empty">
+                <div className="empty-icon">⏳</div>
+                <h3>Loading your schedule...</h3>
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="schedule-empty">
+                <div className="empty-icon">📅</div>
+                <h3>No exams found</h3>
+                <p>
+                  No scheduled exams match your current filters.
+                  Try changing your search or filters.
+                </p>
+                <button
+                  className="button button-primary"
+                  onClick={resetFilters}
+                >
+                  Reset Filters
+                </button>
+                <button
+                  className="button button-outline"
+                  onClick={handleScheduleAnother}
+                >
+                  ＋ Schedule New Exam
+                </button>
+              </div>
+            ) : (
+              filtered.map(({ booking, status }) => {
+                const reminderEnabled = Boolean(reminders[booking.id]);
+
+                return (
+                  <article className="exam-card" key={booking.id}>
+                    <div className={`exam-accent ${statusClass(status)}`} />
+
+                    <div className="exam-card-main">
+                      <div className="exam-avatar">
+                        {booking.exam?.toLowerCase().includes("neet")
+                          ? "🧬"
+                          : booking.exam?.toLowerCase().includes("jee")
+                          ? "📐"
+                          : booking.exam?.toLowerCase().includes("fmge")
+                          ? "🩺"
+                          : "📚"}
+                      </div>
+
+                      <div className="exam-info">
+                        <h3>{booking.exam}</h3>
+                        <p>{booking.subject || "Full Test"}</p>
+                        <small>Booking ID: {booking.id}</small>
+                      </div>
+                    </div>
+
+                    <div className="exam-date-info">
+                      <span className="detail-label">EXAM DATE</span>
+                      <strong>{formatDate(booking.date)}</strong>
+                      <span>{formatTime(booking.time)}</span>
+                    </div>
+
+                    <div className="exam-mode-info">
+                      <span className="detail-label">MODE</span>
+                      <strong>
+                        <i className={`mode-dot ${booking.mode === "Offline" ? "offline" : ""}`} />
+                        {booking.mode || "Online"}
+                      </strong>
+                    </div>
+
+                    <div className="exam-status-info">
+                      <span className={`status-pill ${statusClass(status)}`}>
+                        {displayLabel(status)}
+                      </span>
+
+                      {isUpcoming(booking) && (
+                        <small className="exam-countdown">
+                          {countdownText(booking)}
+                        </small>
+                      )}
+                    </div>
+
+                    <div className="exam-actions">
+                      <button
+                        className="icon-button"
+                        title="More actions"
+                        onClick={() =>
+                          setMenuId(menuId === booking.id ? null : booking.id)
+                        }
+                      >
+                        ⋮
+                      </button>
+
+                      {menuId === booking.id && (
+                        <div className="exam-action-menu">
+                          <button
+                            onClick={() => {
+                              setSelectedDetails(booking);
+                              setMenuId(null);
+                            }}
+                          >
+                            View Details
+                          </button>
+
+                          {isUpcoming(booking) && (
+                            <>
+                              <button
+                                onClick={() => {
+                                  startEdit(booking);
+                                  setMenuId(null);
+                                }}
+                              >
+                                Reschedule
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setReminderExam(booking);
+                                  setReminderMessage("");
+                                  setMenuId(null);
+                                }}
+                              >
+                                {reminderEnabled
+                                  ? "Manage Reminder"
+                                  : "Set Reminder"}
+                              </button>
+
+                              <button
+                                className="danger-action"
+                                onClick={() => {
+                                  startCancel(booking);
+                                  setMenuId(null);
+                                }}
+                              >
+                                Cancel Exam
+                              </button>
+                            </>
+                          )}
+
+                          {status === "Canceled" && (
+                            <button
+                              onClick={() => {
+                                restoreBooking(booking);
+                                setMenuId(null);
+                              }}
+                            >
+                              Restore Booking
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="exam-card-mobile-actions">
+                      <button onClick={() => setSelectedDetails(booking)}>
+                        View Details
+                      </button>
+
+                      {isUpcoming(booking) && (
+                        <>
+                          <button onClick={() => startEdit(booking)}>
+                            Reschedule
+                          </button>
+                          <button onClick={() => setReminderExam(booking)}>
+                            🔔 Reminder
+                          </button>
+                          <button
+                            className="danger-action"
+                            onClick={() => startCancel(booking)}
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      )}
+
+                      {status === "Canceled" && (
+                        <button onClick={() => restoreBooking(booking)}>
+                          Restore
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </section>
+        )}
+
+        {/* CALENDAR VIEW */}
+        {view === "calendar" && (
+          <section className="calendar-panel">
+            <div className="calendar-header">
+              <div className="calendar-navigation">
+                <button onClick={() => changeMonth(-1)}>‹</button>
+                <h3>{monthLabel}</h3>
+                <button onClick={() => changeMonth(1)}>›</button>
+              </div>
+
+              <button
+                className="calendar-today-button"
+                onClick={() => setCalendarMonth(new Date())}
+              >
+                Today
+              </button>
+            </div>
+
+            <div className="calendar-grid">
+              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+                (day) => (
+                  <div className="calendar-weekday" key={day}>
+                    {day}
+                  </div>
+                )
+              )}
+
+              {calendarCells.map((day, index) => {
+                const dateKey = day
+                  ? [
+                      calendarMonth.getFullYear(),
+                      String(calendarMonth.getMonth() + 1).padStart(2, "0"),
+                      String(day).padStart(2, "0"),
+                    ].join("-")
+                  : "";
+
+                const dayBookings = filtered.filter(
+                  ({ booking }) => booking.date === dateKey
+                );
+
+                return (
+                  <div
+                    key={`${dateKey}-${index}`}
+                    className={`calendar-day ${
+                      dateKey === todayISO() ? "today" : ""
+                    }`}
+                  >
+                    {day && (
+                      <>
+                        <span className="calendar-day-number">{day}</span>
+
+                        {dayBookings.slice(0, 3).map(({ booking }) => (
+                          <button
+                            key={booking.id}
+                            className="calendar-event"
+                            onClick={() => setSelectedDetails(booking)}
+                            title={`${booking.exam} - ${formatTime(booking.time)}`}
+                          >
+                            {booking.exam}
+                          </button>
+                        ))}
+
+                        {dayBookings.length > 3 && (
+                          <span className="calendar-more">
+                            +{dayBookings.length - 3} more
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </main>
 
-      {/* DETAILS DIALOG */}
-      {detailRow && (
-        <div className="ms-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setDetail(null)}>
-          <div className="ms-modal" role="dialog" aria-modal="true" aria-labelledby="ms-detail-title">
-            <div className="ms-modal-head">
-              <span className="ms-row-avatar">{detailRow.exam.charAt(0).toUpperCase()}</span>
+      {/* DETAILS MODAL */}
+      {selectedDetails && (
+        <div
+          className="schedule-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setSelectedDetails(null);
+            }
+          }}
+        >
+          <div className="schedule-modal">
+            <div className="modal-header">
               <div>
-                <h2 id="ms-detail-title">{detailRow.exam}</h2>
-                <StatusPill status={detailRow.display} />
+                <span className="modal-eyebrow">BOOKING DETAILS</span>
+                <h2>{selectedDetails.exam}</h2>
               </div>
-              <button type="button" className="ms-modal-close" aria-label="Close" onClick={() => setDetail(null)}>
-                <Icon name="x" size={20} />
+
+              <button
+                className="modal-close"
+                onClick={() => setSelectedDetails(null)}
+              >
+                ×
               </button>
             </div>
 
-            <dl className="ms-detail-grid">
-              <div>
-                <dt>Date</dt>
-                <dd>{formatDate(detailRow.date)}</dd>
+            <div className="modal-summary">
+              <div className="summary-item">
+                <span>Booking ID</span>
+                <strong>{selectedDetails.id}</strong>
               </div>
-              <div>
-                <dt>Time</dt>
-                <dd>{formatTime(detailRow.time)}</dd>
-              </div>
-              <div>
-                <dt>Mode</dt>
-                <dd>{detailRow.mode}</dd>
-              </div>
-              <div>
-                <dt>Subject</dt>
-                <dd>{detailRow.subject || "Full Test"}</dd>
-              </div>
-              <div className="wide">
-                <dt>Booking ID</dt>
-                <dd>{detailRow.id}</dd>
-              </div>
-              {detailRow.createdAt && (
-                <div className="wide">
-                  <dt>Booked on</dt>
-                  <dd>{new Date(detailRow.createdAt).toLocaleString("en-IN")}</dd>
-                </div>
-              )}
-              {detailRow.rescheduledFrom && (
-                <div className="wide">
-                  <dt>Originally scheduled for</dt>
-                  <dd>
-                    {formatDate(detailRow.rescheduledFrom.split("T")[0])} at{" "}
-                    {formatTime(detailRow.rescheduledFrom.split("T")[1])}
-                  </dd>
-                </div>
-              )}
-            </dl>
 
-            <div className="ms-modal-actions">
-              {isActive(detailRow) && (
-                <>
-                  <button type="button" className="ms-btn outline" onClick={() => openReschedule(detailRow)}>
-                    <Icon name="edit" size={17} /> Reschedule
-                  </button>
-                  <button type="button" className="ms-btn danger" onClick={() => cancelExam(detailRow)}>
-                    <Icon name="ban" size={17} /> Cancel exam
-                  </button>
-                </>
+              <div className="summary-item">
+                <span>Exam</span>
+                <strong>{selectedDetails.exam}</strong>
+              </div>
+
+              <div className="summary-item">
+                <span>Subject</span>
+                <strong>{selectedDetails.subject || "Full Test"}</strong>
+              </div>
+
+              <div className="summary-item">
+                <span>Date</span>
+                <strong>{formatDate(selectedDetails.date)}</strong>
+              </div>
+
+              <div className="summary-item">
+                <span>Time</span>
+                <strong>{formatTime(selectedDetails.time)}</strong>
+              </div>
+
+              <div className="summary-item">
+                <span>Mode</span>
+                <strong>{selectedDetails.mode || "Online"}</strong>
+              </div>
+
+              <div className="summary-item">
+                <span>Status</span>
+                <strong>
+                  {displayLabel(getStatus(selectedDetails))}
+                </strong>
+              </div>
+
+              <div className="summary-item">
+                <span>Created At</span>
+                <strong>
+                  {selectedDetails.createdAt
+                    ? new Date(selectedDetails.createdAt).toLocaleString("en-IN")
+                    : "Not recorded"}
+                </strong>
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                className="button button-outline"
+                onClick={() => setSelectedDetails(null)}
+              >
+                Close
+              </button>
+
+              {isUpcoming(selectedDetails) && (
+                <button
+                  className="button button-primary"
+                  onClick={() => {
+                    const booking = selectedDetails;
+                    setSelectedDetails(null);
+                    startEdit(booking);
+                  }}
+                >
+                  Reschedule
+                </button>
               )}
-              <button type="button" className="ms-btn primary" onClick={() => setDetail(null)}>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* RESCHEDULE MODAL */}
+      {editing && (
+        <div className="schedule-modal-backdrop">
+          <div className="schedule-modal">
+            <div className="modal-header">
+              <div>
+                <span className="modal-eyebrow">UPDATE BOOKING</span>
+                <h2>Reschedule Exam</h2>
+              </div>
+
+              <button
+                className="modal-close"
+                onClick={() => setEditing(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="modal-description">
+              Select a new exam date and time for {editing.exam}.
+            </p>
+
+            <div className="form-field">
+              <label>Exam Date</label>
+              <input
+                type="date"
+                min={todayISO()}
+                max={getMaxRescheduleDate()}
+                value={editDate}
+                onChange={(event) => setEditDate(event.target.value)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label>Exam Time</label>
+              <input
+                type="time"
+                value={editTime}
+                onChange={(event) => setEditTime(event.target.value)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label>Exam Mode</label>
+              <select
+                value={editMode}
+                onChange={(event) => setEditMode(event.target.value)}
+              >
+                {modes.map((mode) => (
+                  <option key={mode}>{mode}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="policy-notice">
+              <strong>Rescheduling policy</strong>
+              <p>
+                Rescheduling is allowed once and must be completed at least
+                24 hours before the exam. A changed date must be within the
+                next 30 days.
+              </p>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                className="button button-outline"
+                onClick={() => setEditing(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                className="button button-primary"
+                onClick={saveEdit}
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CANCEL MODAL */}
+      {canceling && (
+        <div className="schedule-modal-backdrop">
+          <div className="schedule-modal">
+            <div className="modal-header">
+              <div>
+                <span className="modal-eyebrow">CANCEL BOOKING</span>
+                <h2>Cancel Exam</h2>
+              </div>
+
+              <button
+                className="modal-close"
+                onClick={() => setCanceling(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="modal-description">
+              Are you sure you want to cancel {canceling.exam}?
+            </p>
+
+            <div className="form-field">
+              <label>Reason for cancellation</label>
+
+              <div className="reason-options">
+                {cancellationReasons.map((reason) => (
+                  <button
+                    type="button"
+                    key={reason}
+                    className={
+                      cancellationReason === reason ? "selected" : ""
+                    }
+                    onClick={() => setCancellationReason(reason)}
+                  >
+                    {reason}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {cancellationReason === "Other" && (
+              <div className="form-field">
+                <label>Please specify your reason</label>
+                <textarea
+                  rows="3"
+                  value={customReason}
+                  onChange={(event) => setCustomReason(event.target.value)}
+                  placeholder="Enter your reason..."
+                />
+              </div>
+            )}
+
+            <div
+              className={`refund-notice ${
+                isRefundEligible(canceling) ? "eligible" : "ineligible"
+              }`}
+            >
+              <strong>
+                {isRefundEligible(canceling)
+                  ? "✓ Refund eligible"
+                  : "Refund may not be available"}
+              </strong>
+              <p>
+                {isRefundEligible(canceling)
+                  ? "This booking is being canceled at least 24 hours before the exam."
+                  : "The 24-hour refund cutoff has passed or the exam date is invalid."}
+              </p>
+            </div>
+
+            {message && <div className="schedule-message">{message}</div>}
+
+            <div className="modal-actions">
+              <button
+                className="button button-outline"
+                onClick={() => setCanceling(null)}
+              >
+                Keep Booking
+              </button>
+
+              <button
+                className="button button-danger"
+                onClick={confirmCancel}
+              >
+                Confirm Cancellation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* REMINDERS MODAL */}
+      {(reminderExam || remindersOpen) && (
+        <div className="schedule-modal-backdrop">
+          <div className="schedule-modal">
+            <div className="modal-header">
+              <div>
+                <span className="modal-eyebrow">EXAM NOTIFICATIONS</span>
+                <h2>
+                  {reminderExam ? "Exam Reminder" : "Exam Reminders"}
+                </h2>
+              </div>
+
+              <button
+                className="modal-close"
+                onClick={() => {
+                  setReminderExam(null);
+                  closeReminders();
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            {reminderExam ? (
+              <>
+                <div className="reminder-exam-summary">
+                  <h3>{reminderExam.exam}</h3>
+                  <p>
+                    {formatDate(reminderExam.date)} ·{" "}
+                    {formatTime(reminderExam.time)}
+                  </p>
+                </div>
+
+                <div className="reminder-options-list">
+                  {reminderTimes.map((item) => (
+                    <div className="reminder-option" key={item.key}>
+                      <span>🔔</span>
+                      <div>
+                        <strong>{item.label} before exam</strong>
+                        <p>Receive a browser notification.</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {reminders[reminderExam.id] && (
+                  <div className="policy-notice">
+                    Reminders are currently enabled for this exam.
+                  </div>
+                )}
+
+                {reminderMessage && (
+                  <div className="schedule-message">{reminderMessage}</div>
+                )}
+
+                <div className="modal-actions">
+                  <button
+                    className="button button-outline"
+                    onClick={() => setReminderExam(null)}
+                  >
+                    Close
+                  </button>
+
+                  {reminders[reminderExam.id] && (
+                    <button
+                      className="button button-danger"
+                      onClick={disableReminders}
+                    >
+                      Disable
+                    </button>
+                  )}
+
+                  <button
+                    className="button button-primary"
+                    onClick={enableReminders}
+                  >
+                    Enable Reminders
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                {enriched.filter(({ booking }) => isUpcoming(booking)).length === 0 ? (
+                  <p className="modal-description">
+                    You have no upcoming exams.
+                  </p>
+                ) : (
+                  <div className="reminder-booking-list">
+                    {enriched
+                      .filter(({ booking }) => isUpcoming(booking))
+                      .sort(
+                        (a, b) =>
+                          getExamTimestamp(a.booking) -
+                          getExamTimestamp(b.booking)
+                      )
+                      .map(({ booking }) => (
+                        <div className="reminder-booking-row" key={booking.id}>
+                          <div>
+                            <strong>{booking.exam}</strong>
+                            <p>
+                              {formatDate(booking.date)} ·{" "}
+                              {formatTime(booking.time)}
+                            </p>
+                          </div>
+
+                          <button
+                            onClick={() => {
+                              setReminderExam(booking);
+                              setReminderMessage("");
+                            }}
+                          >
+                            {reminders[booking.id] ? "Manage" : "Set"}
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                )}
+
+                <div className="modal-actions">
+                  <button
+                    className="button button-outline"
+                    onClick={closeReminders}
+                  >
+                    Close
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* BOOKING HISTORY MODAL */}
+      {historyOpen && (
+        <div className="schedule-modal-backdrop">
+          <div className="schedule-modal history-modal">
+            <div className="modal-header">
+              <div>
+                <span className="modal-eyebrow">YOUR RECORDS</span>
+                <h2>Booking History</h2>
+              </div>
+
+              <button
+                className="modal-close"
+                onClick={() => setHistoryOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="history-tabs">
+              <button
+                className={historyTab === "Canceled" ? "active" : ""}
+                onClick={() => setHistoryTab("Canceled")}
+              >
+                Canceled ({cancellationHistory.length})
+              </button>
+
+              <button
+                className={historyTab === "Rescheduled" ? "active" : ""}
+                onClick={() => setHistoryTab("Rescheduled")}
+              >
+                Rescheduled ({rescheduleHistory.length})
+              </button>
+            </div>
+
+            {historyTab === "Canceled" ? (
+              cancellationHistory.length ? (
+                <div className="history-list">
+                  {cancellationHistory.map((item) => (
+                    <div className="history-item" key={item.key}>
+                      <h3>{item.booking.exam}</h3>
+                      <p>
+                        Reason: {item.reason || "Not recorded"}
+                      </p>
+                      <p>
+                        Canceled:{" "}
+                        {item.canceledAt
+                          ? new Date(item.canceledAt).toLocaleString("en-IN")
+                          : "Date not recorded"}
+                      </p>
+                      <span>
+                        {item.refundEligible
+                          ? "Refund eligible"
+                          : "Refund not eligible"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="history-empty">No cancellation history found.</p>
+              )
+            ) : rescheduleHistory.length ? (
+              <div className="history-list">
+                {rescheduleHistory.map((item) => (
+                  <div className="history-item" key={item.key}>
+                    <h3>{item.booking.exam}</h3>
+                    <p>
+                      Previous:{" "}
+                      {item.fromDate
+                        ? `${formatDate(item.fromDate)} · ${formatTime(item.fromTime)}`
+                        : "Not recorded"}
+                    </p>
+                    <p>
+                      New: {formatDate(item.toDate)} ·{" "}
+                      {formatTime(item.toTime)}
+                    </p>
+                    <span>
+                      {item.rescheduledAt
+                        ? new Date(item.rescheduledAt).toLocaleString("en-IN")
+                        : "Date not recorded"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="history-empty">No reschedule history found.</p>
+            )}
+
+            <div className="modal-actions">
+              <button
+                className="button button-outline"
+                onClick={() => setHistoryOpen(false)}
+              >
                 Close
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* RESCHEDULE DIALOG */}
-      {reschedule && rescheduleRow && (
-        <div className="ms-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setReschedule(null)}>
-          <form className="ms-modal" role="dialog" aria-modal="true" aria-labelledby="ms-resched-title" onSubmit={submitReschedule}>
-            <div className="ms-modal-head">
-              <span className="ms-row-avatar">{rescheduleRow.exam.charAt(0).toUpperCase()}</span>
-              <div>
-                <h2 id="ms-resched-title">Reschedule {rescheduleRow.exam}</h2>
-                <small>
-                  Currently {formatDate(rescheduleRow.date)} at {formatTime(rescheduleRow.time)}
-                </small>
-              </div>
-              <button type="button" className="ms-modal-close" aria-label="Close" onClick={() => setReschedule(null)}>
-                <Icon name="x" size={20} />
-              </button>
-            </div>
-
-            <div className="ms-resched-fields">
-              <label className="ms-field">
-                <span className="ms-label">New date</span>
-                <input
-                  type="date"
-                  value={reschedule.date}
-                  min={getToday()}
-                  required
-                  onChange={(event) => setReschedule({ ...reschedule, date: event.target.value, error: "" })}
-                />
-              </label>
-
-              <div className="ms-field">
-                <span className="ms-label">New time</span>
-                <div className="ms-slot-grid" role="group" aria-label="Available time slots">
-                  {TIME_SLOTS.map((slot) => (
-                    <button
-                      type="button"
-                      key={slot.value}
-                      disabled={slot.remaining === 0}
-                      aria-pressed={reschedule.time === slot.value}
-                      className={`ms-slot ${reschedule.time === slot.value ? "selected" : ""}`}
-                      onClick={() => setReschedule({ ...reschedule, time: slot.value, error: "" })}
-                    >
-                      <strong>{formatTime(slot.value)}</strong>
-                      <small>{slot.remaining === 0 ? "Full" : `${slot.remaining} left`}</small>
-                    </button>
-                  ))}
-                </div>
-                <small className="ms-note">Demo availability only; seat counts are sample data.</small>
-              </div>
-            </div>
-
-            {reschedule.error && (
-              <div className="ms-alert" role="alert" key={reschedule.error}>
-                {reschedule.error}
-              </div>
-            )}
-
-            <div className="ms-modal-actions">
-              <button type="button" className="ms-btn outline" onClick={() => setReschedule(null)}>
-                Keep current time
-              </button>
-              <button type="submit" className="ms-btn primary">
-                Save new time
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* TOAST */}
-      {toast && (
-        <div className="ms-toast" role="status" key={toast}>
-          {toast}
         </div>
       )}
     </div>

@@ -1,63 +1,47 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import {
+  loadScheduledExams,
+  saveScheduledExam,
+} from "../../../services/scheduleService.js";
 import "../../../styles/ScheduleExam.css";
 
-/*
-  The sidebar and header are built into this file so the page always shows the
-  full-screen layout. Edit NAV_ITEMS paths / STUDENT_NAME to match your app.
-*/
-
-const STORAGE_KEY = "scheduledExams";
-const STUDENT_NAME = "Akash";
-const NOTIFICATION_COUNT = 2;
-
-const NAV_ITEMS = [
-  { label: "My Dashboard", icon: "home", to: "/student/dashboard" },
-  { label: "Schedule Exam", icon: "calendar", to: "/student/schedule-exam", active: true },
-  { label: "Dashboard", icon: "bars", to: "/student/dashboard" },
-  { label: "My Profile", icon: "user", to: "/student/profile" },
-  { label: "Logout", icon: "logout", to: "/" },
-];
-
-// Exam steps
-const steps = ["Select Exam", "Select Mode", "Select Date", "Select Time", "Confirm"];
-
-// Heading shown at the top of the card for each step
-const stepMeta = [
-  { icon: "calendar", title: "Select Exam", text: "Choose the exam you want to schedule for." },
-  { icon: "monitor", title: "Select Mode", text: "Choose how you want to attend your exam." },
-  { icon: "calendar", title: "Select Date", text: "Pick the day you want to take your exam." },
-  { icon: "clock", title: "Select Time", text: "Choose a time slot that works for you." },
-  { icon: "check", title: "Confirm Your Exam", text: "Review your details before confirming." },
-];
-
-const exams = ["JEE Main", "JEE Advanced", "NEET", "MHT CET", "FMGE"];
+const EXAMS = ["JEE Main", "JEE Advanced", "NEET", "MHT CET", "FMGE"];
 
 const EXAM_ICONS = {
-  "JEE Main": "trophy",
-  "JEE Advanced": "trophy",
-  NEET: "steth",
-  "MHT CET": "chart",
-  FMGE: "doc",
+  "JEE Main": "🏆",
+  "JEE Advanced": "🏆",
+  NEET: "🩺",
+  "MHT CET": "📊",
+  FMGE: "📄",
 };
 
-const FEATURES = [
-  { icon: "shield", title: "Secure & Trusted", text: "Your data is safe with us" },
-  { icon: "headset", title: "24/7 Support", text: "We are here to help" },
-  { icon: "bolt", title: "Easy & Fast Booking", text: "Schedule in just a few clicks" },
+const STEPS = ["Select Exam", "Select Date", "Select Time", "Confirm"];
+
+const STEP_META = [
+  {
+    icon: "📅",
+    title: "Select Exam",
+    text: "Choose the exam you want to schedule for.",
+  },
+  {
+    icon: "📅",
+    title: "Select Date",
+    text: "Pick the day you want to take your exam.",
+  },
+  {
+    icon: "⏰",
+    title: "Select Time",
+    text: "Choose a time slot that works for you.",
+  },
+  {
+    icon: "✅",
+    title: "Confirm Your Exam",
+    text: "Review your details before confirming.",
+  },
 ];
 
-const SLOT_CAPACITY = 30;
-const LIMITED_SEATS_THRESHOLD = 5;
-const REMINDER_KEY = "examScheduleReminders";
-const REMINDER_TIMES = [
-  { key: "24-hours", minutes: 1440, label: "24 hours" },
-  { key: "1-hour", minutes: 60, label: "1 hour" },
-];
-const REMINDER_GRACE_MS = 60 * 1000;
-
-const timeSlots = [
+const TIME_SLOTS = [
   { value: "09:00", remaining: 18 },
   { value: "10:00", remaining: 4 },
   { value: "11:00", remaining: 0 },
@@ -66,288 +50,53 @@ const timeSlots = [
   { value: "16:00", remaining: 2 },
 ];
 
-// Static confetti pieces (deterministic, no re-randomizing on render)
-const CONFETTI_COLORS = ["#6957FF", "#9B7BFF", "#00B894", "#FFAA24", "#1685FF"];
-const CONFETTI = Array.from({ length: 24 }, (_, i) => ({
-  left: `${(i * 37 + 8) % 100}%`,
-  delay: `${(i % 7) * 0.07}s`,
-  duration: `${1.5 + (i % 5) * 0.22}s`,
-  drift: `${((i % 7) - 3) * 16}px`,
-  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-}));
+const SLOT_CAPACITY = 30;
+const LIMITED_SEATS_THRESHOLD = 5;
 
-/* ---------- Inline SVG icon set (no icon library needed) ---------- */
+const FEATURES = [
+  {
+    icon: "🛡️",
+    title: "Secure & Trusted",
+    text: "Your data is safe with us",
+  },
+  {
+    icon: "🎧",
+    title: "24/7 Support",
+    text: "We are here to help",
+  },
+  {
+    icon: "⚡",
+    title: "Easy & Fast Booking",
+    text: "Schedule in just a few clicks",
+  },
+];
 
-const ICON_PATHS = {
-  trophy: (
-    <>
-      <path d="M8 21h8M12 17v4" />
-      <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
-      <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />
-    </>
-  ),
-  steth: (
-    <>
-      <path d="M5 3v5a4 4 0 0 0 8 0V3" />
-      <path d="M9 12v3a5 5 0 0 0 10 0v-1" />
-      <circle cx="19" cy="12" r="2" />
-    </>
-  ),
-  chart: <path d="M5 20v-6M11 20V8M17 20V4M3 21h18" />,
-  doc: (
-    <>
-      <path d="M7 3h7l5 5v13H7z" />
-      <path d="M14 3v5h5M10 13h6M10 17h6" />
-    </>
-  ),
-  monitor: (
-    <>
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
-    </>
-  ),
-  calendar: (
-    <>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
-    </>
-  ),
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </>
-  ),
-  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
-  shield: (
-    <>
-      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
-      <path d="M8.5 12l2.5 2.5L16 9.5" />
-    </>
-  ),
-  headset: (
-    <>
-      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
-      <rect x="3" y="14" width="4" height="6" rx="1.5" />
-      <rect x="17" y="14" width="4" height="6" rx="1.5" />
-      <path d="M19 20c0 1.5-2 2-5 2" />
-    </>
-  ),
-  bolt: <path d="M13 2L4 14h7l-1 8 9-12h-7z" />,
-  home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
-  bars: <path d="M6 20v-8M12 20V5M18 20v-5M3 21h18" />,
-  user: (
-    <>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" />
-    </>
-  ),
-  logout: (
-    <>
-      <path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4" />
-      <path d="M16 8l4 4-4 4M20 12H9" />
-    </>
-  ),
-  search: (
-    <>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-4-4" />
-    </>
-  ),
-  bell: (
-    <>
-      <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
-      <path d="M10 21a2 2 0 0 0 4 0" />
-    </>
-  ),
-  chevron: <path d="M6 9l6 6 6-6" />,
-  cap: (
-    <>
-      <path d="M2 9l10-5 10 5-10 5z" />
-      <path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6" />
-    </>
-  ),
-};
+const pad = (value) => String(value).padStart(2, "0");
 
-function Icon({ name, size = 20 }) {
+const toDateInput = (date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+const getToday = () => toDateInput(new Date());
+
+const isValidDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+
   return (
-    <svg
-      className="icon"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {ICON_PATHS[name]}
-    </svg>
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
   );
-}
-
-/* ---------- Built-in sidebar + header (full-screen layout) ---------- */
-
-function PortalSidebar({ navigate }) {
-  return (
-    <aside className="ps-sidebar" aria-label="Student navigation">
-      <div className="ps-logo">
-        <span className="ps-logo-mark">
-          <Icon name="cap" size={40} />
-        </span>
-        <div>
-          <strong>
-            Exam<span>Portal</span>
-          </strong>
-          <small>Plan • Prepare • Excel</small>
-        </div>
-      </div>
-
-      <nav className="ps-nav">
-        {NAV_ITEMS.map((item, index) => (
-          <button
-            type="button"
-            key={item.label}
-            style={{ "--i": index }}
-            className={`ps-nav-link ${item.active ? "active" : ""}`}
-            aria-current={item.active ? "page" : undefined}
-            onClick={() => !item.active && navigate(item.to)}
-          >
-            <Icon name={item.icon} size={22} />
-            <span>{item.label}</span>
-          </button>
-        ))}
-      </nav>
-
-      <div className="ps-mission">
-        <div className="ps-mission-trophy" aria-hidden="true">
-          🏆
-        </div>
-        <strong>
-          Your Success
-          <br />
-          Our Mission
-        </strong>
-        <i />
-      </div>
-    </aside>
-  );
-}
-
-function PortalHeader({ searchValue, onSearchChange, placeholder }) {
-  return (
-    <header className="ps-header">
-      <label className="ps-search">
-        <Icon name="search" size={22} />
-        <input
-          type="search"
-          value={searchValue}
-          placeholder={placeholder}
-          aria-label="Search exams"
-          onChange={(event) => onSearchChange(event.target.value)}
-        />
-      </label>
-
-      <div className="ps-profile">
-        <button type="button" className="ps-bell" aria-label={`${NOTIFICATION_COUNT} notifications`}>
-          <Icon name="bell" size={26} />
-          {NOTIFICATION_COUNT > 0 && <span className="ps-bell-badge">{NOTIFICATION_COUNT}</span>}
-        </button>
-
-        <div className="ps-user">
-          <span className="ps-avatar">{STUDENT_NAME.charAt(0)}</span>
-          <span>{STUDENT_NAME}</span>
-          <Icon name="chevron" size={18} />
-        </div>
-      </div>
-    </header>
-  );
-}
-
-/* ---------- Hero illustration: graduation cap on a stack of books ---------- */
-
-function HeroArt() {
-  return (
-    <svg className="hero-art" viewBox="0 0 380 230" aria-hidden="true">
-      <defs>
-        <linearGradient id="heroWave" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#E6E0FF" />
-          <stop offset="1" stopColor="#8F7FFF" />
-        </linearGradient>
-        <linearGradient id="heroBoard" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2B3868" />
-          <stop offset="1" stopColor="#0A1128" />
-        </linearGradient>
-      </defs>
-
-      <path
-        d="M0 175 C70 125 150 200 235 158 S345 112 380 132 V230 H0Z"
-        fill="url(#heroWave)"
-        opacity="0.85"
-      />
-
-      {/* Books */}
-      <g>
-        <rect x="64" y="176" width="236" height="28" rx="5" fill="#1B2A5C" />
-        <rect x="74" y="181" width="216" height="18" rx="2" fill="#F6E9D2" />
-        <rect x="86" y="148" width="206" height="28" rx="5" fill="#2B3F8F" />
-        <rect x="96" y="153" width="186" height="18" rx="2" fill="#F6E9D2" />
-        <rect x="104" y="120" width="180" height="28" rx="5" fill="#6957FF" />
-        <rect x="114" y="125" width="160" height="18" rx="2" fill="#F6E9D2" />
-      </g>
-
-      {/* Sparkles */}
-      <path className="spark" d="M335 30l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#F5B73B" />
-      <path className="spark" d="M44 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#9B7BFF" />
-      <path className="spark" d="M350 150l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#6957FF" />
-
-      {/* Graduation cap */}
-      <g className="hero-cap" transform="translate(0,-4)">
-        <path d="M140 72 V100 C140 120 248 120 248 100 V72 L194 94 Z" fill="#0B1330" />
-        <polygon points="194,18 318,58 194,98 70,58" fill="url(#heroBoard)" />
-        <path
-          d="M194 58 L296 70 V112"
-          fill="none"
-          stroke="#F5B73B"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-        <rect x="291" y="108" width="10" height="24" rx="3" fill="#F5B73B" />
-        <circle cx="194" cy="58" r="5" fill="#F5B73B" />
-      </g>
-    </svg>
-  );
-}
-
-const getSlot = (value) => timeSlots.find((slot) => slot.value === value);
-
-const getSlotStatus = (remaining) => {
-  if (remaining === 0) return "full";
-  if (remaining <= LIMITED_SEATS_THRESHOLD) return "limited";
-  return "available";
-};
-
-const escapeCalendarText = (value) =>
-  String(value)
-    .replace(/\\/g, "\\\\")
-    .replace(/,/g, "\\,")
-    .replace(/;/g, "\\;")
-    .replace(/\n/g, "\\n");
-
-// Today's date (local, YYYY-MM-DD)
-const getToday = () => {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
 };
 
 const formatDate = (value) => {
   if (!value) return "";
-  return new Date(value + "T00:00:00").toLocaleDateString("en-IN", {
+
+  const [year, month, day] = value.split("-").map(Number);
+
+  return new Date(year, month - 1, day).toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -356,782 +105,668 @@ const formatDate = (value) => {
 
 const formatTime = (value) => {
   if (!value) return "";
+
   const [hours, minutes] = value.split(":").map(Number);
+
   if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return "";
 
   const period = hours >= 12 ? "pm" : "am";
   const displayHours = hours % 12 || 12;
-  return `${String(displayHours).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
+
+  return `${pad(displayHours)}:${pad(minutes)} ${period}`;
 };
 
-const isValidDate = (value) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
+const getSlotStatus = (remaining) => {
+  if (remaining === 0) return "full";
+  if (remaining <= LIMITED_SEATS_THRESHOLD) return "limited";
+  return "available";
+};
+
+const statusIsInactive = (status) =>
+  status === "Canceled" || status === "Completed";
+
+function Reveal({ children, delay = 0, className = "" }) {
   return (
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day
+    <div
+      className={`schedule-reveal ${className}`}
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
   );
-};
+}
 
-const isValidTime = (value) => {
-  if (!/^\d{2}:\d{2}$/.test(value || "")) return false;
-  const [hours, minutes] = value.split(":").map(Number);
-  return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
-};
+function Calendar({ value, onSelect }) {
+  const initialDate = isValidDate(value)
+    ? new Date(`${value}T00:00:00`)
+    : new Date();
 
-export default function ScheduleExam() {
+  const [month, setMonth] = useState(
+    () => new Date(initialDate.getFullYear(), initialDate.getMonth(), 1)
+  );
+
+  const year = month.getFullYear();
+  const monthIndex = month.getMonth();
+  const leadingDays = month.getDay();
+  const totalDays = new Date(year, monthIndex + 1, 0).getDate();
+  const today = getToday();
+
+  const cells = Array.from(
+    { length: Math.ceil((leadingDays + totalDays) / 7) * 7 },
+    (_, index) => {
+      const day = index - leadingDays + 1;
+      return day >= 1 && day <= totalDays ? day : null;
+    }
+  );
+
+  const canGoBack =
+    `${year}-${pad(monthIndex + 1)}` > today.slice(0, 7);
+
+  return (
+    <div className="schedule-calendar">
+      <div className="calendar-header">
+        <button
+          type="button"
+          className="calendar-nav"
+          disabled={!canGoBack}
+          onClick={() => setMonth(new Date(year, monthIndex - 1, 1))}
+          aria-label="Previous month"
+        >
+          ‹
+        </button>
+
+        <strong>
+          {month.toLocaleDateString("en-IN", {
+            month: "long",
+            year: "numeric",
+          })}
+        </strong>
+
+        <button
+          type="button"
+          className="calendar-nav"
+          onClick={() => setMonth(new Date(year, monthIndex + 1, 1))}
+          aria-label="Next month"
+        >
+          ›
+        </button>
+      </div>
+
+      <div className="calendar-grid">
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+          <div className="calendar-weekday" key={day}>
+            {day}
+          </div>
+        ))}
+
+        {cells.map((day, index) => {
+          if (!day) {
+            return <div className="calendar-cell" key={`empty-${index}`} />;
+          }
+
+          const dateValue = toDateInput(new Date(year, monthIndex, day));
+          const disabled = dateValue < today;
+          const selected = dateValue === value;
+
+          return (
+            <div className="calendar-cell" key={dateValue}>
+              <button
+                type="button"
+                disabled={disabled}
+                aria-label={formatDate(dateValue)}
+                aria-pressed={selected}
+                className={[
+                  "calendar-day",
+                  dateValue === today ? "calendar-today" : "",
+                  selected ? "calendar-selected" : "",
+                ].join(" ")}
+                onClick={() => onSelect(dateValue)}
+              >
+                {day}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Option({
+  icon,
+  label,
+  selected,
+  onClick,
+}) {
+  return (
+    <button
+      type="button"
+      className={`schedule-option ${selected ? "selected" : ""}`}
+      onClick={onClick}
+      aria-pressed={selected}
+    >
+      {icon && <span className="option-icon">{icon}</span>}
+      <span>{label}</span>
+      {selected && <span className="option-check">✓</span>}
+    </button>
+  );
+}
+
+function TimeSlotOption({ value, remaining, selected, onClick }) {
+  const status = getSlotStatus(remaining);
+  const full = status === "full";
+
+  return (
+    <button
+      type="button"
+      disabled={full}
+      onClick={onClick}
+      className={[
+        "schedule-option",
+        "time-slot-option",
+        selected ? "selected-slot" : "",
+        full ? "slot-full" : "",
+      ].join(" ")}
+      aria-pressed={selected}
+    >
+      <span className="slot-time">{formatTime(value)}</span>
+
+      <span className={`slot-availability ${status}`}>
+        {full
+          ? "Full"
+          : status === "limited"
+            ? `Limited · ${remaining} left`
+            : `Available · ${remaining} left`}
+      </span>
+    </button>
+  );
+}
+
+function SummaryItem({ label, value }) {
+  return (
+    <div className="schedule-summary-item">
+      <span className="summary-label">{label}</span>
+      <strong className="summary-value">{value}</strong>
+    </div>
+  );
+}
+
+function SuccessView({
+  exam,
+  mode,
+  date,
+  time,
+  onReset,
+  onViewSchedule,
+}) {
+  return (
+    <div className="schedule-success">
+      <div className="success-icon">✓</div>
+
+      <div className="success-heading">
+        <h2>Exam Scheduled Successfully!</h2>
+        <p>Your {exam} exam has been scheduled.</p>
+      </div>
+
+      <div className="schedule-summary success-summary">
+        <SummaryItem label="Exam" value={exam} />
+        <SummaryItem label="Mode" value={mode} />
+        <SummaryItem label="Date" value={formatDate(date)} />
+        <SummaryItem label="Time" value={formatTime(time)} />
+      </div>
+
+      <div className="schedule-actions success-actions">
+        <button
+          type="button"
+          className="schedule-secondary-button"
+          onClick={onReset}
+        >
+          + Schedule Another
+        </button>
+
+        <button
+          type="button"
+          className="schedule-primary-button"
+          onClick={onViewSchedule}
+        >
+          View My Schedule →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function ScheduleExam({
+  bookings,
+  onSchedule,
+  onViewSchedule,
+}) {
   const navigate = useNavigate();
-
-  // Form states
   const [exam, setExam] = useState("JEE Main");
-  const [mode, setMode] = useState("Online");
+  const [mode] = useState("Online");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-
-  // Page states
-  const [currentStep, setCurrentStep] = useState(1);
+  const [step, setStep] = useState(1);
   const [direction, setDirection] = useState("forward");
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [scheduled, setScheduled] = useState(false);
-  const [search, setSearch] = useState("");
-  const [scheduledBooking, setScheduledBooking] = useState(null);
-  const [showInstructions, setShowInstructions] = useState(false);
-  const [reminderEnabled, setReminderEnabled] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [shake, setShake] = useState(false);
 
-  // Returns an error message for one step, or "" when the step is valid
-  const getStepError = (step) => {
-    if (step === 1 && !exam) return "Please select an exam.";
-    if (step === 2 && !mode) return "Please select an exam mode.";
+  const meta = STEP_META[step - 1];
 
-    if (step === 3) {
-      if (!isValidDate(date)) return "Please select an exam date.";
-      if (date < getToday()) return "Please select today or a future date.";
+  useEffect(() => {
+    if (!message) return;
+
+    setShake(true);
+    const timer = window.setTimeout(() => setShake(false), 450);
+
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
+  const showError = (text) => {
+    setMessage(text);
+  };
+
+  const validateStep = () => {
+    if (step === 1 && !exam) {
+      return "Please select an exam.";
     }
 
-    if (step === 4) {
-      if (!isValidTime(time)) return "Please select an exam time.";
-      if (getSlot(time)?.remaining === 0) {
-        return "This time slot is full. Please select another time.";
-      }
+    if (step === 2 && !isValidDate(date)) {
+      return "Please select an exam date.";
+    }
+
+    if (step === 2 && date < getToday()) {
+      return "Please select today or a future date.";
+    }
+
+    if (step === 3 && !time) {
+      return "Please select an exam time.";
+    }
+
+    if (
+      step >= 3 &&
+      new Date(`${date}T${time}:00`).getTime() <= Date.now()
+    ) {
+      return "This time has already passed. Please select a later time or date.";
+    }
+
+    if (
+      step === 4 &&
+      (!exam || !mode || !isValidDate(date) || date < getToday() || !time)
+    ) {
+      return "Review and complete all exam details before confirming.";
+    }
+
+    if (
+      (step === 3 || step === 4) &&
+      TIME_SLOTS.find((slot) => slot.value === time)?.remaining === 0
+    ) {
+      return "This time slot is full. Please select another time.";
     }
 
     return "";
   };
 
-  // Validate current step (the confirm step re-checks everything)
-  const validateStep = () => {
-    const error =
-      currentStep === 5
-        ? [1, 2, 3, 4].map(getStepError).find(Boolean) || ""
-        : getStepError(currentStep);
+  const continueFlow = () => {
+    const error = validateStep();
 
     if (error) {
-      setMessage(error);
-      return false;
+      showError(error);
+      return;
     }
-    return true;
-  };
 
-  const handleNext = () => {
     setMessage("");
-    if (!validateStep()) return;
-
-    if (currentStep < 5) {
-      setDirection("forward");
-      setCurrentStep((prev) => prev + 1);
-    }
+    setCalendarOpen(false);
+    setDirection("forward");
+    setStep((current) => Math.min(current + 1, 4));
   };
 
-  const handlePrevious = () => {
+  const goBack = () => {
     setMessage("");
-    if (currentStep > 1) {
-      setDirection("back");
-      setCurrentStep((prev) => prev - 1);
-    }
+    setCalendarOpen(false);
+    setDirection("back");
+    setStep((current) => Math.max(current - 1, 1));
   };
 
-  // Save scheduled exam
-  const handleSchedule = () => {
-    if (!validateStep()) return;
+  const selectDate = (value) => {
+    setDate(value);
+    setCalendarOpen(false);
+    setMessage("");
+  };
+
+  const confirmSchedule = async () => {
+    const error = validateStep();
+
+    if (error) {
+      showError(error);
+      return;
+    }
+
+    const candidate = new Date(`${date}T${time}:00`);
+
+    let existingBookings;
+    try {
+      existingBookings = Array.isArray(bookings)
+        ? bookings
+        : loadScheduledExams();
+    } catch (storageError) {
+      showError(
+        storageError?.message || "Unable to load your saved exam schedule."
+      );
+      return;
+    }
+
+    const conflict = existingBookings.some((booking) => {
+      if (
+        statusIsInactive(booking.status) ||
+        !isValidDate(booking.date) ||
+        !booking.time
+      ) {
+        return false;
+      }
+
+      const existing = new Date(`${booking.date}T${booking.time}:00`);
+
+      return (
+        !Number.isNaN(existing.getTime()) &&
+        Math.abs(existing.getTime() - candidate.getTime()) <
+          60 * 60 * 1000
+      );
+    });
+
+    if (conflict) {
+      showError("Another exam is scheduled within one hour of this time.");
+      return;
+    }
+
+    setSaving(true);
+    setMessage("");
+
+    const id =
+      typeof crypto !== "undefined" &&
+      typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
     try {
-      const existingBookings = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-
-      if (!Array.isArray(existingBookings)) {
-        throw new Error("Invalid booking data");
-      }
-
-      const candidate = new Date(`${date}T${time}:00`);
-      if (Number.isNaN(candidate.getTime())) {
-        throw new Error("Invalid exam date or time");
-      }
-
-      const conflict = existingBookings.some((booking) => {
-        if (
-          !booking ||
-          ["Canceled", "Completed"].includes(booking.status) ||
-          !isValidDate(booking.date) ||
-          !isValidTime(booking.time)
-        ) {
-          return false;
-        }
-
-        const existing = new Date(`${booking.date}T${booking.time}:00`);
-        return (
-          !Number.isNaN(existing.getTime()) &&
-          Math.abs(existing.getTime() - candidate.getTime()) < 60 * 60 * 1000
-        );
-      });
-
-      if (conflict) {
-        setMessage("Another exam is scheduled within one hour of this time.");
-        return;
-      }
-
       const booking = {
-        id:
-          typeof crypto !== "undefined" && crypto.randomUUID
-            ? crypto.randomUUID()
-            : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        id,
         exam,
         mode,
         date,
         time,
         status: "Scheduled",
-        subject: "Full Test",
-        createdAt: new Date().toISOString(),
       };
+      const saveError =
+        typeof onSchedule === "function"
+          ? await onSchedule(booking)
+          : await saveScheduledExam(booking);
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...existingBookings, booking]));
+      if (saveError) {
+        showError(saveError);
+        return;
+      }
 
-      setScheduledBooking(booking);
       setScheduled(true);
-      setMessage(`${exam} has been scheduled successfully!`);
     } catch (error) {
-      console.error("Schedule save error:", error);
-      setMessage("Unable to save your exam. Please try again.");
+      showError(error?.message || "Unable to schedule your exam.");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleReset = () => {
+  const reset = () => {
     setExam("JEE Main");
-    setMode("Online");
     setDate("");
     setTime("");
-    setCurrentStep(1);
+    setStep(1);
     setDirection("forward");
+    changeSearch("");
     setMessage("");
     setScheduled(false);
-    setSearch("");
-    setScheduledBooking(null);
-    setShowInstructions(false);
-    setReminderEnabled(false);
   };
 
-  const downloadReceipt = () => {
-    if (!scheduledBooking) return;
+  const viewSchedule = () => {
+    if (typeof onViewSchedule === "function") {
+      onViewSchedule();
+      return;
+    }
 
-    const receipt = [
-      "EXAM PORTAL - BOOKING RECEIPT",
-      "==============================",
-      `Booking ID: ${scheduledBooking.id}`,
-      `Exam: ${scheduledBooking.exam}`,
-      `Mode: ${scheduledBooking.mode}`,
-      `Date: ${formatDate(scheduledBooking.date)}`,
-      `Time: ${formatTime(scheduledBooking.time)}`,
-      `Status: ${scheduledBooking.status}`,
-      `Booked on: ${new Date(scheduledBooking.createdAt).toLocaleString("en-IN")}`,
-      "",
-      "Keep this receipt for your records. Check the official exam instructions before your exam.",
-    ].join("\n");
-    const url = URL.createObjectURL(new Blob([receipt], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `exam-booking-${scheduledBooking.id}.txt`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMessage("Booking receipt downloaded.");
+    navigate("/student/my-schedule");
+    setCalendarOpen(false);
   };
-
-  const addToCalendar = () => {
-    if (!scheduledBooking) return;
-
-    const localDateTime = `${scheduledBooking.date.replace(/-/g, "")}T${scheduledBooking.time.replace(":", "")}00`;
-    const start = new Date(`${scheduledBooking.date}T${scheduledBooking.time}:00`);
-    if (Number.isNaN(start.getTime())) {
-      setMessage("Unable to create a calendar event for this booking.");
-      return;
-    }
-
-    const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
-    const localEnd = `${end.getFullYear()}${String(end.getMonth() + 1).padStart(2, "0")}${String(end.getDate()).padStart(2, "0")}T${String(end.getHours()).padStart(2, "0")}${String(end.getMinutes()).padStart(2, "0")}00`;
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Exam Portal//Exam Booking//EN",
-      "BEGIN:VEVENT",
-      `UID:${scheduledBooking.id}@examportal`,
-      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
-      `DTSTART:${localDateTime}`,
-      `DTEND:${localEnd}`,
-      `SUMMARY:${escapeCalendarText(`${scheduledBooking.exam} exam`)}`,
-      `DESCRIPTION:${escapeCalendarText(`Exam Portal booking ${scheduledBooking.id} (${scheduledBooking.mode})`)}`,
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\r\n");
-    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `exam-${scheduledBooking.id}.ics`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMessage("Calendar event downloaded. Open the file to add it to your calendar.");
-  };
-
-  const enableReminder = async () => {
-    if (!scheduledBooking) return;
-    if (typeof Notification === "undefined") {
-      setMessage("This browser does not support exam reminders.");
-      return;
-    }
-
-    const examAt = new Date(`${scheduledBooking.date}T${scheduledBooking.time}:00`).getTime();
-    const now = Date.now();
-    if (!Number.isFinite(examAt) || examAt <= now) {
-      setMessage("This exam has no valid upcoming date and time.");
-      return;
-    }
-
-    const pending = REMINDER_TIMES.filter(({ minutes }) => {
-      const notifyAt = examAt - minutes * 60 * 1000;
-      return notifyAt > now || now - notifyAt <= REMINDER_GRACE_MS;
-    });
-    if (!pending.length) {
-      setMessage("Both reminder times have passed. Set reminders at least one hour before the exam.");
-      return;
-    }
-
-    let permission;
-    try {
-      permission =
-        Notification.permission === "granted"
-          ? "granted"
-          : await Notification.requestPermission();
-    } catch (error) {
-      console.error("Unable to request exam reminder permission:", error);
-      setMessage("Unable to request browser notification permission.");
-      return;
-    }
-    if (permission !== "granted") {
-      setMessage("Notification permission was not granted.");
-      return;
-    }
-
-    const reminderState = {};
-    REMINDER_TIMES.forEach(({ key, minutes }) => {
-      if (now - (examAt - minutes * 60 * 1000) > REMINDER_GRACE_MS) {
-        reminderState[key] = true;
-      }
-    });
-    try {
-      const saved = JSON.parse(localStorage.getItem(REMINDER_KEY) || "{}");
-      if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
-        throw new Error("Saved reminder data has an invalid format.");
-      }
-      localStorage.setItem(
-        REMINDER_KEY,
-        JSON.stringify({
-          ...saved,
-          [scheduledBooking.id]: { examAt, attempted: Object.keys(reminderState) },
-        })
-      );
-    } catch (error) {
-      console.error("Unable to save exam reminder:", error);
-      setMessage("Unable to save your exam reminder.");
-      return;
-    }
-
-    setReminderEnabled(true);
-    setMessage(
-      `Reminders enabled for ${pending.map(({ label }) => label).join(" and ")} before the exam. Keep My Schedule open for browser notifications.`
-    );
-  };
-
-  const handleViewSchedule = () => navigate("/student/my-schedule");
-  const handleViewBookingHistory = () => navigate("/student/my-schedule?history=1");
-
-  const filteredExams = exams.filter((item) =>
-    item.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const selectedSlot = getSlot(time);
-  const meta = stepMeta[currentStep - 1];
 
   return (
-    <div className="schedule-app">
-      <main className="schedule-main">
-        <PortalHeader
-          searchValue={search}
-          onSearchChange={setSearch}
-          placeholder="Search exams, notifications..."
-        />
+    <div className="schedule-page">
+      <Reveal className="schedule-hero">
+        <div className="schedule-hero-text">
+          <h1>
+            Schedule <span>Exam</span>
+          </h1>
+          <p>Book your exam in a few simple steps.</p>
+        </div>
 
-        <section className="schedule-content" id="schedule">
-          {/* HERO */}
-          <div className="schedule-hero">
-            <span className="hero-wave" aria-hidden="true" />
-            <div className="hero-text">
-              <h1>
-                Schedule <span>Exam</span>
-              </h1>
-              <p>Book your exam in a few simple steps.</p>
-            </div>
+        <div className="schedule-hero-art">🎓</div>
+        <div className="schedule-hero-wave" />
+      </Reveal>
 
-            <HeroArt />
-          </div>
+      <div className="schedule-progress">
+        {STEPS.map((label, index) => {
+          const number = index + 1;
+          const complete = scheduled || number < step;
+          const current = !scheduled && number === step;
+          const filled = complete || current;
 
-          {/* PROGRESS BAR */}
-          <div className="step-progress" role="list" aria-label="Scheduling progress">
-            {steps.map((step, index) => {
-              const number = index + 1;
-              const completed = scheduled || number < currentStep;
-              const active = !scheduled && number === currentStep;
-              const connectorState =
-                number < currentStep || scheduled
-                  ? "connector-complete"
-                  : active
-                  ? "connector-active"
-                  : "";
-
-              return (
-                <React.Fragment key={step}>
+          return (
+            <div className="progress-item" key={label}>
+              {index < STEPS.length - 1 && (
+                <div className="progress-connector">
                   <div
-                    role="listitem"
-                    style={{ "--n": index }}
-                    aria-current={active ? "step" : undefined}
-                    className={`step-item ${active ? "current" : ""} ${completed ? "completed" : ""}`}
-                  >
-                    <div className="step-circle">
-                      <span key={completed ? "done" : "num"}>
-                        {completed ? <Icon name="check" size={20} /> : number}
-                      </span>
-                    </div>
+                    className="progress-connector-fill"
+                    style={{
+                      width: complete ? "100%" : current ? "50%" : "0%",
+                    }}
+                  />
+                </div>
+              )}
 
-                    <span className="step-label">{step}</span>
-                  </div>
-
-                  {index < steps.length - 1 && (
-                    <div className={`step-connector ${connectorState}`} />
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </div>
-
-          {/* MAIN CARD */}
-          <section className="schedule-card">
-            {!scheduled ? (
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (currentStep < 5) handleNext();
-                  else handleSchedule();
-                }}
+              <div
+                className={[
+                  "progress-circle",
+                  filled ? "progress-circle-active" : "",
+                  current ? "progress-circle-current" : "",
+                ].join(" ")}
               >
-                <div key={currentStep} className={`step-panel ${direction}`}>
-                  <div className="card-head">
-                    <div className="card-head-icon">
-                      <Icon name={meta.icon} size={30} />
-                    </div>
-
-                    <div>
-                      <h2>{meta.title}</h2>
-                      <p>{meta.text}</p>
-                    </div>
-                  </div>
-
-                  {/* STEP 1: SELECT EXAM */}
-                  {currentStep === 1 && (
-                    <div className="schedule-field">
-                      <div className="exam-options">
-                        {filteredExams.length > 0 ? (
-                          filteredExams.map((item, index) => (
-                            <button
-                              type="button"
-                              key={item}
-                              style={{ "--i": index }}
-                              aria-pressed={exam === item}
-                              className={`exam-option ${exam === item ? "selected" : ""}`}
-                              onClick={() => {
-                                setExam(item);
-                                setMessage("");
-                              }}
-                            >
-                              <Icon name={EXAM_ICONS[item]} size={22} />
-                              <span className="option-label">{item}</span>
-                              {exam === item && (
-                                <span className="option-check">
-                                  <Icon name="check" size={14} />
-                                </span>
-                              )}
-                            </button>
-                          ))
-                        ) : (
-                          <p>No matching exams found.</p>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* STEP 2: SELECT MODE */}
-                  {currentStep === 2 && (
-                    <div className="schedule-field">
-                      <div className="exam-options">
-                        {["Online"].map((item, index) => (
-                          <button
-                            type="button"
-                            key={item}
-                            style={{ "--i": index }}
-                            aria-pressed={mode === item}
-                            className={`exam-option ${mode === item ? "selected" : ""}`}
-                            onClick={() => {
-                              setMode(item);
-                              setMessage("");
-                            }}
-                          >
-                            <Icon name="monitor" size={22} />
-                            <span className="option-label">{item}</span>
-                            {mode === item && (
-                              <span className="option-check">
-                                <Icon name="check" size={14} />
-                              </span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* STEP 3: SELECT DATE */}
-                  {currentStep === 3 && (
-                    <div className="schedule-field">
-                      <label htmlFor="exam-date">Exam date</label>
-
-                      <input
-                        id="exam-date"
-                        type="date"
-                        value={date}
-                        min={getToday()}
-                        onChange={(e) => {
-                          setDate(e.target.value);
-                          setMessage("");
-                        }}
-                        required
-                      />
-                    </div>
-                  )}
-
-                  {/* STEP 4: SELECT TIME */}
-                  {currentStep === 4 && (
-                    <div className="schedule-field">
-                      <div className="time-slots" role="group" aria-label="Available exam time slots">
-                        {timeSlots.map((slot, index) => {
-                          const status = getSlotStatus(slot.remaining);
-                          const full = status === "full";
-
-                          return (
-                            <button
-                              type="button"
-                              key={slot.value}
-                              style={{ "--i": index }}
-                              className={`time-slot ${time === slot.value ? "selected" : ""}`}
-                              aria-pressed={time === slot.value}
-                              aria-label={`${formatTime(slot.value)}: ${
-                                full
-                                  ? "Full"
-                                  : `${status === "limited" ? "Limited seats" : "Available"}, ${slot.remaining} of ${SLOT_CAPACITY} seats remaining`
-                              }`}
-                              disabled={full}
-                              onClick={() => {
-                                setTime(slot.value);
-                                setMessage("");
-                              }}
-                            >
-                              <strong>{formatTime(slot.value)}</strong>
-                              <span className={`slot-status ${status}`}>
-                                {full
-                                  ? "Full"
-                                  : status === "limited"
-                                  ? `Limited · ${slot.remaining} left`
-                                  : `Available · ${slot.remaining} left`}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <p className="availability-note">
-                        Demo availability only; seat counts are sample data, not live reservations.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* STEP 5: CONFIRM */}
-                  {currentStep === 5 && (
-                    <div className="confirm-details">
-                      <div>
-                        <span>Selected Exam</span>
-                        <strong>{exam}</strong>
-                      </div>
-                      <div>
-                        <span>Exam Mode</span>
-                        <strong>{mode}</strong>
-                      </div>
-                      <div>
-                        <span>Exam Date</span>
-                        <strong>{formatDate(date)}</strong>
-                      </div>
-                      <div>
-                        <span>Exam Time</span>
-                        <strong>{formatTime(time)}</strong>
-                      </div>
-                      <div>
-                        <span>Slot Availability</span>
-                        <strong>
-                          {selectedSlot?.remaining} of {SLOT_CAPACITY} seats remaining
-                        </strong>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* RUNNING SUMMARY OF CHOICES */}
-                {currentStep > 1 && currentStep < 5 && (
-                  <div className="selection-summary" aria-label="Your selections">
-                    <span className="chip">
-                      <Icon name={EXAM_ICONS[exam] || "trophy"} size={14} />
-                      {exam}
-                    </span>
-
-                    {currentStep > 2 && (
-                      <span className="chip">
-                        <Icon name="monitor" size={14} />
-                        {mode}
-                      </span>
-                    )}
-
-                    {currentStep > 3 && date && (
-                      <span className="chip">
-                        <Icon name="calendar" size={14} />
-                        {formatDate(date)}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {message && (
-                  <div key={message} className="schedule-message" role="alert">
-                    {message}
-                  </div>
-                )}
-
-                {/* FORM ACTIONS */}
-                <div className="schedule-actions">
-                  {currentStep > 1 && (
-                    <button type="button" className="schedule-back" onClick={handlePrevious}>
-                      <span className="btn-arrow-back" aria-hidden="true">←</span> Previous
-                    </button>
-                  )}
-
-                  {currentStep < 5 ? (
-                    <button type="button" className="schedule-submit" onClick={handleNext}>
-                      Continue <span className="btn-arrow" aria-hidden="true">→</span>
-                    </button>
-                  ) : (
-                    <button type="button" className="schedule-submit" onClick={handleSchedule}>
-                      Confirm &amp; Schedule Exam{" "}
-                      <span className="btn-arrow" aria-hidden="true">→</span>
-                    </button>
-                  )}
-                </div>
-              </form>
-            ) : (
-              /* SUCCESS SCREEN */
-              <div className="schedule-success">
-                <div className="confetti" aria-hidden="true">
-                  {CONFETTI.map((piece, index) => (
-                    <i
-                      key={index}
-                      style={{
-                        left: piece.left,
-                        background: piece.color,
-                        animationDelay: piece.delay,
-                        animationDuration: piece.duration,
-                        "--drift": piece.drift,
-                      }}
-                    />
-                  ))}
-                </div>
-
-                <div className="success-icon" aria-hidden="true">
-                  <svg viewBox="0 0 52 52">
-                    <circle className="success-ring" cx="26" cy="26" r="23" fill="none" />
-                    <path className="success-check" d="M15 27l8 8 15-17" fill="none" />
-                  </svg>
-                </div>
-
-                <h2>Exam Scheduled Successfully!</h2>
-                <p>Your {exam} exam has been scheduled.</p>
-
-                <div className="confirm-details">
-                  <div>
-                    <span>Exam</span>
-                    <strong>{exam}</strong>
-                  </div>
-                  <div>
-                    <span>Mode</span>
-                    <strong>{mode}</strong>
-                  </div>
-                  <div>
-                    <span>Date</span>
-                    <strong>{formatDate(date)}</strong>
-                  </div>
-                  <div>
-                    <span>Time</span>
-                    <strong>{formatTime(time)}</strong>
-                  </div>
-                </div>
-
-                <div className="booking-action-section">
-                  <h3>What would you like to do next?</h3>
-
-                  <div className="booking-actions">
-                    <button
-                      type="button"
-                      className="booking-action"
-                      style={{ "--i": 0 }}
-                      onClick={() => setShowInstructions((visible) => !visible)}
-                      aria-expanded={showInstructions}
-                    >
-                      <span className="booking-action-icon" aria-hidden="true">i</span>
-                      <span>
-                        <strong>Exam instructions</strong>
-                        <small>
-                          {showInstructions ? "Hide preparation guidance" : "View preparation guidance"}
-                        </small>
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="booking-action"
-                      style={{ "--i": 1 }}
-                      onClick={enableReminder}
-                      disabled={reminderEnabled}
-                    >
-                      <span className="booking-action-icon" aria-hidden="true">!</span>
-                      <span>
-                        <strong>{reminderEnabled ? "Exam reminder enabled" : "Exam reminder"}</strong>
-                        <small>
-                          {reminderEnabled ? "24 hours and 1 hour alerts" : "Get timely browser alerts"}
-                        </small>
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="booking-action"
-                      style={{ "--i": 2 }}
-                      onClick={downloadReceipt}
-                    >
-                      <span className="booking-action-icon" aria-hidden="true">↓</span>
-                      <span>
-                        <strong>Download booking receipt</strong>
-                        <small>Save a copy of your booking</small>
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="booking-action"
-                      style={{ "--i": 3 }}
-                      onClick={addToCalendar}
-                    >
-                      <span className="booking-action-icon" aria-hidden="true">+</span>
-                      <span>
-                        <strong>Add to calendar</strong>
-                        <small>Download an .ics calendar file</small>
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="booking-action"
-                      style={{ "--i": 4 }}
-                      onClick={handleViewBookingHistory}
-                    >
-                      <span className="booking-action-icon" aria-hidden="true">↺</span>
-                      <span>
-                        <strong>Booking history</strong>
-                        <small>View current and past bookings</small>
-                      </span>
-                    </button>
-                  </div>
-
-                  {showInstructions && (
-                    <div className="exam-instructions" role="region" aria-label="Exam instructions">
-                      <h4>Before exam day</h4>
-                      <ul>
-                        <li>Keep a valid photo ID and exam booking details ready.</li>
-                        <li>Test your internet connection, camera, microphone, and device in advance.</li>
-                        <li>Choose a quiet, well-lit room and sit at a clean desk.</li>
-                        <li>Log in at least 30 minutes before the scheduled time.</li>
-                        <li>Close unnecessary applications and keep your phone on silent.</li>
-                      </ul>
-                      <p>
-                        <strong>{exam}</strong> · {mode} · {formatDate(date)} · {formatTime(time)}
-                      </p>
-                    </div>
-                  )}
-
-                  {message && (
-                    <div key={message} className="schedule-message" role="status">
-                      {message}
-                    </div>
-                  )}
-                </div>
-
-                <div className="schedule-actions">
-                  <button type="button" className="schedule-back" onClick={handleReset}>
-                    + Schedule Another Exam
-                  </button>
-
-                  <button type="button" className="schedule-submit" onClick={handleViewSchedule}>
-                    View My Schedule <span className="btn-arrow" aria-hidden="true">→</span>
-                  </button>
-                </div>
+                {complete ? "✓" : number}
               </div>
-            )}
-          </section>
 
-          {/* FEATURES STRIP */}
-          <div className="schedule-features">
-            {FEATURES.map((feature, index) => (
-              <div className="feature-item" key={feature.title} style={{ "--i": index }}>
-                <span className="feature-icon">
-                  <Icon name={feature.icon} size={30} />
-                </span>
+              <span className={current ? "progress-label-current" : ""}>
+                {label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <Reveal className="schedule-card">
+        {scheduled ? (
+          <SuccessView
+            exam={exam}
+            mode={mode}
+            date={date}
+            time={time}
+            onReset={reset}
+            onViewSchedule={viewSchedule}
+          />
+        ) : (
+          <>
+            <div
+              key={step}
+              className={`schedule-step-panel ${
+                direction === "forward" ? "slide-forward" : "slide-back"
+              }`}
+            >
+              <div className="schedule-card-head">
+                <div className="schedule-card-head-icon">{meta.icon}</div>
 
                 <div>
-                  <strong>{feature.title}</strong>
-                  <small>{feature.text}</small>
+                  <h2>{meta.title}</h2>
+                  <p>{meta.text}</p>
                 </div>
               </div>
-            ))}
+
+              {step === 1 && (
+                <div className="schedule-step-content">
+                  <div className="schedule-option-grid schedule-exam-options">
+                    {EXAMS.map((item, index) => (
+                      <Reveal key={item} delay={index * 70}>
+                        <Option
+                          icon={EXAM_ICONS[item]}
+                          label={item}
+                          selected={exam === item}
+                          onClick={() => {
+                            setExam(item);
+                            setMessage("");
+                          }}
+                        />
+                      </Reveal>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="schedule-step-content">
+                  <label className="schedule-label">Exam date</label>
+
+                  {calendarOpen && (
+                    <Calendar value={date} onSelect={selectDate} />
+                  )}
+
+                  <button
+                    type="button"
+                    className="schedule-date-button"
+                    onClick={() => setCalendarOpen((open) => !open)}
+                  >
+                    <span className="date-button-icon">📅</span>
+                    <span>{date ? formatDate(date) : "Choose a date"}</span>
+                    <strong>Select</strong>
+                  </button>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className="schedule-step-content">
+                  <div className="schedule-option-grid">
+                    {TIME_SLOTS.map((slot, index) => (
+                      <Reveal key={slot.value} delay={index * 60}>
+                        <TimeSlotOption
+                          value={slot.value}
+                          remaining={slot.remaining}
+                          selected={time === slot.value}
+                          onClick={() => {
+                            setTime(slot.value);
+                            setMessage("");
+                          }}
+                        />
+                      </Reveal>
+                    ))}
+                  </div>
+
+                  <p className="schedule-availability-note">
+                    Demo availability only; seat counts are sample data, not
+                    live reservations.
+                  </p>
+                </div>
+              )}
+
+              {step === 4 && (
+                <div className="schedule-summary">
+                  <SummaryItem label="Selected Exam" value={exam} />
+                  <SummaryItem label="Exam Mode" value={mode} />
+                  <SummaryItem label="Exam Date" value={formatDate(date)} />
+                  <SummaryItem label="Exam Time" value={formatTime(time)} />
+                  <SummaryItem
+                    label="Slot Availability"
+                    value={`${
+                      TIME_SLOTS.find((slot) => slot.value === time)
+                        ?.remaining ?? 0
+                    } of ${SLOT_CAPACITY} seats remaining`}
+                  />
+                </div>
+              )}
+
+              {step > 1 && step < 4 && (
+                <div className="schedule-chips">
+                  <span className="schedule-chip">
+                    {EXAM_ICONS[exam] ?? "🏆"} {exam}
+                  </span>
+
+                  {step > 2 && date && (
+                    <span className="schedule-chip">
+                      📅 {formatDate(date)}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {message && (
+              <div
+                className={`schedule-message ${
+                  shake ? "schedule-message-shake" : ""
+                }`}
+                role="alert"
+              >
+                {message}
+              </div>
+            )}
+
+            <div className="schedule-actions">
+              {step > 1 && (
+                <button
+                  type="button"
+                  className="schedule-secondary-button previous-button"
+                  onClick={goBack}
+                >
+                  ← Previous
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="schedule-primary-button"
+                disabled={saving}
+                onClick={step < 4 ? continueFlow : confirmSchedule}
+              >
+                {saving
+                  ? "Saving..."
+                  : step < 4
+                    ? "Continue →"
+                    : "Confirm & Schedule Exam →"}
+              </button>
+            </div>
+          </>
+        )}
+      </Reveal>
+
+      <Reveal className="schedule-features" delay={200}>
+        {FEATURES.map((feature, index) => (
+          <div
+            className={`schedule-feature ${
+              index > 0 ? "schedule-feature-divider" : ""
+            }`}
+            key={feature.title}
+          >
+            <span className="schedule-feature-icon">{feature.icon}</span>
+            <strong>{feature.title}</strong>
+            <p>{feature.text}</p>
           </div>
-        </section>
-      </main>
+        ))}
+      </Reveal>
     </div>
   );
 }
