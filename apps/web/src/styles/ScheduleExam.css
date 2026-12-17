@@ -1,19 +1,23 @@
 /* =========================================
    Schedule Exam - Main Page
+   (transparent page background: your layout colour shows)
 ========================================= */
 
 .schedule-page {
-  --schedule-purple: #6957ff;
-  --schedule-deep: #4636d8;
-  --schedule-navy: #102344;
-  --schedule-muted: #66728c;
-  --schedule-border: #dce2f2;
+  --blue: #1a5fe0;
+  --blue-deep: #0f46b8;
+  --blue-dark: #0b2a6f;
+  --blue-soft: #eaf2ff;
+  --navy: #0f2347;
+  --muted: #5d6b87;
+  --border: #d5e2f6;
 
   width: 100%;
-  min-height: 100vh;
+  max-width: 1040px;
+  margin: 0 auto;
   padding: 18px;
-  background: #f7f8ff;
-  color: var(--schedule-navy);
+  background: transparent;
+  color: var(--navy);
   box-sizing: border-box;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
@@ -24,191 +28,136 @@
   box-sizing: border-box;
 }
 
-.schedule-page button,
-.schedule-page input {
-  font: inherit;
-}
-
 .schedule-page button {
+  font: inherit;
   cursor: pointer;
 }
 
-/* =========================================
-   Animations
-========================================= */
+/* ---------- Animations ---------- */
 
 .schedule-reveal {
   opacity: 0;
-  animation: scheduleFadeUp 0.55s ease forwards;
+  animation: scheduleFadeUp 0.5s ease forwards;
 }
 
 @keyframes scheduleFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .schedule-step-panel {
-  animation-duration: 0.42s;
+  animation-duration: 0.4s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   animation-fill-mode: both;
 }
 
-.slide-forward {
-  animation-name: scheduleSlideForward;
-}
-
-.slide-back {
-  animation-name: scheduleSlideBack;
-}
+.slide-forward { animation-name: scheduleSlideForward; }
+.slide-back    { animation-name: scheduleSlideBack; }
 
 @keyframes scheduleSlideForward {
-  from {
-    opacity: 0;
-    transform: translateX(36px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes scheduleSlideBack {
-  from {
-    opacity: 0;
-    transform: translateX(-36px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes scheduleFloat {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-4deg);
-  }
-
-  50% {
-    transform: translateY(-10px) rotate(4deg);
-  }
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
 }
 
 @keyframes schedulePulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(105, 87, 255, 0.5);
-  }
-
-  100% {
-    box-shadow: 0 0 0 12px rgba(105, 87, 255, 0);
-  }
+  0%   { box-shadow: 0 0 0 0 rgba(26, 95, 224, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(26, 95, 224, 0); }
 }
 
 @keyframes schedulePop {
-  from {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.5); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
 @keyframes scheduleShake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-
-  20%,
-  60% {
-    transform: translateX(-7px);
-  }
-
-  40%,
-  80% {
-    transform: translateX(7px);
-  }
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
 }
 
-/* =========================================
-   Hero
-========================================= */
+/* ---------- Hero (small, dark blue) ---------- */
 
 .schedule-hero {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 126px;
+  min-height: 100px;
   margin-bottom: 18px;
-  padding: 20px 26px;
+  padding: 16px 30px;
   overflow: hidden;
-  border-radius: 22px;
-  background: #ece8ff;
+  border-radius: 16px;
+  background: linear-gradient(105deg, #081c4d 0%, #0b2a6f 55%, #123f9c 100%);
+  box-shadow: 0 8px 22px rgba(11, 42, 111, 0.3);
 }
 
-.schedule-hero-text {
-  position: relative;
-  z-index: 2;
+.schedule-hero::before {
+  content: "";
+  position: absolute;
+  right: 110px;
+  top: -80px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
 }
+
+.schedule-hero::after {
+  content: "";
+  position: absolute;
+  right: -50px;
+  bottom: -90px;
+  width: 220px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.schedule-hero-text { position: relative; z-index: 2; }
 
 .schedule-hero h1 {
   margin: 0;
-  color: var(--schedule-navy);
+  color: #fff;
   font-size: 28px;
   font-weight: 800;
-  letter-spacing: -1px;
+  letter-spacing: -0.5px;
 }
 
-.schedule-hero h1 span {
-  color: var(--schedule-purple);
-}
+.schedule-hero h1 span { color: #7fb8ff; }
 
 .schedule-hero p {
-  margin: 6px 0 0;
-  color: #4c5878;
+  margin: 5px 0 0;
+  color: rgba(255, 255, 255, 0.85);
   font-size: 14px;
 }
 
 .schedule-hero-art {
   position: relative;
   z-index: 2;
-  margin-right: 25px;
-  font-size: 56px;
-  animation: scheduleFloat 2.6s ease-in-out infinite;
+  width: 84px;
+  height: 78px;
+  flex-shrink: 0;
+  animation: scheduleFloat 3s ease-in-out infinite;
 }
 
-.schedule-hero-wave {
-  position: absolute;
-  right: -60px;
-  bottom: -70px;
-  width: 280px;
-  height: 150px;
-  border-radius: 50%;
-  background: rgba(105, 87, 255, 0.22);
-}
-
-/* =========================================
-   Progress Steps
-========================================= */
+/* ---------- Progress ---------- */
 
 .schedule-progress {
   display: flex;
   align-items: flex-start;
   width: 100%;
-  margin: 0 auto 22px;
+  max-width: 720px;
+  margin: 0 auto 20px;
 }
 
 .progress-item {
@@ -227,15 +176,14 @@
   z-index: 0;
   width: 100%;
   height: 3px;
+  border-radius: 3px;
+  background: #cfdcf3;
   overflow: hidden;
-  border-radius: 5px;
-  background: #d9d3f7;
 }
 
 .progress-connector-fill {
   height: 100%;
-  border-radius: inherit;
-  background: var(--schedule-deep);
+  background: var(--blue);
   transition: width 0.6s ease;
 }
 
@@ -247,59 +195,68 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  border: 2px solid #cfc8ff;
+  border: 2px solid #cfdcf3;
   border-radius: 50%;
   background: #fff;
-  color: var(--schedule-deep);
-  font-size: 14px;
+  color: var(--muted);
+  font-size: 15px;
   font-weight: 800;
   transition: all 0.3s ease;
 }
 
 .progress-circle-active {
-  border-color: var(--schedule-deep);
-  background: var(--schedule-purple);
+  border-color: var(--blue);
+  background: var(--blue);
   color: #fff;
 }
 
 .progress-circle-current {
-  transform: scale(1.12);
-  box-shadow: 0 4px 12px rgba(105, 87, 255, 0.35);
+  background: #fff;
+  color: var(--blue);
   animation: schedulePulse 1.6s infinite;
 }
 
 .progress-item > span {
-  max-width: 95%;
-  margin-top: 9px;
-  color: var(--schedule-navy);
-  font-size: 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
   font-weight: 600;
   text-align: center;
 }
 
 .progress-item .progress-label-current {
-  color: var(--schedule-deep);
+  color: var(--blue);
   font-weight: 800;
 }
 
-/* =========================================
-   Main Card
-========================================= */
+/* ---------- Card ---------- */
 
 .schedule-card {
   width: 100%;
-  padding: 18px;
-  border: 1px solid var(--schedule-border);
-  border-radius: 22px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
   background: #fff;
-  box-shadow: 0 8px 28px rgba(16, 29, 66, 0.07);
+  box-shadow: 0 8px 26px rgba(16, 35, 71, 0.08);
+}
+
+.schedule-card-narrow {
+  max-width: 520px;
+  margin: 0 auto;
 }
 
 .schedule-card-head {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
+}
+
+.schedule-card-head-center {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
 }
 
 .schedule-card-head-icon {
@@ -307,141 +264,119 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 16px;
-  background: var(--schedule-purple);
-  font-size: 24px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0f46b8, #2f7bff);
+  box-shadow: 0 6px 14px rgba(26, 95, 224, 0.28);
+  font-size: 25px;
 }
 
 .schedule-card-head h2 {
   margin: 0;
-  color: var(--schedule-navy);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 800;
+  color: var(--navy);
 }
 
 .schedule-card-head p {
-  margin: 5px 0 0;
-  color: var(--schedule-navy);
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .schedule-step-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
 }
 
-/* =========================================
-   Exam Options
-========================================= */
+/* ---------- Exam cards ---------- */
 
-.schedule-option-grid {
+.schedule-exam-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.exam-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 12px;
   width: 100%;
-}
-
-.schedule-option-grid.schedule-exam-options {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.schedule-exam-options > .schedule-reveal {
-  flex: 0 0 auto;
-}
-
-.schedule-option {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 11px;
-  width: 100%;
-  min-height: 54px;
-  padding: 12px 16px;
-  border: 1.5px solid var(--schedule-border);
+  min-height: 140px;
+  padding: 18px 8px;
+  border: 1.5px solid var(--border);
   border-radius: 14px;
   background: #fff;
-  color: var(--schedule-navy);
-  font-size: 14px;
-  font-weight: 700;
-  text-align: left;
+  color: var(--navy);
   transition: all 0.22s ease;
 }
 
-.schedule-exam-options .schedule-option {
-  width: auto;
-  min-height: 46px;
-  gap: 7px;
-  padding: 8px 12px;
-  font-size: 13px;
+.exam-card:hover {
+  border-color: var(--blue);
+  background: #f5f9ff;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(26, 95, 224, 0.14);
 }
 
-.schedule-exam-options .option-icon {
-  font-size: 16px;
+.exam-card-selected {
+  border-color: var(--blue);
+  background: linear-gradient(180deg, #eef5ff 0%, #dcebff 100%);
+  box-shadow: 0 8px 18px rgba(26, 95, 224, 0.2);
 }
 
-.schedule-exam-options .option-check {
-  width: 18px;
-  height: 18px;
-  font-size: 11px;
-}
-
-.schedule-option:hover:not(:disabled) {
-  border-color: var(--schedule-purple);
-  background: #f7f5ff;
-  transform: translateY(-2px);
-  box-shadow: 0 5px 14px rgba(105, 87, 255, 0.09);
-}
-
-.schedule-option.selected {
-  border-color: var(--schedule-deep);
-  background: var(--schedule-purple);
-  color: #fff;
-}
-
-.schedule-option.selected:hover {
-  background: var(--schedule-deep);
-}
-
-.option-icon {
-  font-size: 19px;
-}
-
-.option-check {
+.exam-card-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 22px;
   height: 22px;
-  margin-left: auto;
   border-radius: 50%;
-  background: #fff;
-  color: var(--schedule-purple);
-  font-size: 13px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 12px;
   font-weight: 900;
+  animation: schedulePop 0.3s ease both;
 }
 
-.schedule-empty {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 16px 0;
-  color: var(--schedule-muted);
-  font-size: 13px;
+.exam-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 27px;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
 }
 
-/* =========================================
-   Date Picker
-========================================= */
+.tone-gold   { background: #ffe9b8; }
+.tone-silver { background: #e3e8f0; }
+.tone-blue   { background: #cfe3ff; }
+.tone-green  { background: #d2f1df; }
+.tone-purple { background: #e2dbff; }
+
+.exam-card-name {
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ---------- Date ---------- */
 
 .schedule-label {
-  display: block;
-  margin-bottom: 12px;
-  color: var(--schedule-navy);
-  font-size: 15px;
+  align-self: flex-start;
+  margin-bottom: 8px;
+  color: var(--navy);
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -449,29 +384,30 @@
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 56px;
-  padding: 12px 15px;
-  border: 1px solid var(--schedule-border);
-  border-radius: 14px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
   background: #fff;
-  color: var(--schedule-navy);
+  color: var(--navy);
   text-align: left;
-  transition: border-color 0.2s;
+  transition: all 0.2s;
 }
 
 .schedule-date-button:hover {
-  border-color: var(--schedule-purple);
+  border-color: var(--blue);
+  box-shadow: 0 5px 14px rgba(26, 95, 224, 0.12);
 }
 
 .schedule-date-button > span:nth-child(2) {
   flex: 1;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .schedule-date-button strong {
-  color: var(--schedule-purple);
-  font-size: 13px;
+  color: var(--blue);
+  font-size: 14px;
 }
 
 .date-button-icon {
@@ -479,19 +415,16 @@
   font-size: 21px;
 }
 
-/* =========================================
-   Calendar
-========================================= */
+/* ---------- Calendar ---------- */
 
 .schedule-calendar {
   width: 100%;
-  max-width: 320px;
-  margin-bottom: 14px;
-  padding: 12px;
-  border: 1px solid var(--schedule-border);
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 5px 18px rgba(16, 29, 66, 0.06);
+  box-shadow: 0 8px 20px rgba(16, 35, 71, 0.09);
   animation: scheduleFadeUp 0.25s ease;
 }
 
@@ -499,12 +432,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .calendar-header strong {
-  color: var(--schedule-navy);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -512,25 +444,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--schedule-border);
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
   border-radius: 9px;
   background: #fff;
-  color: var(--schedule-purple);
+  color: var(--blue);
   font-size: 20px;
-  transition: all 0.2s;
 }
 
 .calendar-nav:hover:not(:disabled) {
-  border-color: var(--schedule-purple);
-  background: #f1eeff;
+  border-color: var(--blue);
+  background: var(--blue-soft);
 }
 
-.calendar-nav:disabled {
-  cursor: not-allowed;
-  opacity: 0.3;
-}
+.calendar-nav:disabled { cursor: not-allowed; opacity: 0.3; }
 
 .calendar-grid {
   display: grid;
@@ -539,9 +467,9 @@
 }
 
 .calendar-weekday {
-  padding: 6px 0;
-  color: var(--schedule-muted);
-  font-size: 11px;
+  padding: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
@@ -550,185 +478,171 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
+  min-height: 36px;
 }
 
 .calendar-day {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 50%;
   background: transparent;
-  color: var(--schedule-navy);
-  font-size: 12px;
+  color: var(--navy);
+  font-size: 13px;
   font-weight: 600;
   transition: all 0.2s;
 }
 
 .calendar-day:hover:not(:disabled) {
-  background: #efebff;
-  color: var(--schedule-purple);
+  background: var(--blue-soft);
+  color: var(--blue);
 }
 
-.calendar-day:disabled {
-  cursor: not-allowed;
-  opacity: 0.3;
-}
-
-.calendar-day.calendar-today {
-  border-color: var(--schedule-purple);
-}
+.calendar-day:disabled { cursor: not-allowed; opacity: 0.3; }
+.calendar-day.calendar-today { border-color: var(--blue); }
 
 .calendar-day.calendar-selected {
-  border-color: var(--schedule-purple);
-  background: var(--schedule-purple);
+  border-color: var(--blue);
+  background: var(--blue);
   color: #fff;
 }
 
-/* =========================================
-   Time Slots
-========================================= */
+/* ---------- Time slots ---------- */
+
+.schedule-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
 
 .time-slot-option {
+  display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 75px;
+  gap: 4px;
+  width: 100%;
+  min-height: 70px;
+  padding: 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  transition: all 0.2s ease;
+}
+
+.time-slot-option:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: #f5f9ff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(26, 95, 224, 0.13);
 }
 
 .time-slot-option.selected-slot {
-  border-color: var(--schedule-purple);
-  background: #efebff;
-  color: var(--schedule-navy);
+  border-color: var(--blue);
+  background: linear-gradient(180deg, #eef5ff, #dcebff);
+  box-shadow: 0 6px 14px rgba(26, 95, 224, 0.18);
 }
 
-.time-slot-option:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
+.time-slot-option:disabled { cursor: not-allowed; opacity: 0.55; }
 
-.slot-time {
-  color: var(--schedule-navy);
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.slot-availability {
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.slot-availability.available {
-  color: #178052;
-}
-
-.slot-availability.limited {
-  color: #a65b00;
-}
-
-.slot-availability.full {
-  color: #a83333;
-}
+.slot-time { font-size: 17px; font-weight: 800; }
+.slot-availability { font-size: 12px; font-weight: 700; }
+.slot-availability.available { color: #178052; }
+.slot-availability.limited   { color: #a65b00; }
+.slot-availability.full      { color: #a83333; }
 
 .schedule-availability-note {
-  margin: 13px 0 0;
-  color: var(--schedule-muted);
-  font-size: 11px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
   line-height: 1.6;
+  text-align: center;
 }
 
-/* =========================================
-   Chips
-========================================= */
+/* ---------- Chips ---------- */
 
 .schedule-chips {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  margin-top: 18px;
+  margin: -4px 0 18px;
 }
 
 .schedule-chip {
   display: inline-flex;
   align-items: center;
-  padding: 8px 13px;
+  gap: 5px;
+  padding: 6px 14px;
   border-radius: 50px;
-  background: #efebff;
-  color: var(--schedule-purple);
+  background: var(--blue-soft);
+  color: var(--blue-deep);
   font-size: 13px;
   font-weight: 700;
 }
 
-/* =========================================
-   Summary
-========================================= */
+/* ---------- Summary ---------- */
 
 .schedule-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
   width: 100%;
-  margin-top: 8px;
   padding: 18px;
-  border: 1px solid var(--schedule-border);
+  border: 1px solid var(--border);
   border-radius: 14px;
-  background: #f7f8ff;
+  background: linear-gradient(180deg, #f5f9ff, #eaf2ff);
+  text-align: center;
 }
 
 .schedule-summary-item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
 }
 
-.summary-label {
-  color: var(--schedule-muted);
-  font-size: 12px;
-}
+.summary-label { color: var(--muted); font-size: 13px; }
 
 .summary-value {
   overflow-wrap: anywhere;
-  color: var(--schedule-navy);
-  font-size: 14px;
-  font-weight: 700;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 800;
 }
 
-/* =========================================
-   Error Message
-========================================= */
+/* ---------- Error ---------- */
 
 .schedule-message {
-  margin-top: 18px;
-  padding: 13px 15px;
+  margin-top: 16px;
+  padding: 11px 14px;
   border: 1px solid #f2b8b5;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #fff1f0;
   color: #c0392b;
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.5;
+  text-align: center;
 }
 
-.schedule-message-shake {
-  animation: scheduleShake 0.42s ease;
-}
+.schedule-message-shake { animation: scheduleShake 0.42s ease; }
 
-/* =========================================
-   Buttons
-========================================= */
+/* ---------- Buttons (medium) ---------- */
 
 .schedule-actions {
   display: flex;
-  align-items: stretch;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
   gap: 12px;
   width: 100%;
-  margin-top: 24px;
+  margin-top: 22px;
 }
 
 .schedule-primary-button,
@@ -736,60 +650,45 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 0;
-  min-height: 52px;
-  padding: 12px 18px;
-  border-radius: 14px;
-  font-size: 14px;
+  min-width: 170px;
+  min-height: 46px;
+  padding: 10px 24px;
+  border-radius: 12px;
+  font-size: 15px;
   font-weight: 700;
-  text-align: center;
   transition: all 0.22s ease;
 }
 
 .schedule-primary-button {
-  flex: 1;
-  border: 1px solid var(--schedule-deep);
-  background: var(--schedule-deep);
+  border: 2px solid var(--blue-deep);
+  background: linear-gradient(135deg, #0f46b8, #1a5fe0);
   color: #fff;
-  box-shadow: 0 5px 13px rgba(70, 54, 216, 0.25);
+  box-shadow: 0 6px 16px rgba(15, 70, 184, 0.32);
 }
 
 .schedule-primary-button:hover:not(:disabled) {
-  border-color: var(--schedule-purple);
-  background: var(--schedule-purple);
+  background: linear-gradient(135deg, #0b3590, #0f46b8);
   transform: translateY(-2px);
-  box-shadow: 0 7px 17px rgba(70, 54, 216, 0.28);
+  box-shadow: 0 9px 20px rgba(15, 70, 184, 0.38);
 }
 
 .schedule-primary-button:active:not(:disabled),
-.schedule-secondary-button:active {
-  transform: scale(0.97);
-}
+.schedule-secondary-button:active { transform: scale(0.97); }
 
-.schedule-primary-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
+.schedule-primary-button:disabled { cursor: not-allowed; opacity: 0.6; }
 
 .schedule-secondary-button {
-  border: 1.5px solid var(--schedule-border);
+  border: 2px solid var(--blue);
   background: #fff;
-  color: var(--schedule-purple);
+  color: var(--blue);
 }
 
 .schedule-secondary-button:hover {
-  border-color: var(--schedule-purple);
-  background: #f7f5ff;
+  background: var(--blue-soft);
+  transform: translateY(-2px);
 }
 
-.previous-button {
-  flex: 1;
-  border-color: #007aff;
-}
-
-/* =========================================
-   Success Screen
-========================================= */
+/* ---------- Success ---------- */
 
 .schedule-success {
   display: flex;
@@ -803,293 +702,135 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 82px;
-  height: 82px;
-  margin-bottom: 18px;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 16px;
   border-radius: 50%;
   background: #00b894;
+  box-shadow: 0 8px 20px rgba(0, 184, 148, 0.32);
   color: #fff;
-  font-size: 42px;
+  font-size: 38px;
   font-weight: 800;
   animation: schedulePop 0.5s cubic-bezier(0.2, 1.5, 0.5, 1) both;
 }
 
-.success-heading {
-  animation: scheduleFadeUp 0.5s ease both;
-  animation-delay: 0.15s;
-}
+.success-heading { animation: scheduleFadeUp 0.5s ease both 0.15s; }
 
-.success-heading h2 {
-  margin: 0;
-  color: var(--schedule-navy);
-  font-size: 23px;
-  font-weight: 800;
-}
+.success-heading h2 { margin: 0; font-size: 22px; font-weight: 800; }
 
 .success-heading p {
-  margin: 8px 0 0;
-  color: #4c5878;
+  margin: 6px 0 0;
+  color: var(--muted);
   font-size: 14px;
 }
 
 .success-summary {
-  margin-top: 24px;
-  text-align: left;
-  animation: scheduleFadeUp 0.5s ease both;
-  animation-delay: 0.3s;
+  margin-top: 18px;
+  animation: scheduleFadeUp 0.5s ease both 0.3s;
 }
 
-.success-actions {
-  margin-top: 24px;
-}
+.success-actions { margin-top: 20px; }
 
-/* =========================================
-   Features
-========================================= */
+/* ---------- Features ---------- */
 
 .schedule-features {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
-  margin-top: 22px;
-  padding: 19px 8px;
-  border-radius: 20px;
-  background: #eeebff;
+  max-width: 720px;
+  margin: 20px auto 0;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f5f9ff, #eaf2ff);
 }
 
 .schedule-feature {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
-  text-align: center;
+  gap: 10px;
+  padding: 4px 12px;
 }
 
-.schedule-feature-divider {
-  border-left: 1.5px solid rgba(105, 87, 255, 0.22);
-}
+.schedule-feature-divider { border-left: 1.5px solid #c5d8f7; }
 
-.schedule-feature-icon {
-  font-size: 27px;
-}
+.schedule-feature-icon { font-size: 24px; }
 
 .schedule-feature strong {
-  margin-top: 7px;
-  color: var(--schedule-navy);
-  font-size: 12px;
+  display: block;
+  color: var(--navy);
+  font-size: 13px;
   font-weight: 800;
 }
 
 .schedule-feature p {
-  margin: 4px 0 0;
-  color: var(--schedule-muted);
+  margin: 2px 0 0;
+  color: var(--muted);
   font-size: 11px;
-  line-height: 1.5;
 }
 
-/* =========================================
-   Responsive - Tablet
-========================================= */
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1024px) {
+  .schedule-exam-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 @media (max-width: 768px) {
-  .schedule-page {
-    padding: 16px;
-  }
-
-  .schedule-hero {
-    min-height: 130px;
-    padding: 22px;
-  }
-
-  .schedule-hero h1 {
-    font-size: 29px;
-  }
-
-  .schedule-hero-art {
-    margin-right: 5px;
-    font-size: 58px;
-  }
-
-  .schedule-card {
-    padding: 20px;
-  }
-
-  .schedule-card-head h2 {
-    font-size: 20px;
-  }
-
-  .schedule-option-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .schedule-page { padding: 14px; }
+  .schedule-hero { padding: 16px 22px; }
+  .schedule-hero h1 { font-size: 24px; }
+  .schedule-card { padding: 20px; }
+  .schedule-feature { flex-direction: column; text-align: center; gap: 4px; }
 }
 
-/* =========================================
-   Responsive - Mobile
-========================================= */
+/* ---------- Mobile ---------- */
 
 @media (max-width: 520px) {
-  .schedule-page {
-    padding: 12px;
+  .schedule-page { padding: 10px; }
+
+  .schedule-hero { min-height: 88px; padding: 14px 16px; border-radius: 14px; }
+  .schedule-hero h1 { font-size: 21px; }
+  .schedule-hero p { font-size: 12px; }
+  .schedule-hero-art { width: 64px; height: 60px; }
+
+  .progress-circle { width: 32px; height: 32px; font-size: 13px; }
+  .progress-connector { top: 15px; }
+  .progress-item > span { font-size: 10px; }
+
+  .schedule-card { padding: 16px; border-radius: 14px; }
+  .schedule-card-head h2 { font-size: 19px; }
+  .schedule-card-head p { font-size: 13px; }
+
+  .schedule-exam-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
-  .schedule-hero {
-    min-height: 115px;
-    margin-bottom: 22px;
-    padding: 18px;
-    border-radius: 17px;
-  }
+  .exam-card { min-height: 120px; }
+  .exam-card-icon { width: 48px; height: 48px; font-size: 23px; }
 
-  .schedule-hero h1 {
-    font-size: 25px;
-  }
+  .schedule-slot-grid { gap: 10px; }
+  .slot-time { font-size: 15px; }
 
-  .schedule-hero p {
-    max-width: 210px;
-    font-size: 12px;
-    line-height: 1.5;
-  }
+  .schedule-summary { gap: 12px; padding: 14px; }
+  .summary-value { font-size: 13px; }
 
-  .schedule-hero-art {
-    margin-right: 0;
-    font-size: 45px;
-  }
-
-  .schedule-hero-wave {
-    right: -90px;
-  }
-
-  .schedule-progress {
-    margin-bottom: 22px;
-  }
-
-  .progress-circle {
-    width: 33px;
-    height: 33px;
-    font-size: 12px;
-  }
-
-  .progress-connector {
-    top: 15px;
-  }
-
-  .progress-item > span {
-    margin-top: 7px;
-    font-size: 9px;
-    line-height: 1.3;
-  }
-
-  .schedule-card {
-    padding: 16px;
-    border-radius: 17px;
-  }
-
-  .schedule-card-head {
-    gap: 11px;
-    margin-bottom: 20px;
-  }
-
-  .schedule-card-head-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
-    font-size: 22px;
-  }
-
-  .schedule-card-head h2 {
-    font-size: 18px;
-  }
-
-  .schedule-card-head p {
-    font-size: 12px;
-  }
-
-  .schedule-option-grid {
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
-
-  .schedule-option {
-    min-height: 48px;
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-
-  .time-slot-option {
-    min-height: 67px;
-  }
-
-  .schedule-summary {
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    padding: 13px;
-  }
-
-  .summary-value {
-    font-size: 12px;
-  }
-
-  .schedule-actions {
-    gap: 8px;
-  }
+  .schedule-actions { gap: 8px; }
 
   .schedule-primary-button,
   .schedule-secondary-button {
-    min-height: 48px;
-    padding: 10px 8px;
-    font-size: 12px;
+    min-width: 0;
+    flex: 1;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 13px;
   }
 
-  .schedule-features {
-    padding: 13px 4px;
-    border-radius: 15px;
-  }
+  .schedule-feature strong { font-size: 11px; }
+  .schedule-feature p { display: none; }
+  .schedule-feature-icon { font-size: 22px; }
 
-  .schedule-feature {
-    padding: 6px 5px;
-  }
-
-  .schedule-feature-icon {
-    font-size: 22px;
-  }
-
-  .schedule-feature strong {
-    font-size: 10px;
-    line-height: 1.4;
-  }
-
-  .schedule-feature p {
-    font-size: 9px;
-    line-height: 1.4;
-  }
-
-  .success-heading h2 {
-    font-size: 19px;
-  }
-
-  .success-heading p {
-    font-size: 12px;
-  }
-
-  .success-actions {
-    flex-direction: column;
-  }
-
-  .success-actions button {
-    width: 100%;
-  }
-}
-
-@media (max-width: 350px) {
-  .schedule-progress .progress-item > span {
-    font-size: 8px;
-  }
-
-  .schedule-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .schedule-hero-art {
-    font-size: 36px;
-  }
+  .success-actions { flex-direction: column; }
+  .success-actions button { width: 100%; }
 }
