@@ -2,7 +2,7 @@
   {
     "duration": 180,
     "totalMarks": 100,
-    "negativeMarking": 0.5,
+    "negativeMarking": 0.25,
     "id": 1,
     "code": "JEE",
     "name": "Joint Enterance Examination",
@@ -10,9 +10,9 @@
     "modes": [
       "timed"
     ],
-    "availability": "always",
-    "startDate": "",
-    "endDate": ""
+    "availability": "dateRange",
+    "startDate": "2026-12-14",
+    "endDate": "2026-12-23"
   },
   {
     "duration": 0,
@@ -90,11 +90,25 @@
     "id": 1795106303261
   },
   {
-    "duration": 65,
-    "totalMarks": 984,
-    "negativeMarking": 0.25,
-    "code": "hdgf",
-    "name": "hdgf",
+    "id": "demo-jee-advanced-2026",
+    "code": "JEE Advanced",
+    "name": "JEE Advanced Practice Exam",
+    "active": true,
+    "modes": [
+      "timed",
+      "sectional"
+    ],
+    "availability": "dateRange",
+    "startDate": "2026-12-14",
+    "endDate": "2026-12-28",
+    "duration": 180,
+    "totalMarks": 300,
+    "negativeMarking": 0.25
+  },
+  {
+    "id": "demo-neet-ug-2026",
+    "code": "NEET UG",
+    "name": "NEET UG Mock Exam",
     "active": true,
     "modes": [
       "timed"
@@ -102,6 +116,50 @@
     "availability": "always",
     "startDate": "",
     "endDate": "",
-    "id": 1796316900099
+    "duration": 200,
+    "totalMarks": 720,
+    "negativeMarking": 0.25
+  },
+  {
+    "id": "demo-mht-cet-2026",
+    "code": "MHT-CET",
+    "name": "MHT-CET Full Length Test",
+    "active": true,
+    "modes": [
+      "timed",
+      "sectional"
+    ],
+    "availability": "dateRange",
+    "startDate": "2026-12-16",
+    "endDate": "2027-01-15",
+    "duration": 180,
+    "totalMarks": 200,
+    "negativeMarking": 0
+  },
+  {
+    "id": "demo-fmge-mock-2026",
+    "code": "FMGE Mock",
+    "name": "FMGE Mock Examination",
+    "active": true,
+    "modes": ["sectional"],
+    "availability": "weekly",
+    "startDate": "",
+    "endDate": "",
+    "duration": 150,
+    "totalMarks": 300,
+    "negativeMarking": 0
+  },
+  {
+    "id": "demo-scholarship-2026",
+    "code": "Scholarship",
+    "name": "Scholarship Aptitude Test",
+    "active": false,
+    "modes": ["timed"],
+    "availability": "dateRange",
+    "startDate": "2027-01-10",
+    "endDate": "2027-01-20",
+    "duration": 90,
+    "totalMarks": 100,
+    "negativeMarking": 0.25
   }
 ]

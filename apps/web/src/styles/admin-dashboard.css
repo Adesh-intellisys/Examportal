@@ -3892,3 +3892,438 @@ body {
   margin-bottom: 12px !important;
 }
 
+
+/* Dashboard Quick Actions: spacious reference layout and usable touch targets. */
+.admin-page-content .dashboardOrdersPanel { width: 100%; min-width: 0; margin-top: 18px; }
+.admin-page-content .dashboardOrdersPanel {
+  padding: 18px 22px 20px;
+  border: 1px solid #dfe4f3;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fff 0%, #fcfbff 100%);
+  box-shadow: 0 10px 26px rgba(34, 45, 92, .08);
+}
+.admin-page-content .dashboardOrdersPanel .panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 0 2px;
+}
+.admin-page-content .dashboardOrdersPanel .panelHeader h3 {
+  margin: 0;
+  color: #172b50;
+  font-size: 18px;
+  font-weight: 750;
+}
+.admin-page-content .dashboardOrdersPanel .viewAllButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid #e8e1ff;
+  border-radius: 999px;
+  color: #6247e8;
+  background: #f3efff;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.admin-page-content .dashboardOrdersPanel .viewAllButton:hover {
+  color: #fff;
+  background: #684cf0;
+  box-shadow: 0 6px 14px rgba(104, 76, 240, .22);
+  transform: translateY(-1px);
+}
+.admin-page-content .dashboardOrdersPanel .viewAllButton:focus-visible {
+  outline: 3px solid #b9aaff;
+  outline-offset: 2px;
+}
+.admin-page-content .dashboardOrdersPanel .tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e9eaf5;
+  border-radius: 14px;
+  background: #fff;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-page-content .dashboardOrdersPanel .ordersTable {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.admin-page-content .dashboardOrdersPanel .ordersTable th {
+  padding: 13px 16px;
+  color: #6552a8;
+  background: #f5f2ff;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .045em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.admin-page-content .dashboardOrdersPanel .ordersTable td {
+  padding: 14px 16px;
+  border-top: 1px solid #edf0f7;
+  color: #52617d;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.admin-page-content .dashboardOrdersPanel .ordersTable tbody tr {
+  transition: background .16s ease;
+}
+.admin-page-content .dashboardOrdersPanel .ordersTable tbody tr:hover {
+  background: #faf9ff;
+}
+.admin-page-content .dashboardOrdersPanel .ordersTable td:first-child {
+  color: #25395f;
+  font-weight: 700;
+}
+.admin-page-content .dashboardOrdersPanel .paidBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid #c8f0e3;
+  border-radius: 999px;
+  color: #07815f;
+  background: #e4f8f1;
+  font-size: 11px;
+  font-weight: 700;
+}
+.admin-page-content .quickSection {
+  width: 100%; margin-top: 18px; padding: 24px 30px 28px;
+  border: 1px solid #dfe3f1; border-radius: 24px; background: #fff;
+  box-shadow: 0 10px 24px rgba(28, 36, 80, .08);
+}
+.admin-page-content .quickSection h3 { margin: 0; color: #1c2c4d; font-size: 17px; font-weight: 700; }
+.admin-page-content .quickSection .quickActions { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.admin-page-content .quickSection .quickAction {
+  min-width: 0; min-height: 118px; gap: 14px; padding: 14px 10px;
+  border: 1px solid transparent; border-radius: 15px; cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.admin-page-content .quickSection .quickAction span { display: grid; place-items: center; width: 34px; height: 34px; font-size: initial; }
+.admin-page-content .quickSection .quickAction strong { color: #162746; font-size: 12px; font-weight: 500; line-height: 1.3; }
+.admin-page-content .quickSection .quickAction:hover,
+.admin-page-content .quickSection .quickAction:focus-visible { transform: translateY(-3px); border-color: currentColor; box-shadow: 0 9px 18px rgba(40, 48, 90, .1); }
+.admin-page-content .quickSection .quickAction:focus-visible { outline: 3px solid #9b8afb; outline-offset: 2px; }
+@media (max-width: 900px) { .admin-page-content .quickSection .quickActions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .admin-page-content .dashboardOrdersPanel { padding: 15px 12px; border-radius: 18px; }
+  .admin-page-content .dashboardOrdersPanel .panelHeader h3 { font-size: 16px; }
+  .admin-page-content .dashboardOrdersPanel .ordersTable { min-width: 680px; }
+  .admin-page-content .dashboardOrdersPanel .ordersTable th,
+  .admin-page-content .dashboardOrdersPanel .ordersTable td { padding: 11px 12px; font-size: 12px; }
+  .admin-page-content .quickSection { padding: 18px 16px 20px; border-radius: 19px; }
+  .admin-page-content .quickSection .quickActions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .admin-page-content .quickSection .quickAction { min-height: 104px; }
+}
+@media (max-width: 340px) { .admin-page-content .quickSection .quickActions { grid-template-columns: 1fr; } }
+
+/* Subscription plans and summary panels */
+.admin-page-content .dashboardBottomGrid {
+  align-items: stretch;
+  gap: 20px;
+}
+.admin-page-content .dashboardBottomGrid > .dashboardBottomLeft,
+.admin-page-content .dashboardBottomGrid > .dashboardBottomRight { min-height: 0; }
+.admin-page-content .dashboardBottomGrid > .dashboardBottomLeft > .plansPanel,
+.admin-page-content .dashboardBottomGrid > .dashboardBottomRight > .summaryPanel {
+  height: 100%;
+}
+.admin-page-content .dashboardBottomGrid .plansPanel,
+.admin-page-content .dashboardBottomGrid .summaryPanel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e0e5f3;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fff 0%, #fcfbff 100%);
+  box-shadow: 0 12px 28px rgba(29, 44, 91, .075);
+}
+.admin-page-content .dashboardBottomGrid .plansPanel .panelHeader,
+.admin-page-content .dashboardBottomGrid .summaryPanel .panelHeader {
+  min-height: 70px;
+  padding: 16px 20px;
+}
+.admin-page-content .dashboardBottomGrid .plansPanel .panelHeader h3,
+.admin-page-content .dashboardBottomGrid .summaryPanel .panelHeader h3 {
+  color: #172b50;
+  font-size: 17px;
+  font-weight: 750;
+}
+.admin-page-content .dashboardBottomGrid .plansPanel .outlineButton {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(135deg, #7058f5, #583fe0);
+  box-shadow: 0 6px 14px rgba(99, 72, 229, .19);
+}
+.admin-page-content .dashboardBottomGrid .plansPanel .tableWrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-page-content .dashboardBottomGrid .plansTable {
+  min-width: 650px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.admin-page-content .dashboardBottomGrid .plansTable thead { background: #f5f2ff; }
+.admin-page-content .dashboardBottomGrid .plansTable th {
+  padding: 13px 14px;
+  color: #6552a8;
+  background: #f5f2ff;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.admin-page-content .dashboardBottomGrid .plansTable td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #edf0f7;
+  color: #53617c;
+  font-size: 12px;
+  transition: background .16s ease;
+}
+.admin-page-content .dashboardBottomGrid .plansTable tbody tr:hover td { background: #faf9ff; }
+.admin-page-content .dashboardBottomGrid .plansTable .examBadge {
+  min-width: 64px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+.admin-page-content .dashboardBottomGrid .plansTable .statusCell,
+.admin-page-content .dashboardBottomGrid .plansTable .actionsCell { text-align: center; }
+.admin-page-content .dashboardBottomGrid .plansTable .statusToggle { margin: 0 auto; }
+.admin-page-content .dashboardBottomGrid .viewPlans {
+  display: block;
+  min-height: 40px;
+  margin: 14px auto 18px;
+  padding: 9px 20px;
+  border: 1px solid #e3dcff;
+  border-radius: 11px;
+  color: #654bea;
+  background: #f5f1ff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .18s ease;
+}
+.admin-page-content .dashboardBottomGrid .viewPlans:hover {
+  color: #fff;
+  background: #684cf0;
+  box-shadow: 0 7px 14px rgba(104, 76, 240, .2);
+}
+.admin-page-content .dashboardBottomGrid .summarySelect {
+  min-height: 38px;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid #e1e6f3;
+  border-radius: 10px;
+  color: #283b5e;
+  background-color: #fff;
+}
+.admin-page-content .dashboardBottomGrid .subscriptionList {
+  display: grid;
+  gap: 9px;
+  padding: 0 16px 16px;
+}
+.admin-page-content .dashboardBottomGrid .subscriptionRow {
+  grid-template-columns: 58px minmax(120px, 1fr) minmax(92px, auto) 90px;
+  gap: 10px;
+  min-height: 82px;
+  padding: 11px 12px;
+  border: 1px solid #e8ebf5;
+  border-radius: 13px;
+  background: #fff;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.admin-page-content .dashboardBottomGrid .subscriptionRow + .subscriptionRow { border-top: 1px solid #e8ebf5; }
+.admin-page-content .dashboardBottomGrid .subscriptionRow:hover {
+  transform: translateY(-2px);
+  border-color: #d9d2ff;
+  box-shadow: 0 8px 16px rgba(38, 48, 91, .07);
+}
+.admin-page-content .dashboardBottomGrid .summaryBadge {
+  width: 52px;
+  height: 48px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+.admin-page-content .dashboardBottomGrid .subscriptionName strong { color: #1d3154; font-size: 12px; line-height: 1.35; }
+.admin-page-content .dashboardBottomGrid .subscriptionName b { margin-top: 3px; color: #263958; font-size: 14px; }
+.admin-page-content .dashboardBottomGrid .subscriptionName small,
+.admin-page-content .dashboardBottomGrid .subscriptionRevenue small { color: #8490a7; font-size: 10px; }
+.admin-page-content .dashboardBottomGrid .subscriptionRevenue strong { color: #263958; font-size: 11px; white-space: nowrap; }
+.admin-page-content .dashboardBottomGrid .subscriptionRevenue small { color: #ba7a1a; }
+.admin-page-content .dashboardBottomGrid .activeMiniGraph { width: 90px; max-width: 100%; }
+.admin-page-content .dashboardBottomGrid .miniGraphSvg { display: block; width: 100%; height: auto; }
+
+@media (max-width: 900px) {
+  .admin-page-content .dashboardBottomGrid { grid-template-columns: minmax(0, 1fr); }
+  .admin-page-content .dashboardBottomGrid .plansPanel,
+  .admin-page-content .dashboardBottomGrid .summaryPanel { width: 100%; }
+  .admin-page-content .dashboardBottomGrid .subscriptionRow { grid-template-columns: 60px minmax(0, 1fr) minmax(100px, auto) 100px; }
+}
+@media (max-width: 560px) {
+  .admin-page-content .dashboardBottomGrid .plansPanel .panelHeader,
+  .admin-page-content .dashboardBottomGrid .summaryPanel .panelHeader { padding: 14px; }
+  .admin-page-content .dashboardBottomGrid .plansPanel .panelHeader h3,
+  .admin-page-content .dashboardBottomGrid .summaryPanel .panelHeader h3 { font-size: 15px; }
+  .admin-page-content .dashboardBottomGrid .plansPanel .outlineButton { min-height: 36px; padding: 8px 10px; font-size: 11px; }
+  .admin-page-content .dashboardBottomGrid .subscriptionRow {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 0;
+    padding: 10px;
+  }
+  .admin-page-content .dashboardBottomGrid .summaryBadge { grid-column: 1; grid-row: 1 / span 2; width: 42px; height: 42px; }
+  .admin-page-content .dashboardBottomGrid .subscriptionName { grid-column: 2; grid-row: 1; }
+  .admin-page-content .dashboardBottomGrid .subscriptionRevenue { grid-column: 3; grid-row: 1; text-align: right; }
+  .admin-page-content .dashboardBottomGrid .activeMiniGraph { grid-column: 2 / 4; grid-row: 2; width: 88px; }
+  .admin-page-content .dashboardBottomGrid .subscriptionName strong { font-size: 11px; }
+  .admin-page-content .dashboardBottomGrid .subscriptionRevenue strong { font-size: 10px; }
+}
+
+/* Dashboard policy and revenue panels */
+.admin-page-content .dashboardTopGrid {
+  align-items: stretch;
+  gap: 20px;
+}
+.admin-page-content .dashboardTopGrid > .accessPanel,
+.admin-page-content .dashboardTopGrid > .revenuePanel {
+  position: relative;
+  min-width: 0;
+  min-height: 100%;
+  overflow: hidden;
+  border: 1px solid #e0e5f3;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fff 0%, #fcfbff 100%);
+  box-shadow: 0 12px 28px rgba(29, 44, 91, .075);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.admin-page-content .dashboardTopGrid > .accessPanel:hover,
+.admin-page-content .dashboardTopGrid > .revenuePanel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(29, 44, 91, .11);
+}
+.admin-page-content .dashboardTopGrid > .accessPanel::before,
+.admin-page-content .dashboardTopGrid > .revenuePanel::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  content: "";
+  background: linear-gradient(90deg, #6954f5, #9b7aff, #37b7d7);
+}
+.admin-page-content .dashboardTopGrid > .revenuePanel::before {
+  background: linear-gradient(90deg, #2563eb, #14b8a6, #8b5cf6, #f59e0b);
+}
+.admin-page-content .accessPanel > .panelHeader,
+.admin-page-content .revenuePanel > .panelHeader {
+  min-height: 66px;
+  padding: 18px 22px 12px;
+}
+.admin-page-content .accessPanel > .panelHeader h3,
+.admin-page-content .revenuePanel > .panelHeader h3 {
+  color: #172b50;
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: 750;
+}
+.admin-page-content .accessPanel .outlineButton {
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #7058f5, #583fe0);
+  box-shadow: 0 7px 14px rgba(99, 72, 229, .2);
+}
+.admin-page-content .accessPanel .outlineButton:hover {
+  background: linear-gradient(135deg, #6047e7, #4834c7);
+  box-shadow: 0 9px 18px rgba(99, 72, 229, .26);
+}
+.admin-page-content .accessPanel .policyInfo {
+  margin: 4px 20px 0;
+  padding: 15px 16px;
+  border: 1px solid #e0dcff;
+  border-radius: 14px;
+  color: #5744ce;
+  background: linear-gradient(110deg, #f3f1ff, #f8f7ff);
+}
+.admin-page-content .accessPanel .policyInfo > svg { flex: 0 0 auto; margin-top: 1px; }
+.admin-page-content .accessPanel .policyInfo strong { color: #233454; font-size: 14px; line-height: 1.45; }
+.admin-page-content .accessPanel .policyInfo p { color: #697995; font-size: 12px; line-height: 1.5; }
+.admin-page-content .accessPanel .policyCards {
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+.admin-page-content .accessPanel .policyCard {
+  min-width: 0;
+  min-height: 88px;
+  padding: 13px;
+  border: 1px solid #e5e9f5;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 12px rgba(30, 43, 86, .035);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.admin-page-content .accessPanel .policyCard:hover {
+  transform: translateY(-3px);
+  border-color: #d6d0ff;
+  box-shadow: 0 9px 18px rgba(51, 59, 112, .09);
+}
+.admin-page-content .accessPanel .policyCardIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+.admin-page-content .accessPanel .policyCard span { color: #65738d; font-size: 11px; line-height: 1.35; }
+.admin-page-content .accessPanel .policyCard strong { margin: 4px 0 2px; color: #1b2d4e; font-size: 19px; }
+.admin-page-content .accessPanel .policyCard small { color: #8190a8; font-size: 10px; }
+.admin-page-content .revenuePanel .revenuePeriodSelect {
+  min-height: 38px;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid #e1e6f3;
+  border-radius: 10px;
+  color: #283b5e;
+  background-color: #fff;
+}
+.admin-page-content .revenuePanel .revenueContent {
+  min-height: 245px;
+  padding: 8px 22px 20px;
+  gap: clamp(14px, 2vw, 28px);
+}
+.admin-page-content .revenuePanel .dynamicDonutWrapper { flex: 0 0 150px; }
+.admin-page-content .revenuePanel .dynamicRevenueLegend {
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  transition: background .16s ease, transform .16s ease;
+}
+.admin-page-content .revenuePanel .dynamicRevenueLegend:hover {
+  transform: translateX(2px);
+  background: #f6f5ff;
+}
+.admin-page-content .revenuePanel .dynamicLegendInfo strong { font-size: 12px; line-height: 1.4; }
+.admin-page-content .revenuePanel .dynamicLegendInfo span { margin-top: 2px; font-size: 11px; }
+.admin-page-content .revenuePanel .dynamicRevenueLegend > b { font-size: 11px; }
+
+@media (max-width: 900px) {
+  .admin-page-content .dashboardTopGrid { grid-template-columns: minmax(0, 1fr); }
+  .admin-page-content .dashboardTopGrid > .accessPanel,
+  .admin-page-content .dashboardTopGrid > .revenuePanel { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .admin-page-content .accessPanel > .panelHeader,
+  .admin-page-content .revenuePanel > .panelHeader { padding: 16px 15px 10px; }
+  .admin-page-content .accessPanel .policyInfo { margin: 4px 14px 0; padding: 12px; }
+  .admin-page-content .accessPanel .policyCards { grid-template-columns: 1fr; padding: 12px 14px 15px; }
+  .admin-page-content .accessPanel .policyCard { min-height: 76px; }
+  .admin-page-content .revenuePanel .revenueContent { flex-direction: column; min-height: 0; padding: 6px 14px 16px; }
+  .admin-page-content .revenuePanel .revenueLegend { width: 100%; }
+  .admin-page-content .revenuePanel .dynamicDonutWrapper { width: 140px; height: 140px; min-width: 140px; flex-basis: 140px; }
+}

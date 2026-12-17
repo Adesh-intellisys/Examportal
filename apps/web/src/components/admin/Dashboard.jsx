@@ -1,5 +1,7 @@
 
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { PlanForm, blankPlan } from "./Subscription.jsx";
 import {
   Users,
   CreditCard,
@@ -47,6 +49,18 @@ const initialPlans = [
   { id: 11, exam: "FMGE", name: "FMGE 6 Months", duration: "6 Months", price: "2,499", active: true },
   { id: 12, exam: "FMGE", name: "FMGE 1 Year", duration: "12 Months", price: "3,999", active: true },
 ];
+
+const DASHBOARD_EXTRA_PLANS_KEY = "examportal_dashboard_extra_plans";
+
+const readDashboardPlans = () => {
+  if (typeof window === "undefined") return initialPlans;
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(DASHBOARD_EXTRA_PLANS_KEY) || "[]");
+    return Array.isArray(saved) ? [...initialPlans, ...saved] : initialPlans;
+  } catch {
+    return initialPlans;
+  }
+};
 
 /* =====================================================
    SUBSCRIPTION DATA
@@ -162,13 +176,53 @@ const orders = [
 ===================================================== */
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState("2024-05-25");
-  const [plans, setPlans] = useState(initialPlans);
+  const [plans, setPlans] = useState(readDashboardPlans);
   const [editingPlan, setEditingPlan] = useState(null);
+  const [addingPlan, setAddingPlan] = useState(false);
+  const [savingNewPlan, setSavingNewPlan] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [showAllPlans, setShowAllPlans] = useState(false);
+  const [showAllOrders, setShowAllOrders] = useState(false);
   const [subscriptionPeriod, setSubscriptionPeriod] = useState("This Month");
   const [revenuePeriod, setRevenuePeriod] = useState("This Month");
+
+  const handleAddPlan = () => {
+    setAddingPlan(true);
+  };
+
+  const handleCreatePlan = (plan) => {
+    setSavingNewPlan(true);
+    try {
+      const savedPlan = { ...plan, id: Date.now() };
+      const dashboardPlan = {
+        id: savedPlan.id,
+        exam: savedPlan.exams[0] || "JEE",
+        name: savedPlan.name,
+        duration: savedPlan.period === "year" ? "1 Year" : savedPlan.period === "month" ? "1 Month" : "One time",
+        price: String(savedPlan.price),
+        active: savedPlan.active,
+      };
+
+      const storedPlans = JSON.parse(window.localStorage.getItem("examportal_admin_plans") || "[]");
+      const extraDashboardPlans = JSON.parse(window.localStorage.getItem(DASHBOARD_EXTRA_PLANS_KEY) || "[]");
+      window.localStorage.setItem("examportal_admin_plans", JSON.stringify([
+        ...(Array.isArray(storedPlans) ? storedPlans : []),
+        savedPlan,
+      ]));
+      window.localStorage.setItem(DASHBOARD_EXTRA_PLANS_KEY, JSON.stringify([
+        ...(Array.isArray(extraDashboardPlans) ? extraDashboardPlans : []),
+        dashboardPlan,
+      ]));
+      setPlans((current) => [...current, dashboardPlan]);
+      setAddingPlan(false);
+    } catch (error) {
+      window.alert("Could not save the plan. Please try again.");
+    } finally {
+      setSavingNewPlan(false);
+    }
+  };
 
   // Selected data with fallback
   const selectedRevenue =
@@ -225,11 +279,13 @@ export default function Dashboard() {
       return;
     }
 
-    setPlans((prevPlans) =>
-      prevPlans.map((plan) =>
-        plan.id === editingPlan.id ? editingPlan : plan
-      )
-    );
+    if (editingPlan.id == null) {
+      setPlans((prevPlans) => [...prevPlans, { ...editingPlan, id: Date.now() }]);
+    } else {
+      setPlans((prevPlans) =>
+        prevPlans.map((plan) => plan.id === editingPlan.id ? editingPlan : plan)
+      );
+    }
 
     setEditingPlan(null);
   };
@@ -476,7 +532,7 @@ const handleSavePolicy = () => {
             <div className="panelHeader">
               <h3>Exam Subscription Plans</h3>
 
-              <button className="outlineButton">
+              <button type="button" className="outlineButton" onClick={handleAddPlan}>
                 <Plus size={16} strokeWidth={2} />
                 Add Plan
               </button>
@@ -597,19 +653,6 @@ const handleSavePolicy = () => {
 )}
           </section>
 
-          {/* QUICK ACTIONS */}
-
-          <section className="panel quickSection">
-            <h3>Quick Actions</h3>
-
-            <div className="quickActions">
-              <QuickAction className="purpleAction" icon={FileText} title="Add Exam" />
-              <QuickAction className="greenAction" icon={Plus} title="Create Plan" />
-              <QuickAction className="orangeAction" icon={TicketPercent} title="Manage Coupons" />
-              <QuickAction className="blueAction" icon={Send} title="Send Notification" />
-              <QuickAction className="purpleAction" icon={BarChart3} title="View Reports" />
-            </div>
-          </section>
         </div>
 
         {/* RIGHT COLUMN */}
@@ -658,46 +701,63 @@ const handleSavePolicy = () => {
             </div>
           </section>
 
-          {/* RECENT ORDERS */}
-
-          <section className="panel ordersPanel">
-            <div className="panelHeader">
-              <h3>Recent Orders</h3>
-              <button className="viewAllButton">View All</button>
-            </div>
-
-            <div className="tableWrapper">
-              <table className="ordersTable">
-                <thead>
-                  <tr>
-                    <th>Order ID</th>
-                    <th>User</th>
-                    <th>Exam</th>
-                    <th>Plan</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {orders.map((order) => (
-                    <tr key={order.id}>
-                      <td>{order.id}</td>
-                      <td>{order.user}</td>
-                      <td>{order.exam}</td>
-                      <td>{order.plan}</td>
-                      <td>{order.amount}</td>
-                      <td>
-                        <span className="paidBadge">Paid</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
         </div>
       </div>
+
+      {/* FULL-WIDTH ORDERS AVOID AN EMPTY COLUMN BESIDE THE TABLE */}
+      <section className="panel ordersPanel dashboardOrdersPanel">
+        <div className="panelHeader">
+          <h3>Recent Orders</h3>
+          <button
+            type="button"
+            className="viewAllButton"
+            onClick={() => setShowAllOrders((showAll) => !showAll)}
+            aria-expanded={showAllOrders}
+          >
+            {showAllOrders ? "Show recent orders" : "View all orders"}
+            <span aria-hidden="true">{showAllOrders ? "↑" : "→"}</span>
+          </button>
+        </div>
+
+        <div className="tableWrapper">
+          <table className="ordersTable">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>User</th>
+                <th>Exam</th>
+                <th>Plan</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {(showAllOrders ? orders : orders.slice(0, 3)).map((order) => (
+                <tr key={order.id}>
+                  <td>{order.id}</td>
+                  <td>{order.user}</td>
+                  <td>{order.exam}</td>
+                  <td>{order.plan}</td>
+                  <td>{order.amount}</td>
+                  <td><span className="paidBadge">Paid</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="panel quickSection">
+        <h3>Quick Actions</h3>
+        <div className="quickActions">
+          <QuickAction className="purpleAction" icon={FileText} title="Add Exam" onClick={() => navigate("/admin/exams")} />
+          <QuickAction className="greenAction" icon={Plus} title="Create Plan" onClick={() => navigate("/admin/subscriptions")} />
+          <QuickAction className="orangeAction" icon={TicketPercent} title="Manage Coupons" onClick={() => navigate("/admin/coupons")} />
+          <QuickAction className="blueAction" icon={Send} title="Send Notification" onClick={() => navigate("/admin/notifications")} />
+          <QuickAction className="purpleAction" icon={BarChart3} title="View Reports" onClick={() => navigate("/admin/reports")} />
+        </div>
+      </section>
 
 {/* =====================================================
     EXAM ACCESS POLICY MODAL
@@ -915,6 +975,15 @@ const handleSavePolicy = () => {
 )}
 
 
+      {addingPlan && (
+        <PlanForm
+          plan={blankPlan()}
+          onSave={handleCreatePlan}
+          onClose={() => setAddingPlan(false)}
+          saving={savingNewPlan}
+        />
+      )}
+
       {/* EDIT MODAL */}
 
       {editingPlan && (
@@ -928,8 +997,8 @@ const handleSavePolicy = () => {
           >
             <div className="modalHeader">
               <div>
-                <h3>Edit Subscription Plan</h3>
-                <p>Update plan details below.</p>
+                <h3>{editingPlan.id == null ? "Add Subscription Plan" : "Edit Subscription Plan"}</h3>
+                <p>{editingPlan.id == null ? "Enter the new plan details below." : "Update plan details below."}</p>
               </div>
 
               <button
@@ -1042,7 +1111,7 @@ const handleSavePolicy = () => {
                 className="saveButton"
                 onClick={handleSavePlan}
               >
-                Save Changes
+                {editingPlan.id == null ? "Add Plan" : "Save Changes"}
               </button>
             </div>
           </div>
@@ -1235,9 +1304,9 @@ function MiniGraph({ data, exam }) {
    QUICK ACTION
 ===================================================== */
 
-function QuickAction({ className, icon: Icon, title }) {
+function QuickAction({ className, icon: Icon, title, onClick }) {
   return (
-    <button className={`quickAction ${className}`}>
+    <button type="button" className={`quickAction ${className}`} onClick={onClick}>
       <span>
         <Icon size={20} strokeWidth={2} />
       </span>

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import Sidebar from "../layout/Sidebar.jsx";
 import "../../styles/admin-questions.css";
 
 const initialQuestions = [
@@ -108,8 +107,6 @@ export default function QuestionsPage() {
 
   return (
     <main className="questions-page">
-      <Sidebar activePage="Questions" />
-      <header className="q-topbar"><a className="q-brand" href="/" aria-label="Exam Hub home"><span className="q-brand-mark">E</span><span>EXAM<span className="q-brand-light">HUB</span><small>ADMIN WORKSPACE</small></span></a><div className="q-topbar-search"><Icon name="search" size={16}/><input aria-label="Search questions" placeholder="Search your question bank" value={query} onChange={(e) => setQuery(e.target.value)} /></div><div className="q-user"><span className="q-avatar" aria-label="Administrator">A</span></div></header>
       <div className="q-content">
         <div className="q-heading-row"><div><div className="q-breadcrumb">ADMIN PANEL <Icon name="chevron" size={13}/> CONTENT MANAGEMENT</div><h1>Questions <span className="q-heading-count">{counts.total}</span></h1><p>Manage your question bank, review content and build better exams.</p></div><div className="q-heading-actions"><label className="q-button q-button-secondary q-import-button"><Icon name="upload" size={16}/>Import questions<input type="file" accept=".pdf,.csv,.xlsx" onChange={importFile} /></label><button className="q-button q-button-primary" onClick={() => setModal({ type: "add" })}><Icon name="plus" size={17}/>Add question</button></div></div>
         <section className="q-stats" aria-label="Filter questions by status">

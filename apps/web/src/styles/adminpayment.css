@@ -6,7 +6,7 @@
   box-sizing: border-box;
 }
 
-.admin-shell {
+.payment-management-shell {
   --blue: #2454E8;
   --blue-dark: #1D4ED8;
   --blue-soft: #EFF4FF;
@@ -30,7 +30,7 @@
 
 /* ---------- Sidebar ---------- */
 
-.admin-sidebar {
+.payment-management-shell .admin-sidebar {
   width: 258px;
   height: 100vh;
   position: fixed;
@@ -1506,12 +1506,12 @@ input:focus-visible {
 }
 
 @media (max-width: 900px) {
-  .admin-sidebar {
+  .payment-management-shell .admin-sidebar {
     transform: translateX(-100%);
     transition: transform .25s ease;
   }
 
-  .admin-sidebar.sidebar-open {
+  .payment-management-shell .admin-sidebar.sidebar-open {
     transform: translateX(0);
   }
 
@@ -3455,4 +3455,112 @@ input:focus-visible {
     flex: 1 1 100%;
     width: 100%;
   }
+}
+
+/* Orders and Payments page: readable controls and responsive finance layout. */
+.admin-page-content > .payment-management-shell {
+  width: 100%;
+  min-width: 0;
+}
+.admin-page-content > .payment-management-shell .page-content {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(10px, 1.5vw, 22px) clamp(12px, 1.8vw, 26px) 24px;
+}
+.admin-page-content > .payment-management-shell .payment-management-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 1640px;
+}
+.admin-page-content > .payment-management-shell .pm-heading {
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+.admin-page-content > .payment-management-shell .pm-heading-copy h1 { line-height: 1.2; }
+.admin-page-content > .payment-management-shell .pm-heading-copy p { line-height: 1.5; }
+.admin-page-content > .payment-management-shell .pm-date-range,
+.admin-page-content > .payment-management-shell .pm-table-controls select,
+.admin-page-content > .payment-management-shell .pm-table-controls button { min-height: 42px; }
+.admin-page-content > .payment-management-shell .pm-summary-card {
+  min-height: 100px;
+  align-items: center;
+  padding: 15px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.admin-page-content > .payment-management-shell .pm-summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgb(33 45 114 / 12%);
+}
+.admin-page-content > .payment-management-shell .pm-panel,
+.admin-page-content > .payment-management-shell .pm-transactions-panel {
+  box-shadow: 0 6px 18px rgb(33 45 114 / 7%);
+}
+.admin-page-content > .payment-management-shell .pm-panel-heading { flex-wrap: wrap; }
+.admin-page-content > .payment-management-shell .pm-panel-heading h2,
+.admin-page-content > .payment-management-shell .pm-transactions-heading h2 { white-space: normal; }
+.admin-page-content > .payment-management-shell .pm-table-controls { flex-wrap: wrap; }
+.admin-page-content > .payment-management-shell .pm-table-controls select,
+.admin-page-content > .payment-management-shell .pm-reset,
+.admin-page-content > .payment-management-shell .pm-view-all { min-height: 42px; }
+.admin-page-content > .payment-management-shell .pm-table-scroll {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b8afff #f1f0fb;
+}
+.admin-page-content > .payment-management-shell .pm-table th { height: 40px; }
+.admin-page-content > .payment-management-shell .pm-table td { height: 46px; }
+.admin-page-content > .payment-management-shell .pm-row-actions > button,
+.admin-page-content > .payment-management-shell .pm-more-menu summary { width: 34px; height: 34px; }
+.admin-page-content > .payment-management-shell button:focus-visible,
+.admin-page-content > .payment-management-shell select:focus-visible,
+.admin-page-content > .payment-management-shell input:focus-visible,
+.admin-page-content > .payment-management-shell summary:focus-visible {
+  outline: 3px solid rgb(117 85 243 / 45%);
+  outline-offset: 2px;
+}
+
+@media (max-width: 850px) {
+  .admin-page-content > .payment-management-shell .pm-analytics-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-page-content > .payment-management-shell .pm-quick-panel { grid-column: auto; }
+  .admin-page-content > .payment-management-shell .pm-quick-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-page-content > .payment-management-shell .pm-transactions-heading { align-items: stretch; }
+  .admin-page-content > .payment-management-shell .pm-table-controls { justify-content: flex-start; }
+  .admin-page-content > .payment-management-shell .pm-search { flex: 1 1 100%; }
+}
+
+@media (max-width: 600px) {
+  .admin-page-content > .payment-management-shell .page-content { padding: 10px 10px 20px; }
+  .admin-page-content > .payment-management-shell .pm-heading { gap: 10px; }
+  .admin-page-content > .payment-management-shell .pm-heading-copy h1 { font-size: clamp(21px, 6vw, 28px); }
+  .admin-page-content > .payment-management-shell .pm-date-range { width: calc(100% - 57px); margin: 0 0 0 57px; }
+  .admin-page-content > .payment-management-shell .pm-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .admin-page-content > .payment-management-shell .pm-summary-card { min-height: 92px; padding: 11px; }
+  .admin-page-content > .payment-management-shell .pm-summary-copy h2 { font-size: 11px; }
+  .admin-page-content > .payment-management-shell .pm-summary-copy > strong { font-size: clamp(17px, 5vw, 22px); }
+  .admin-page-content > .payment-management-shell .pm-quick-actions { grid-template-columns: 1fr; }
+  .admin-page-content > .payment-management-shell .pm-transactions-heading { padding: 12px; }
+  .admin-page-content > .payment-management-shell .pm-table-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
+  .admin-page-content > .payment-management-shell .pm-search { grid-column: 1 / -1; width: 100%; min-width: 0; }
+  .admin-page-content > .payment-management-shell .pm-select-wrap,
+  .admin-page-content > .payment-management-shell .pm-select-wrap select { width: 100%; min-width: 0; max-width: none; }
+  .admin-page-content > .payment-management-shell .pm-view-all,
+  .admin-page-content > .payment-management-shell .pm-reset { width: 100%; }
+  .admin-page-content > .payment-management-shell .pm-table { min-width: 980px; }
+  .admin-page-content > .payment-management-shell .pm-table th,
+  .admin-page-content > .payment-management-shell .pm-table td { padding-right: 10px; padding-left: 10px; }
+  .admin-page-content > .payment-management-shell .pm-table-footer { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .admin-page-content > .payment-management-shell .pm-table-footer-actions { width: 100%; justify-content: space-between; }
+  .admin-page-content > .payment-management-shell .pm-assurance-footer { padding: 12px; }
+}
+
+@media (max-width: 420px) {
+  .admin-page-content > .payment-management-shell .pm-summary-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-page-content > .payment-management-shell .pm-summary-card { min-height: 78px; }
+  .admin-page-content > .payment-management-shell .pm-period-switch { max-width: 100%; overflow-x: auto; }
+  .admin-page-content > .payment-management-shell .pm-period-switch button { min-height: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-content > .payment-management-shell .pm-summary-card { transition: none; }
 }

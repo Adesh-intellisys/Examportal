@@ -19,6 +19,18 @@
   z-index: 1000;
 }
 
+/* Page styles from legacy admin screens must not replace the shared sidebar. */
+.admin-layout > .admin-sidebar {
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  width: 235px !important;
+  min-width: 235px !important;
+  height: 100vh !important;
+  padding: 0 !important;
+  z-index: 1000 !important;
+  background: linear-gradient(180deg, #172554, #0b1534) !important;
+}
+
 /* Main Content */
 .admin-main-content {
   margin-left: 235px;
@@ -46,6 +58,27 @@
   top: 0;
   z-index: 100;
   box-sizing: border-box;
+}
+
+.admin-layout > .admin-main-content > .topHeader {
+  justify-content: flex-end;
+}
+
+.admin-layout .admin-mobile-menu {
+  display: none;
+}
+
+.admin-layout .topHeader > h2 {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* Header Right */
@@ -101,4 +134,164 @@
   padding: 24px;
   box-sizing: border-box;
   overflow-x: auto;
+}
+
+.admin-page-content > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 850px) {
+  .admin-layout > .admin-main-content {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .admin-layout > .admin-sidebar {
+    inset: 0 auto 0 0 !important;
+    width: 260px !important;
+    min-width: 260px !important;
+    transform: translateX(-105%) !important;
+    transition: transform .22s ease;
+  }
+
+  .admin-layout > .admin-sidebar:not(.mobile-open) {
+    visibility: hidden;
+  }
+
+  .admin-layout > .admin-sidebar.mobile-open {
+    visibility: visible;
+    transform: translateX(0) !important;
+  }
+
+  .admin-layout > .admin-sidebar .brand-info,
+  .admin-layout > .admin-sidebar .sidebar-item-label,
+  .admin-layout > .admin-sidebar .sidebar-chevron,
+  .admin-layout > .admin-sidebar .logout-button > span:nth-child(2) {
+    display: initial !important;
+  }
+
+  .admin-layout > .admin-sidebar .sidebar-brand {
+    justify-content: flex-start;
+    padding: 0 20px;
+  }
+
+  .admin-layout > .admin-sidebar .sidebar-menu {
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .admin-layout > .admin-sidebar .sidebar-item {
+    justify-content: flex-start;
+    height: 46px;
+    padding: 0 14px;
+  }
+
+  .admin-layout > .admin-sidebar .sidebar-item-icon {
+    width: 35px;
+    min-width: 35px;
+  }
+
+  .admin-layout > .admin-sidebar .sidebar-logout {
+    padding: 9px 12px;
+  }
+
+  .admin-layout > .admin-sidebar .logout-button {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+
+  .admin-layout > .admin-sidebar .logout-icon {
+    margin-right: 9px;
+  }
+
+  .admin-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: block;
+    border: 0;
+    background: rgb(8 17 40 / 55%);
+  }
+
+  .admin-main-content {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .admin-page-content {
+    padding: 16px;
+    overflow-x: hidden;
+  }
+
+  .topHeader {
+    height: 64px;
+    min-height: 64px;
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+
+  .admin-mobile-menu {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e1e6f0;
+    border-radius: 9px;
+    color: #35466c;
+    background: #fff;
+  }
+
+  .admin-layout .admin-mobile-menu {
+    display: inline-flex;
+  }
+
+  .admin-layout .topHeader > h2 {
+    position: static;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-left: 0 !important;
+    transform: none;
+    overflow: hidden;
+    font-size: clamp(13px, 3.2vw, 18px);
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .headerRight {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
+  .headerRight .profileName {
+    display: none;
+  }
+
+  .headerRight .avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .admin-page-content > * {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-page-content {
+    padding: 12px;
+  }
+
+  .topHeader {
+    padding: 0 8px;
+  }
+
+  .topHeader h2 {
+    font-size: 14px;
+  }
 }

@@ -35,7 +35,7 @@ const menuItems = [
   { label: "Settings & Support", icon: Settings, path: "/admin/settings" },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ mobileOpen = false, onNavigate = () => {} }) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -51,7 +51,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="admin-sidebar">
+    <aside className={`admin-sidebar${mobileOpen ? " mobile-open" : ""}`}>
 
       <div className="sidebar-brand">
         <div className="brand-logo">
@@ -72,7 +72,9 @@ export default function Sidebar() {
         {menuItems.map((item) => {
           const Icon = item.icon;
 
-          const active = location.pathname === item.path;
+          const active =
+            location.pathname === item.path ||
+            location.pathname.startsWith(`${item.path}/`);
 
           return (
             <button
@@ -81,7 +83,10 @@ export default function Sidebar() {
               className={`sidebar-item ${
                 active ? "sidebar-item-active" : ""
               }`}
-              onClick={() => navigate(item.path)}
+              onClick={() => {
+                navigate(item.path);
+                onNavigate();
+              }}
             >
               <span className="sidebar-item-icon">
                 <Icon size={20} strokeWidth={1.8} />

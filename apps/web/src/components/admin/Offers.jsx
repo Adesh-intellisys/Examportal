@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesColumn,
   Check, ChevronDown, CircleHelp, ClipboardList, CreditCard, Gift, GraduationCap,
@@ -48,7 +48,7 @@ const ideas = [
 function TargetIcon(props) { return <CircleHelp {...props} />; }
 const blankOffer = () => ({ title: "", exam: "", plan: "", discount: "", startsOn: "", endsOn: "", status: "Active", coupon: "" });
 function formatDate(date) {
-  if (!date) return "—";
+  if (!date) return "â€”";
   return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 }
 
@@ -68,7 +68,7 @@ function OfferSelectField({ name, label, value, placeholder, options, isOpen, on
     };
   }, [isOpen, onClose]);
   const items = placeholder ? [placeholder, ...options] : options;
-  return <div className={`offer-select-field${isOpen ? " is-open" : ""}${openAbove ? " opens-above" : ""}`} ref={fieldRef}>
+  return <div className={`offer-select-field offer-select-field--${name}${isOpen ? " is-open" : ""}${openAbove ? " opens-above" : ""}`} ref={fieldRef}>
     <label htmlFor={`offer-${name}`}>{label}</label>
     <button aria-expanded={isOpen} aria-haspopup="listbox" aria-label={`${label}: ${value || placeholder || ""}`} autoFocus={autoFocus} className="offer-select-trigger" id={`offer-${name}`} onClick={onToggle} type="button">
       <span>{value || placeholder}</span><ChevronDown aria-hidden="true" size={16} />
@@ -105,10 +105,10 @@ function OfferForm({ offer, onClose, onSave }) {
       <form className="offer-form" onSubmit={submit}>
         <OfferSelectField autoFocus isOpen={openSelect === "exam"} label="Exam" name="exam" onClose={() => setOpenSelect("")} onSelect={(value) => { setValues((current) => ({ ...current, exam: value })); setFormError(""); setOpenSelect(""); }} onToggle={() => setOpenSelect((current) => current === "exam" ? "" : "exam")} options={["All Exams", "FMGE", "JEE", "NEET", "MHT-CET"]} placeholder="Select exam" value={values.exam} />
         <OfferSelectField isOpen={openSelect === "plan"} label="Subscription Plan" name="plan" onClose={() => setOpenSelect("")} onSelect={(value) => { setValues((current) => ({ ...current, plan: value })); setFormError(""); setOpenSelect(""); }} onToggle={() => setOpenSelect((current) => current === "plan" ? "" : "plan")} options={["Basic Plan", "Standard Plan", "Premium Plan", "Annual Plan"]} placeholder="Select subscription plan" value={values.plan} />
-        <label>Discount (%)<input max="100" min="1" name="discount" onChange={update} placeholder="1–100" required type="number" value={values.discount} /></label>
-        <label>Coupon Code<input name="coupon" onChange={update} placeholder="e.g. NEET20" required value={values.coupon} /></label>
-        <label>Start Date<input name="startsOn" onChange={update} required type="date" value={values.startsOn} /></label>
-        <label>End Date<input min={values.startsOn || undefined} name="endsOn" onChange={update} required type="date" value={values.endsOn} /></label>
+        <label className="offer-field offer-field--discount">Discount (%)<input max="100" min="1" name="discount" onChange={update} placeholder="1–100" required type="number" value={values.discount} /></label>
+        <label className="offer-field offer-field--coupon">Coupon Code<input name="coupon" onChange={update} placeholder="e.g. NEET20" required value={values.coupon} /></label>
+        <label className="offer-field offer-field--start">Start Date<input name="startsOn" onChange={update} required type="date" value={values.startsOn} /></label>
+        <label className="offer-field offer-field--end">End Date<input min={values.startsOn || undefined} name="endsOn" onChange={update} required type="date" value={values.endsOn} /></label>
         <OfferSelectField isOpen={openSelect === "status"} label="Offer Status" name="status" onClose={() => setOpenSelect("")} onSelect={(value) => { setValues((current) => ({ ...current, status: value })); setOpenSelect(""); }} onToggle={() => setOpenSelect((current) => current === "status" ? "" : "status")} openAbove options={["Active", "Inactive"]} value={values.status} />
         {formError && <p aria-live="polite" className="offer-form-error">{formError}</p>}
         <div className="offer-form-actions"><button className="button button-muted" onClick={onClose} type="button">Cancel</button><button className="button button-primary" type="submit">Save Offer</button></div>
@@ -140,13 +140,13 @@ export default function HomePage() {
     setIsFormOpen(false); setFormOffer(null); setCurrentPage(1);
   };
   const editOffer = (offer) => { setFormOffer(offer); setIsFormOpen(true); };
-  const deleteOffer = (offer) => { if (window.confirm(`Delete “${offer.title}”? This action cannot be undone.`)) { setOffers((items) => items.filter((o) => o.id !== offer.id)); setCurrentPage(1); } };
+  const deleteOffer = (offer) => { if (window.confirm(`Delete â€œ${offer.title}â€? This action cannot be undone.`)) { setOffers((items) => items.filter((o) => o.id !== offer.id)); setCurrentPage(1); } };
   const openNewOffer = () => { setFormOffer(null); setIsFormOpen(true); };
   const statuses = [["Total Offers", offers.length, "+2 This Month", Gift, "total"], ["Active Offers", activeCount, `${offers.length ? Math.round(activeCount / offers.length * 100) : 0}% Active`, Check, "active"], ["Inactive Offers", inactiveCount, `${offers.length ? Math.round(inactiveCount / offers.length * 100) : 0}% Inactive`, ArrowDown, "inactive"]];
 
-  return <div className="admin-shell">
+  return <div className="admin-shell admin-offers-root">
     <aside className={`admin-sidebar${isSidebarOpen ? " is-open" : ""}`}>
-      <a aria-label="Exam Hub home" className="brand" href="/"><span className="brand-mark"><GraduationCap size={26} /></span><span className="brand-copy"><strong>EXAM HUB</strong><small>Learn · Practice · Excel</small></span></a>
+      <a aria-label="Exam Hub home" className="brand" href="/"><span className="brand-mark"><GraduationCap size={26} /></span><span className="brand-copy"><strong>EXAM HUB</strong><small>Learn Â· Practice Â· Excel</small></span></a>
       <nav aria-label="Main navigation" className="sidebar-nav">{navItems.map(([Icon, label]) => <a aria-current={label === "Offer" ? "page" : undefined} className={`sidebar-link${label === "Offer" ? " is-active" : ""}`} href={label === "Offer" ? "#offers" : `#${label.toLowerCase().replaceAll(" ", "-")}`} key={label} onClick={(e) => { if (label !== "Offer") e.preventDefault(); }}><Icon aria-hidden="true" size={19} /><span>{label}</span></a>)}</nav>
       <div aria-hidden="true" className="sidebar-decoration"><GraduationCap size={94} /><BookOpen size={58} /></div>
     </aside>
@@ -160,7 +160,7 @@ export default function HomePage() {
         <section aria-label="Offer summary" className="stats-grid">{statuses.map(([title, count, note, Icon, color]) => <article className={`stat-card ${color}`} key={title}><span className="stat-icon"><Icon size={24} /></span><div className="stat-copy"><p>{title}</p><strong>{count}</strong><small>{title === "Total Offers" && <ArrowRight size={13} />} {note}</small></div><Icon aria-hidden="true" className="stat-decoration" size={64} /></article>)}</section>
         <section aria-labelledby="offer-list-title" className="offer-list-section"><div className="offer-list-heading"><h2 id="offer-list-title">Offer List</h2><div className="list-controls"><label className="table-search"><Search size={17} /><span className="sr-only">Search offers</span><input onChange={(e) => updateSearch(e.target.value)} placeholder="Search policy..." value={query} /></label><label className="status-select"><span className="sr-only">Filter by offer status</span><select onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} value={statusFilter}><option>All Status</option><option>Active</option><option>Inactive</option></select></label></div></div>
           <div className="table-labels"><span><Tag size={15} /> Offer Title</span><span><GraduationCap size={15} /> Exam</span><span><CreditCard size={15} /> Subscription Plan</span><span><span className="percent-icon">%</span> Discount</span><span><CalendarDays size={15} /> Validity</span><span><Check size={15} /> Offer Status</span><span><Ticket size={15} /> Coupon Code</span><span><Settings size={15} /> Actions</span></div>
-          <div className="offer-table-wrap"><table className="offer-table"><thead><tr><th>#</th><th>Title</th><th>Applies To</th><th>Plan</th><th>Discount</th><th>Validity</th><th>Status</th><th>Coupon Code</th><th>Actions</th></tr></thead><tbody>{pageOffers.map((offer, index) => <tr key={offer.id}><td>{(currentPage - 1) * pageSize + index + 1}</td><td><span className="offer-name">{offer.title}</span></td><td>{offer.exam}</td><td>{offer.plan}</td><td><strong>{offer.discount}% OFF</strong></td><td className="validity-cell">{formatDate(offer.startsOn)} – {formatDate(offer.endsOn)}</td><td><button aria-label={`Set ${offer.title} ${offer.status === "Active" ? "inactive" : "active"}`} className={`status-pill ${offer.status.toLowerCase()}`} onClick={() => setOffers((items) => items.map((item) => item.id === offer.id ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item))} title="Click to change status" type="button"><span />{offer.status}</button></td><td><span className="coupon-code">{offer.coupon}</span></td><td><div className="row-actions"><button aria-label={`Edit ${offer.title}`} className="row-action edit-action" onClick={() => editOffer(offer)} title="Edit" type="button"><Pencil size={16} /></button><button aria-label={`Delete ${offer.title}`} className="row-action delete-action" onClick={() => deleteOffer(offer)} title="Delete" type="button"><Trash2 size={16} /></button></div></td></tr>)}{pageOffers.length === 0 && <tr><td className="empty-table" colSpan="9">No offers match your search.</td></tr>}</tbody></table></div>
+          <div className="offer-table-wrap"><table className="offer-table"><thead><tr><th>#</th><th>Title</th><th>Applies To</th><th>Plan</th><th>Discount</th><th>Validity</th><th>Status</th><th>Coupon Code</th><th>Actions</th></tr></thead><tbody>{pageOffers.map((offer, index) => <tr key={offer.id}><td>{(currentPage - 1) * pageSize + index + 1}</td><td><span className="offer-name">{offer.title}</span></td><td>{offer.exam}</td><td>{offer.plan}</td><td><strong>{offer.discount}% OFF</strong></td><td className="validity-cell">{formatDate(offer.startsOn)}{" \u2013 "}{formatDate(offer.endsOn)}</td><td><button aria-label={`Set ${offer.title} ${offer.status === "Active" ? "inactive" : "active"}`} className={`status-pill ${offer.status.toLowerCase()}`} onClick={() => setOffers((items) => items.map((item) => item.id === offer.id ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item))} title="Click to change status" type="button"><span />{offer.status}</button></td><td><span className="coupon-code">{offer.coupon}</span></td><td><div className="row-actions"><button aria-label={`Edit ${offer.title}`} className="row-action edit-action" onClick={() => editOffer(offer)} title="Edit" type="button"><Pencil size={16} /></button><button aria-label={`Delete ${offer.title}`} className="row-action delete-action" onClick={() => deleteOffer(offer)} title="Delete" type="button"><Trash2 size={16} /></button></div></td></tr>)}{pageOffers.length === 0 && <tr><td className="empty-table" colSpan="9">No offers match your search.</td></tr>}</tbody></table></div>
           <div className="table-footer"><p>Showing {filteredOffers.length ? (currentPage - 1) * pageSize + 1 : 0} - {Math.min(currentPage * pageSize, filteredOffers.length)} of {filteredOffers.length} Offers</p>{pageCount > 1 && <div aria-label="Offer list pages" className="pagination"><button aria-label="Previous page" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => p - 1)} type="button"><ArrowLeft size={15} /></button><span>{currentPage}</span><button aria-label="Next page" disabled={currentPage === pageCount} onClick={() => setCurrentPage((p) => p + 1)} type="button"><ArrowRight size={15} /></button></div>}</div>
         </section>
         <section aria-labelledby="possible-offers-title" className="possible-offers"><div className="possible-heading"><h2 id="possible-offers-title">Possible Offers</h2><button type="button" onClick={() => updateSearch("")}>View All</button></div><div className="offer-type-list">{ideas.map(([Icon, name, color]) => <article className={`offer-type ${color}`} key={name}><div className="offer-type-top"><span className="idea-icon"><Icon size={22} /></span><strong>{name}</strong></div><button onClick={() => { updateSearch(name === "FMGE" ? "FMGE" : name); }} type="button">Get Offer <ArrowRight size={13} /></button></article>)}</div></section>
@@ -169,4 +169,3 @@ export default function HomePage() {
     {isFormOpen && <OfferForm offer={formOffer} onClose={() => { setIsFormOpen(false); setFormOffer(null); }} onSave={saveOffer} />}
   </div>;
 }
-
