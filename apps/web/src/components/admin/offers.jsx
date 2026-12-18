@@ -2,7 +2,7 @@
 import {
   ArrowDown, ArrowLeft, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesColumn,
   Check, ChevronDown, CircleHelp, ClipboardList, CreditCard, Gift, GraduationCap,
-  Home, LogOut, Menu, Pencil, Plus, Search, Settings, ShieldCheck, Tag, Ticket,
+  Eye, Home, LogOut, Menu, Pencil, Plus, Search, Settings, ShieldCheck, Tag, Ticket,
   Trash2, Users, X, BellRing,
 } from "lucide-react";
 import "../../styles/admin-offers.css";
@@ -117,6 +117,28 @@ function OfferForm({ offer, onClose, onSave }) {
   </div>;
 }
 
+function OfferDetails({ offer, onClose }) {
+  if (!offer) return null;
+  return <div className="offer-modal-backdrop offer-details-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <section aria-labelledby="offer-details-title" aria-modal="true" className="offer-modal offer-details-modal" role="dialog">
+      <header className="offer-modal-heading">
+        <div><span className="modal-kicker">OFFER DETAILS</span><h2 id="offer-details-title">{offer.title}</h2><p className="offer-modal-subtitle">Review the offer configuration.</p></div>
+        <button aria-label="Close offer details" className="icon-button modal-close" onClick={onClose} type="button"><X size={20} /></button>
+      </header>
+      <dl className="offer-details-grid">
+        <div><dt>Applies to</dt><dd>{offer.exam}</dd></div>
+        <div><dt>Subscription plan</dt><dd>{offer.plan}</dd></div>
+        <div><dt>Discount</dt><dd>{offer.discount}% OFF</dd></div>
+        <div><dt>Coupon code</dt><dd><span className="coupon-code">{offer.coupon}</span></dd></div>
+        <div><dt>Start date</dt><dd>{formatDate(offer.startsOn)}</dd></div>
+        <div><dt>End date</dt><dd>{formatDate(offer.endsOn)}</dd></div>
+        <div><dt>Status</dt><dd><span className={`status-pill ${offer.status.toLowerCase()}`}><span />{offer.status}</span></dd></div>
+      </dl>
+      <footer className="offer-details-footer"><button className="button button-primary" onClick={onClose} type="button">Done</button></footer>
+    </section>
+  </div>;
+}
+
 export default function HomePage() {
   const [offers, setOffers] = useState(initialOffers);
   const [query, setQuery] = useState("");
@@ -124,6 +146,7 @@ export default function HomePage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [formOffer, setFormOffer] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [viewOffer, setViewOffer] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pageSize = 4;
   const filteredOffers = useMemo(() => {
@@ -160,12 +183,13 @@ export default function HomePage() {
         <section aria-label="Offer summary" className="stats-grid">{statuses.map(([title, count, note, Icon, color]) => <article className={`stat-card ${color}`} key={title}><span className="stat-icon"><Icon size={24} /></span><div className="stat-copy"><p>{title}</p><strong>{count}</strong><small>{title === "Total Offers" && <ArrowRight size={13} />} {note}</small></div><Icon aria-hidden="true" className="stat-decoration" size={64} /></article>)}</section>
         <section aria-labelledby="offer-list-title" className="offer-list-section"><div className="offer-list-heading"><h2 id="offer-list-title">Offer List</h2><div className="list-controls"><label className="table-search"><Search size={17} /><span className="sr-only">Search offers</span><input onChange={(e) => updateSearch(e.target.value)} placeholder="Search policy..." value={query} /></label><label className="status-select"><span className="sr-only">Filter by offer status</span><select onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} value={statusFilter}><option>All Status</option><option>Active</option><option>Inactive</option></select></label></div></div>
           <div className="table-labels"><span><Tag size={15} /> Offer Title</span><span><GraduationCap size={15} /> Exam</span><span><CreditCard size={15} /> Subscription Plan</span><span><span className="percent-icon">%</span> Discount</span><span><CalendarDays size={15} /> Validity</span><span><Check size={15} /> Offer Status</span><span><Ticket size={15} /> Coupon Code</span><span><Settings size={15} /> Actions</span></div>
-          <div className="offer-table-wrap"><table className="offer-table"><thead><tr><th>#</th><th>Title</th><th>Applies To</th><th>Plan</th><th>Discount</th><th>Validity</th><th>Status</th><th>Coupon Code</th><th>Actions</th></tr></thead><tbody>{pageOffers.map((offer, index) => <tr key={offer.id}><td>{(currentPage - 1) * pageSize + index + 1}</td><td><span className="offer-name">{offer.title}</span></td><td>{offer.exam}</td><td>{offer.plan}</td><td><strong>{offer.discount}% OFF</strong></td><td className="validity-cell">{formatDate(offer.startsOn)}{" \u2013 "}{formatDate(offer.endsOn)}</td><td><button aria-label={`Set ${offer.title} ${offer.status === "Active" ? "inactive" : "active"}`} className={`status-pill ${offer.status.toLowerCase()}`} onClick={() => setOffers((items) => items.map((item) => item.id === offer.id ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item))} title="Click to change status" type="button"><span />{offer.status}</button></td><td><span className="coupon-code">{offer.coupon}</span></td><td><div className="row-actions"><button aria-label={`Edit ${offer.title}`} className="row-action edit-action" onClick={() => editOffer(offer)} title="Edit" type="button"><Pencil size={16} /></button><button aria-label={`Delete ${offer.title}`} className="row-action delete-action" onClick={() => deleteOffer(offer)} title="Delete" type="button"><Trash2 size={16} /></button></div></td></tr>)}{pageOffers.length === 0 && <tr><td className="empty-table" colSpan="9">No offers match your search.</td></tr>}</tbody></table></div>
+          <div className="offer-table-wrap"><table className="offer-table"><thead><tr><th>#</th><th>Title</th><th>Applies To</th><th>Plan</th><th>Discount</th><th>Validity</th><th>Status</th><th>Coupon Code</th><th>Actions</th></tr></thead><tbody>{pageOffers.map((offer, index) => <tr key={offer.id}><td>{(currentPage - 1) * pageSize + index + 1}</td><td><span className="offer-name">{offer.title}</span></td><td>{offer.exam}</td><td>{offer.plan}</td><td><strong>{offer.discount}% OFF</strong></td><td className="validity-cell">{formatDate(offer.startsOn)}{" \u2013 "}{formatDate(offer.endsOn)}</td><td><button aria-label={`Set ${offer.title} ${offer.status === "Active" ? "inactive" : "active"}`} className={`status-pill ${offer.status.toLowerCase()}`} onClick={() => setOffers((items) => items.map((item) => item.id === offer.id ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item))} title="Click to change status" type="button"><span />{offer.status}</button></td><td><span className="coupon-code">{offer.coupon}</span></td><td><div className="row-actions"><button aria-label={`View ${offer.title}`} className="row-action view-action" onClick={() => setViewOffer(offer)} title="View details" type="button"><Eye size={16} /></button><button aria-label={`Edit ${offer.title}`} className="row-action edit-action" onClick={() => editOffer(offer)} title="Edit" type="button"><Pencil size={16} /></button><button aria-label={`Delete ${offer.title}`} className="row-action delete-action" onClick={() => deleteOffer(offer)} title="Delete" type="button"><Trash2 size={16} /></button></div></td></tr>)}{pageOffers.length === 0 && <tr><td className="empty-table" colSpan="9">No offers match your search.</td></tr>}</tbody></table></div>
           <div className="table-footer"><p>Showing {filteredOffers.length ? (currentPage - 1) * pageSize + 1 : 0} - {Math.min(currentPage * pageSize, filteredOffers.length)} of {filteredOffers.length} Offers</p>{pageCount > 1 && <div aria-label="Offer list pages" className="pagination"><button aria-label="Previous page" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => p - 1)} type="button"><ArrowLeft size={15} /></button><span>{currentPage}</span><button aria-label="Next page" disabled={currentPage === pageCount} onClick={() => setCurrentPage((p) => p + 1)} type="button"><ArrowRight size={15} /></button></div>}</div>
         </section>
         <section aria-labelledby="possible-offers-title" className="possible-offers"><div className="possible-heading"><h2 id="possible-offers-title">Possible Offers</h2><button type="button" onClick={() => updateSearch("")}>View All</button></div><div className="offer-type-list">{ideas.map(([Icon, name, color]) => <article className={`offer-type ${color}`} key={name}><div className="offer-type-top"><span className="idea-icon"><Icon size={22} /></span><strong>{name}</strong></div><button onClick={() => { updateSearch(name === "FMGE" ? "FMGE" : name); }} type="button">Get Offer <ArrowRight size={13} /></button></article>)}</div></section>
       </main>
     </div>
     {isFormOpen && <OfferForm offer={formOffer} onClose={() => { setIsFormOpen(false); setFormOffer(null); }} onSave={saveOffer} />}
+    {viewOffer && <OfferDetails offer={viewOffer} onClose={() => setViewOffer(null)} />}
   </div>;
 }

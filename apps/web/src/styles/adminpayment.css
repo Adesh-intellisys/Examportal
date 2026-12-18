@@ -3564,3 +3564,164 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .admin-page-content > .payment-management-shell .pm-summary-card { transition: none; }
 }
+
+/* Use the date-range control as an accessible preset dropdown. */
+.admin-page-content > .payment-management-shell .pm-date-range .pm-range-select {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-page-content > .payment-management-shell .pm-date-range {
+  min-width: 250px;
+  min-height: 44px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #d9e1ef;
+  border-radius: 12px;
+  color: #1e2d4d;
+  background: #fff;
+  box-shadow: 0 5px 14px rgb(16 35 80 / 10%);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.admin-page-content > .payment-management-shell .pm-date-range:hover,
+.admin-page-content > .payment-management-shell .pm-date-range:focus-within {
+  border-color: #8d7cf3;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(105 87 232 / 12%), 0 6px 16px rgb(16 35 80 / 9%);
+}
+
+.admin-page-content > .payment-management-shell .pm-date-range .pm-calendar-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #6652e8;
+}
+
+.admin-page-content > .payment-management-shell .pm-date-range > span:nth-child(2) {
+  flex: 1 1 auto;
+  color: #263654;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-page-content > .payment-management-shell .pm-date-range .pm-date-chevron {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #53627d;
+}
+
+.admin-page-content > .payment-management-shell .pm-date-range .pm-range-select option {
+  color: #172554;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-content > .payment-management-shell .pm-date-range { transition: none; }
+}
+
+/* Payment row actions use the same clear color-on-hover cues as Offers. */
+.admin-page-content > .payment-management-shell .pm-row-actions > button,
+.admin-page-content > .payment-management-shell .pm-more-menu summary {
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+
+.admin-page-content > .payment-management-shell .pm-row-actions > button:hover,
+.admin-page-content > .payment-management-shell .pm-more-menu summary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgb(30 41 80 / 12%);
+}
+
+.admin-page-content > .payment-management-shell .pm-action-view {
+  color: #2563eb;
+  border-color: #dbeafe;
+  background: #eff6ff;
+}
+.admin-page-content > .payment-management-shell .pm-action-view:hover {
+  color: #fff;
+  border-color: #2563eb;
+  background: #2563eb;
+}
+
+.admin-page-content > .payment-management-shell .pm-action-download {
+  color: #07845f;
+  border-color: #c9f0e1;
+  background: #ecfbf4;
+}
+.admin-page-content > .payment-management-shell .pm-action-download:hover {
+  color: #fff;
+  border-color: #07966b;
+  background: #07966b;
+}
+
+.admin-page-content > .payment-management-shell .pm-action-more {
+  color: #6245df;
+  border-color: #e1dbff;
+  background: #f3f0ff;
+}
+.admin-page-content > .payment-management-shell .pm-action-more:hover,
+.admin-page-content > .payment-management-shell .pm-more-menu[open] .pm-action-more {
+  color: #fff;
+  border-color: #694cf2;
+  background: #694cf2;
+}
+
+.admin-page-content > .payment-management-shell .pm-more-menu .pm-edit-action:hover {
+  color: #9a6500;
+  background: #fff3d6;
+}
+.admin-page-content > .payment-management-shell .pm-more-menu .pm-delete-action:hover {
+  color: #c6283d;
+  background: #fff0f2;
+}
+
+.admin-page-content > .payment-management-shell .pm-row-actions > button:focus-visible,
+.admin-page-content > .payment-management-shell .pm-more-menu summary:focus-visible {
+  outline: 3px solid rgb(105 87 232 / 24%);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-content > .payment-management-shell .pm-row-actions > button,
+  .admin-page-content > .payment-management-shell .pm-more-menu summary { transition: none; }
+}
+
+/* Matching animated focus borders for payment transaction filters. */
+.admin-page-content > .payment-management-shell .pm-transactions-panel .pm-search,
+.admin-page-content > .payment-management-shell .pm-transactions-panel .pm-select-wrap select {
+  border: 1px solid #d9def0;
+  border-radius: 12px;
+  background-color: #fff;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.admin-page-content > .payment-management-shell .pm-transactions-panel .pm-search:hover,
+.admin-page-content > .payment-management-shell .pm-transactions-panel .pm-select-wrap select:hover {
+  border-color: #a99bff;
+}
+
+.admin-page-content > .payment-management-shell .pm-transactions-panel .pm-search:focus-within,
+.admin-page-content > .payment-management-shell .pm-transactions-panel .pm-select-wrap:focus-within select {
+  border-color: #7555f3;
+  outline: none;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgb(117 85 243 / 14%), 0 3px 10px rgb(117 85 243 / 8%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-content > .payment-management-shell .pm-transactions-panel .pm-search,
+  .admin-page-content > .payment-management-shell .pm-transactions-panel .pm-select-wrap select {
+    transition: none;
+  }
+}

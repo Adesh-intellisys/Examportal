@@ -5,14 +5,14 @@
     "negativeMarking": 0.25,
     "id": 1,
     "code": "JEE",
-    "name": "Joint Enterance Examination",
+    "name": "CET 1",
     "active": true,
     "modes": [
       "timed"
     ],
     "availability": "dateRange",
     "startDate": "2026-12-14",
-    "endDate": "2026-12-23"
+    "endDate": "2026-12-29"
   },
   {
     "duration": 0,
@@ -121,45 +121,33 @@
     "negativeMarking": 0.25
   },
   {
-    "id": "demo-mht-cet-2026",
-    "code": "MHT-CET",
-    "name": "MHT-CET Full Length Test",
+    "duration": 120,
+    "totalMarks": 300,
+    "negativeMarking": 0.25,
+    "code": "CET",
+    "name": "CET",
     "active": true,
     "modes": [
-      "timed",
+      "timed"
+    ],
+    "availability": "dateRange",
+    "startDate": "2026-12-18",
+    "endDate": "2026-12-20",
+    "id": "0fdac9cb-7d22-46ae-8a85-254ed3959795"
+  },
+  {
+    "duration": 0,
+    "totalMarks": 300,
+    "negativeMarking": 0.25,
+    "code": "CET",
+    "name": "CET",
+    "active": true,
+    "modes": [
       "sectional"
     ],
     "availability": "dateRange",
-    "startDate": "2026-12-16",
-    "endDate": "2027-01-15",
-    "duration": 180,
-    "totalMarks": 200,
-    "negativeMarking": 0
-  },
-  {
-    "id": "demo-fmge-mock-2026",
-    "code": "FMGE Mock",
-    "name": "FMGE Mock Examination",
-    "active": true,
-    "modes": ["sectional"],
-    "availability": "weekly",
-    "startDate": "",
-    "endDate": "",
-    "duration": 150,
-    "totalMarks": 300,
-    "negativeMarking": 0
-  },
-  {
-    "id": "demo-scholarship-2026",
-    "code": "Scholarship",
-    "name": "Scholarship Aptitude Test",
-    "active": false,
-    "modes": ["timed"],
-    "availability": "dateRange",
-    "startDate": "2027-01-10",
-    "endDate": "2027-01-20",
-    "duration": 90,
-    "totalMarks": 100,
-    "negativeMarking": 0.25
+    "startDate": "2026-12-18",
+    "endDate": "2027-01-02",
+    "id": "00a569b5-a49f-455a-84b3-69e4aa58b124"
   }
 ]

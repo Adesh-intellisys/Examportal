@@ -1351,3 +1351,30 @@
   background: #F0E7FF;
   color: #793BC2;
 }
+
+/* Match the smooth purple input borders used on the other admin pages. */
+.usersFilters .searchBox,
+.usersFilters .filterGroup select {
+  border: 1px solid #d7deec;
+  border-radius: 11px;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+.usersFilters .searchBox:hover,
+.usersFilters .filterGroup select:hover {
+  border-color: #ad9fff;
+  box-shadow: 0 2px 8px rgb(117 85 243 / 7%);
+}
+
+.usersFilters .searchBox:focus-within,
+.usersFilters .filterGroup select:focus {
+  border-color: #7555f3;
+  outline: none;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgb(117 85 243 / 14%), 0 3px 10px rgb(117 85 243 / 8%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usersFilters .searchBox,
+  .usersFilters .filterGroup select { transition: none; }
+}

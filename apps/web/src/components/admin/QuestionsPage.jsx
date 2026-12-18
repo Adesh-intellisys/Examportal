@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
+import * as pdfjsLib from "pdfjs-dist";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import "../../styles/admin-questions.css";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const initialQuestions = [
   { id: 1, text: "What is the SI unit of force?", exam: "JEE", subject: "Physics", answer: "B", marks: 4, difficulty: "Medium", status: "Active" },
@@ -19,6 +23,68 @@ const initialQuestions = [
   { id: 15, text: "What is the slope of a horizontal line?", exam: "CET", subject: "Mathematics", answer: "A", marks: 2, difficulty: "Easy", status: "Active" },
   { id: 16, text: "Which vitamin is essential for normal blood clotting?", exam: "FMGE", subject: "Medicine", answer: "D", marks: 4, difficulty: "Medium", status: "Active" },
 ];
+
+function pdfTextToLines(items) {
+  const positioned = items
+    .filter((item) => item.str?.trim())
+    .map((item) => ({ text: item.str.trim(), x: item.transform?.[4] ?? 0, y: item.transform?.[5] ?? 0 }))
+    .sort((a, b) => b.y - a.y || a.x - b.x);
+  const lines = [];
+  for (const item of positioned) {
+    let line = lines.find((candidate) => Math.abs(candidate.y - item.y) <= 2.5);
+    if (!line) {
+      line = { y: item.y, parts: [] };
+      lines.push(line);
+    }
+    line.parts.push(item);
+  }
+  return lines
+    .sort((a, b) => b.y - a.y)
+    .map((line) => line.parts.sort((a, b) => a.x - b.x).map((part) => part.text).join(" ").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+function parseImportedQuestions(lines, defaultExam) {
+  const startPattern = /^(?:(?:question|q)\s*)?(\d{1,3})\s*[.)\-:]\s*(.*)$/i;
+  const starts = [];
+  lines.forEach((line, index) => {
+    const match = line.match(startPattern);
+    if (match && match[2].trim().length >= 8) starts.push({ index, number: match[1], firstLine: match[2].trim() });
+  });
+  const imported = [];
+  starts.forEach((start, position) => {
+    const end = starts[position + 1]?.index ?? lines.length;
+    const section = [start.firstLine, ...lines.slice(start.index + 1, end)];
+    let answer = "";
+    const content = [];
+    for (const line of section) {
+      const answerMatch = line.match(/(?:correct\s*)?(?:answer|ans\.?)\s*(?:is\s*)?[:\-]?\s*\(?([A-D])\)?\b/i);
+      if (answerMatch) {
+        answer = answerMatch[1].toUpperCase();
+        const remainder = line.replace(answerMatch[0], "").trim();
+        if (remainder) content.push(remainder);
+      } else if (!/^page\s+\d+\s+(?:of\s+\d+)?$/i.test(line)) {
+        content.push(line);
+      }
+    }
+    const text = content.join(" ").replace(/\s+/g, " ").trim();
+    if (text.length >= 8) {
+      imported.push({ text, answer, sourceNumber: start.number });
+    }
+  });
+  return imported.map(({ sourceNumber, ...question }) => ({ ...question, sourceNumber, exam: defaultExam, subject: "General", marks: 4, difficulty: "Medium", status: question.answer ? "Active" : "Draft", answer: question.answer || "" }));
+}
+
+async function extractQuestionsFromPdf(file, defaultExam) {
+  const document = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const lines = [];
+  for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+    const page = await document.getPage(pageNumber);
+    const content = await page.getTextContent();
+    lines.push(...pdfTextToLines(content.items));
+  }
+  return parseImportedQuestions(lines, defaultExam);
+}
 
 function Icon({ name, size = 18 }) {
   const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
@@ -51,7 +117,7 @@ function QuestionModal({ question, onClose, onSave }) {
           <div className="q-form-grid">
             <label className="q-field"><span>Exam</span><select value={form.exam} onChange={(e) => update("exam", e.target.value)}><option>NEET</option><option>JEE</option><option>CET</option><option>FMGE</option></select></label>
             <label className="q-field"><span>Subject <b className="q-required">Required</b></span><input required value={form.subject} onChange={(e) => update("subject", e.target.value)} placeholder="e.g. Biology" /></label>
-            <label className="q-field"><span>Correct answer</span><select value={form.answer} onChange={(e) => update("answer", e.target.value)}>{["A", "B", "C", "D"].map((answer) => <option key={answer}>{answer}</option>)}</select></label>
+            <label className="q-field"><span>Correct answer</span><select value={form.answer} onChange={(e) => update("answer", e.target.value)}><option value="">Not set</option>{["A", "B", "C", "D"].map((answer) => <option key={answer}>{answer}</option>)}</select></label>
             <label className="q-field"><span>Marks</span><input type="number" min="1" value={form.marks} onChange={(e) => update("marks", Number(e.target.value))} /></label>
             <label className="q-field"><span>Difficulty</span><select value={form.difficulty} onChange={(e) => update("difficulty", e.target.value)}><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
             <label className="q-field"><span>Status</span><select value={form.status} onChange={(e) => update("status", e.target.value)}><option>Active</option><option>Draft</option></select></label>
@@ -97,18 +163,57 @@ export default function QuestionsPage() {
     setNotice("Question deleted");
     window.setTimeout(() => setNotice(""), 2600);
   };
-  const importFile = (event) => {
-    if (event.target.files?.[0]) {
-      setNotice(`${event.target.files[0].name} selected — connect an importer to upload questions.`);
-      window.setTimeout(() => setNotice(""), 3500);
+  const importFile = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      setNotice("Please choose a PDF file to import questions.");
       event.target.value = "";
+      window.setTimeout(() => setNotice(""), 4500);
+      return;
+    }
+
+    setNotice(`Reading ${file.name}…`);
+    try {
+      const pdfExam = file.name.toUpperCase().match(/\b(JEE|NEET|CET|FMGE)\b/)?.[1];
+      const defaultExam = exam !== "All exams" ? exam : (pdfExam || "JEE");
+      const parsed = await extractQuestionsFromPdf(file, defaultExam);
+      if (!parsed.length) {
+        setNotice("No numbered text questions found. Scanned/image-only PDFs need OCR before they can be imported.");
+      } else {
+        const known = new Set(questions.map((question) => question.text.trim().toLowerCase()));
+        const unique = parsed.filter((question) => {
+          const key = question.text.trim().toLowerCase();
+          if (known.has(key)) return false;
+          known.add(key);
+          return true;
+        });
+        if (!unique.length) {
+          setNotice("These questions are already in the Question Bank.");
+        } else {
+          const nextId = Math.max(0, ...questions.map((question) => Number(question.id) || 0)) + 1;
+          setQuestions((current) => [
+            ...unique.map((question, index) => ({ ...question, id: nextId + index })),
+            ...current,
+          ]);
+          setPage(1);
+          const draftCount = unique.filter((question) => question.status === "Draft").length;
+          setNotice(`${unique.length} question${unique.length === 1 ? "" : "s"} imported${draftCount ? `; ${draftCount} saved as draft because no answer key was found` : ""}.`);
+        }
+      }
+    } catch (error) {
+      console.error("Question PDF import failed", error);
+      setNotice("Could not read this PDF. Please check that it is a valid, text-based PDF.");
+    } finally {
+      event.target.value = "";
+      window.setTimeout(() => setNotice(""), 6000);
     }
   };
 
   return (
     <main className="questions-page">
       <div className="q-content">
-        <div className="q-heading-row"><div><div className="q-breadcrumb">ADMIN PANEL <Icon name="chevron" size={13}/> CONTENT MANAGEMENT</div><h1>Questions <span className="q-heading-count">{counts.total}</span></h1><p>Manage your question bank, review content and build better exams.</p></div><div className="q-heading-actions"><label className="q-button q-button-secondary q-import-button"><Icon name="upload" size={16}/>Import questions<input type="file" accept=".pdf,.csv,.xlsx" onChange={importFile} /></label><button className="q-button q-button-primary" onClick={() => setModal({ type: "add" })}><Icon name="plus" size={17}/>Add question</button></div></div>
+        <div className="q-heading-row"><div><div className="q-breadcrumb">ADMIN PANEL <Icon name="chevron" size={13}/> CONTENT MANAGEMENT</div><h1>Questions <span className="q-heading-count">{counts.total}</span></h1><p>Manage your question bank, review content and build better exams.</p></div><div className="q-heading-actions"><label className="q-button q-button-secondary q-import-button"><Icon name="upload" size={16}/>Import questions<input type="file" accept=".pdf,application/pdf" onChange={importFile} /></label><button className="q-button q-button-primary" onClick={() => setModal({ type: "add" })}><Icon name="plus" size={17}/>Add question</button></div></div>
         <section className="q-stats" aria-label="Filter questions by status">
           <button type="button" className={`q-stat-card${status === "All status" ? " q-stat-selected" : ""}`} aria-pressed={status === "All status"} onClick={() => setStatus("All status")}><span className="q-stat-icon q-stat-violet"><Icon name="file" size={19}/></span><span className="q-stat-copy"><span>Total questions</span><strong>{counts.total.toLocaleString()}</strong><small><b className="q-trend-up">↗ 12.5%</b> vs last week</small></span><span className="q-stat-decoration">01</span></button>
           <button type="button" className={`q-stat-card${status === "Active" ? " q-stat-selected" : ""}`} aria-pressed={status === "Active"} onClick={() => setStatus("Active")}><span className="q-stat-icon q-stat-green"><Icon name="check" size={19}/></span><span className="q-stat-copy"><span>Active questions</span><strong>{counts.active.toLocaleString()}</strong><small><b className="q-trend-up">↗ 8.3%</b> ready for exams</small></span><span className="q-stat-decoration">02</span></button>

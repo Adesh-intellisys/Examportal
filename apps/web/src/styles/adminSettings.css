@@ -692,6 +692,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
+  min-height: 78px;
   gap: 6px;
   margin: 0 0 22px;
   padding: 7px;
@@ -700,8 +701,49 @@
   background: #fff;
   box-shadow: 0 8px 22px rgba(29,36,78,.07);
 }
-.admin-page-content > .settings-shell .settings-tabs button { min-height: 54px; justify-content: center; border-radius: 16px; font-size: 14px; }
-.admin-page-content > .settings-shell .settings-tabs button[aria-selected="true"] { background: linear-gradient(110deg,#7956f5,#5d3ce4); box-shadow: none; }
+.admin-page-content > .settings-shell .settings-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 17px;
+  color: #68738e;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 750;
+  transition: color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.admin-page-content > .settings-shell .settings-tabs button:hover:not([aria-selected="true"]) {
+  color: #5237ce;
+  background: #f7f5ff;
+}
+.admin-page-content > .settings-shell .settings-tabs button[aria-selected="true"] {
+  color: #24558f;
+  background: linear-gradient(110deg,#eaf3ff,#dcecff);
+  box-shadow: inset 0 0 0 1px #c7ddfa, 0 4px 10px rgba(50,104,171,.08);
+}
+.admin-page-content > .settings-shell .settings-tabs button:focus-visible {
+  outline: 3px solid #cfc5ff;
+  outline-offset: 2px;
+}
+.admin-page-content > .settings-shell .settings-tabs button b {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #5b3bd7;
+  background: #eeeaff;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.admin-page-content > .settings-shell .settings-tabs button[aria-selected="true"] b {
+  color: #24558f;
+  background: #fff;
+}
 .admin-page-content > .settings-shell .settings-section-title { margin: 0 0 14px; color: #202344; font-size: 19px; font-weight: 800; }
 .admin-page-content > .settings-shell .section-cards { gap: 12px; margin-bottom: 18px; }
 .admin-page-content > .settings-shell .section-cards .v-card {
@@ -767,64 +809,79 @@
   .admin-page-content > .settings-shell .hero-title { max-width: 100%; padding-top: 42px; }
 }
 
-/* Responsive overrides: keep settings grids intact inside the shared AdminLayout. */
-.admin-page-content > .admin-shell.settings-shell { box-sizing: border-box; min-width: 0; overflow: visible; }
-.admin-page-content > .admin-shell.settings-shell .settings-content { width: 100%; min-width: 0; }
-.admin-page-content > .admin-shell.settings-shell .section-cards { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
-.admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
-.admin-page-content > .admin-shell.settings-shell .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.admin-page-content > .admin-shell.settings-shell .setting-field,
-.admin-page-content > .admin-shell.settings-shell .setting-toggle-row { min-width: 0; }
-.admin-page-content > .admin-shell.settings-shell .setting-field input,
-.admin-page-content > .admin-shell.settings-shell .setting-field select,
-.admin-page-content > .admin-shell.settings-shell .setting-field textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
-.admin-page-content > .admin-shell.settings-shell .support-section > .panel { min-width: 0; }
-.admin-page-content > .admin-shell.settings-shell .table-scroll { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
-.admin-page-content > .admin-shell.settings-shell .table-scroll table { min-width: 850px; }
-.admin-page-content > .admin-shell.settings-shell .ticket-filters { min-width: 0; }
-.admin-page-content > .admin-shell.settings-shell .ticket-filters select { min-width: 0; }
-@media (max-width: 1100px) {
-  .admin-page-content > .admin-shell.settings-shell .section-cards { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+/* Responsive overrides: the settings shell is a direct child of AdminLayout. */
+.admin-page-content > .settings-shell {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: clip;
 }
-@media (max-width: 760px) {
-  .admin-page-content > .admin-shell.settings-shell .section-cards,
-  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .admin-page-content > .admin-shell.settings-shell .form-grid { grid-template-columns: 1fr; }
-  .admin-page-content > .admin-shell.settings-shell .ticket-filters { grid-template-columns: 1fr 1fr; padding: 12px 14px; }
-  .admin-page-content > .admin-shell.settings-shell .ticket-search { grid-column: 1 / -1; }
-  .admin-page-content > .admin-shell.settings-shell .settings-back { margin-top: 0; }
+.admin-page-content > .settings-shell .settings-content { width: 100%; min-width: 0; }
+.admin-page-content > .settings-shell .section-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.admin-page-content > .settings-shell .stat-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.admin-page-content > .settings-shell .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-page-content > .settings-shell .setting-toggle-row.compact { grid-column: auto; }
+.admin-page-content > .settings-shell .setting-field,
+.admin-page-content > .settings-shell .setting-toggle-row,
+.admin-page-content > .settings-shell .panel,
+.admin-page-content > .settings-shell .support-section { min-width: 0; }
+.admin-page-content > .settings-shell .setting-field input,
+.admin-page-content > .settings-shell .setting-field select,
+.admin-page-content > .settings-shell .setting-field textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+.admin-page-content > .settings-shell .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.admin-page-content > .settings-shell .table-scroll table { min-width: 850px; }
+.admin-page-content > .settings-shell .ticket-filters { grid-template-columns: minmax(0, 1fr) 160px 160px auto; min-width: 0; }
+.admin-page-content > .settings-shell .ticket-filters > *,
+.admin-page-content > .settings-shell .ticket-search,
+.admin-page-content > .settings-shell .ticket-filters select { min-width: 0; max-width: 100%; }
+.admin-page-content > .settings-shell .support-heading { min-width: 0; flex-wrap: wrap; }
+.admin-page-content > .settings-shell .support-ticket-panel { border-radius: 22px; }
+.admin-page-content > .settings-shell .support-ticket-panel > .panel-top {
+  min-height: 92px;
+  padding: 22px 26px 18px;
 }
-@media (max-width: 480px) {
-  .admin-page-content > .admin-shell.settings-shell { padding-inline: 8px; }
-  .admin-page-content > .admin-shell.settings-shell .hero { min-height: 138px; padding: 17px 15px; }
-  .admin-page-content > .admin-shell.settings-shell .hero-title { max-width: 82%; }
-  .admin-page-content > .admin-shell.settings-shell .hero-mark { right: 12px; width: 44px; height: 44px; }
-  .admin-page-content > .admin-shell.settings-shell .hero-title h1 { font-size: 20px; }
-  .admin-page-content > .admin-shell.settings-shell .settings-tabs { margin-bottom: 18px; padding: 5px; border-radius: 17px; }
-  .admin-page-content > .admin-shell.settings-shell .settings-tabs button { min-height: 46px; font-size: 12px; }
-  .admin-page-content > .admin-shell.settings-shell .section-cards,
-  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
-  .admin-page-content > .admin-shell.settings-shell .section-cards .v-card { min-height: 104px; border-radius: 17px; }
-  .admin-page-content > .admin-shell.settings-shell .section-cards .v-card .s-icon { width: 43px; height: 43px; }
-  .admin-page-content > .admin-shell.settings-shell .stat-card { min-height: 132px; padding: 12px; border-radius: 18px; }
-  .admin-page-content > .admin-shell.settings-shell .stat-card b { font-size: 24px; }
-  .admin-page-content > .admin-shell.settings-shell .panel-top { align-items: flex-start; padding: 14px; }
-  .admin-page-content > .admin-shell.settings-shell .panel-title { min-width: 0; }
-  .admin-page-content > .admin-shell.settings-shell .save-button { padding: 9px 11px; font-size: 12px; }
-  .admin-page-content > .admin-shell.settings-shell .ticket-filters { grid-template-columns: 1fr; }
-  .admin-page-content > .admin-shell.settings-shell .ticket-search { grid-column: auto; }
-  .admin-page-content > .admin-shell.settings-shell .ticket-count { white-space: nowrap; }
-  .admin-page-content > .admin-shell.settings-shell .support-heading { align-items: flex-start; }
-  .admin-page-content > .admin-shell.settings-shell .support-heading h2 { font-size: 18px; }
+.admin-page-content > .settings-shell .support-ticket-panel .panel-title { gap: 14px; }
+.admin-page-content > .settings-shell .support-ticket-panel .panel-title h2 { font-size: 18px; }
+.admin-page-content > .settings-shell .support-ticket-panel .panel-title p { margin-top: 4px; }
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-count { white-space: nowrap; }
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-filters { padding: 16px 22px; }
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-search,
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-filters select {
+  min-height: 48px;
+  border: 1px solid #dfe4f2;
+  border-radius: 14px;
+  background-color: #f7f7fd;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
 }
-@media (max-width: 340px) {
-  .admin-page-content > .admin-shell.settings-shell .section-cards,
-  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: 1fr !important; }
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-search {
+  min-height: 48px;
+  border: 1px solid #dfe4f2;
+  border-radius: 14px;
+  background-color: #f7f7fd;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
 }
-
-/* Keep support status tiles aligned and use a soft selected state. */
-.admin-page-content > .admin-shell.settings-shell .stat-card {
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-search:hover,
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-filters select:hover { border-color: #c9c3f5; }
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-search:focus-within,
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-filters select:focus {
+  border-color: #7956f5;
+  outline: 0;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(121,86,245,.14);
+}
+.admin-page-content > .settings-shell .support-ticket-panel .ticket-filters .pill-button { justify-content: center; min-height: 48px; }
+.admin-page-content > .settings-shell .support-ticket-panel th {
+  padding: 13px 18px;
+  color: #586783;
+  background: #f4f5fc;
+  font-size: 11px;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.admin-page-content > .settings-shell .support-ticket-panel td { padding: 15px 18px; }
+.admin-page-content > .settings-shell .support-ticket-panel tbody tr { height: 60px; }
+.admin-page-content > .settings-shell .stat-card {
   min-height: 172px;
   display: grid;
   grid-template-columns: 1fr;
@@ -834,29 +891,505 @@
   gap: 8px;
   padding: 16px;
   border: 1px solid rgba(255,255,255,.24);
-  outline: 0 !important;
-  outline-offset: 0;
+  outline: 0;
   box-shadow: 0 8px 18px -10px var(--c1);
 }
-.admin-page-content > .admin-shell.settings-shell .stat-card .s-icon { grid-row: 1; }
-.admin-page-content > .admin-shell.settings-shell .stat-card small {
-  grid-row: 2;
-  align-self: end;
-  margin: 0;
-  line-height: 1.2;
-}
-.admin-page-content > .admin-shell.settings-shell .stat-card b { grid-row: 3; line-height: 1; }
-.admin-page-content > .admin-shell.settings-shell .stat-card.is-selected {
-  border: 2px solid rgba(255,255,255,.9);
-  outline: 0 !important;
-  box-shadow: 0 0 0 3px rgba(112,72,244,.2), 0 10px 20px -10px var(--c1);
+.admin-page-content > .settings-shell .stat-card .s-icon { grid-row: 1; }
+.admin-page-content > .settings-shell .stat-card small { grid-row: 2; align-self: end; margin: 0; line-height: 1.2; }
+.admin-page-content > .settings-shell .stat-card b { grid-row: 3; line-height: 1; }
+.admin-page-content > .settings-shell .stat-card.is-selected {
+  border: 2px solid #3f63a8;
+  outline: 0;
+  outline-offset: 0;
+  box-shadow: 0 8px 18px -10px var(--c1);
   transform: translateY(-2px);
 }
-.admin-page-content > .admin-shell.settings-shell .stat-card:hover,
-.admin-page-content > .admin-shell.settings-shell .stat-card:focus-visible {
-  outline: 0 !important;
+.admin-page-content > .settings-shell .stat-card:hover,
+.admin-page-content > .settings-shell .stat-card:focus-visible { outline: 0; transform: translateY(-3px); }
+.admin-page-content > .settings-shell .stat-card {
+  transform-origin: center bottom;
+  animation: support-stat-enter .48s cubic-bezier(.2,.8,.2,1) both;
+  transition: transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s ease, border-color .24s ease;
+}
+.admin-page-content > .settings-shell .stat-card:nth-child(2) { animation-delay: .07s; }
+.admin-page-content > .settings-shell .stat-card:nth-child(3) { animation-delay: .14s; }
+.admin-page-content > .settings-shell .stat-card:nth-child(4) { animation-delay: .21s; }
+.admin-page-content > .settings-shell .stat-card:nth-child(5) { animation-delay: .28s; }
+.admin-page-content > .settings-shell .stat-card:hover,
+.admin-page-content > .settings-shell .stat-card:focus-visible {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 14px 24px -10px var(--c1);
+}
+.admin-page-content > .settings-shell .stat-card .s-icon {
+  transition: transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s ease;
+}
+.admin-page-content > .settings-shell .stat-card:hover .s-icon,
+.admin-page-content > .settings-shell .stat-card:focus-visible .s-icon {
+  transform: rotate(-8deg) scale(1.1);
+  box-shadow: 0 7px 16px rgba(16,29,66,.16);
+}
+@keyframes support-stat-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 1100px) {
+  .admin-page-content > .settings-shell .section-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .admin-page-content > .settings-shell .ticket-filters { grid-template-columns: minmax(0, 1fr) 150px; }
+  .admin-page-content > .settings-shell .ticket-search { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .admin-page-content > .settings-shell .section-cards,
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-page-content > .settings-shell .form-grid { grid-template-columns: 1fr; }
+  .admin-page-content > .settings-shell .settings-back { margin-top: 0; }
+  .admin-page-content > .settings-shell .support-section { scroll-margin-top: 76px; }
+}
+@media (max-width: 600px) {
+  .admin-page-content > .settings-shell { padding: 0 8px 20px; }
+  .admin-page-content > .settings-shell .hero { min-height: 132px; padding: 18px 16px; }
+  .admin-page-content > .settings-shell .hero-title { max-width: 82%; }
+  .admin-page-content > .settings-shell .hero-title h1 { font-size: 21px; }
+  .admin-page-content > .settings-shell .hero-mark { right: 12px; width: 46px; height: 46px; }
+  .admin-page-content > .settings-shell .settings-tabs { margin-bottom: 18px; padding: 5px; border-radius: 17px; }
+  .admin-page-content > .settings-shell .settings-tabs button { min-height: 46px; padding-inline: 8px; font-size: 12px; }
+  .admin-page-content > .settings-shell .section-cards,
+  .admin-page-content > .settings-shell .stat-cards { gap: 8px; }
+  .admin-page-content > .settings-shell .section-cards .v-card { min-height: 104px; border-radius: 17px; }
+  .admin-page-content > .settings-shell .section-cards .v-card .s-icon { width: 43px; height: 43px; }
+  .admin-page-content > .settings-shell .stat-card { min-height: 140px; grid-template-rows: 42px 1fr auto; padding: 12px; border-radius: 18px; }
+  .admin-page-content > .settings-shell .stat-card b { font-size: 24px; }
+  .admin-page-content > .settings-shell .form-panel .panel-top,
+  .admin-page-content > .settings-shell .panel-top { align-items: flex-start; flex-wrap: wrap; padding: 14px; }
+  .admin-page-content > .settings-shell .panel-title { min-width: 0; }
+  .admin-page-content > .settings-shell .save-button { padding: 9px 11px; font-size: 12px; }
+  .admin-page-content > .settings-shell .form-grid { padding: 12px 14px; }
+  .admin-page-content > .settings-shell .ticket-filters { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; }
+  .admin-page-content > .settings-shell .ticket-search { grid-column: auto; }
+  .admin-page-content > .settings-shell .ticket-count { white-space: normal; }
+  .admin-page-content > .settings-shell .support-ticket-panel > .panel-top { min-height: 0; padding: 16px 14px; }
+  .admin-page-content > .settings-shell .support-ticket-panel .ticket-filters { padding: 12px 14px; }
+  .admin-page-content > .settings-shell .support-ticket-panel th,
+  .admin-page-content > .settings-shell .support-ticket-panel td { padding-inline: 12px; }
+  .admin-page-content > .settings-shell .support-heading { align-items: flex-start; }
+  .admin-page-content > .settings-shell .support-heading h2 { font-size: 18px; }
+}
+@media (max-width: 340px) {
+  .admin-page-content > .settings-shell .section-cards,
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-content > .settings-shell .stat-card,
+  .admin-page-content > .settings-shell .stat-card .s-icon {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Use a softer palette for the support overview tiles. */
+.admin-page-content > .settings-shell .stat-card {
+  color: #243451;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, #fff);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--c2) 24%, #fff),
+    color-mix(in srgb, var(--c1) 12%, #fff));
+  box-shadow: 0 7px 18px -12px color-mix(in srgb, var(--c1) 55%, transparent);
+}
+.admin-page-content > .settings-shell .stat-card .s-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, #fff);
+  border-radius: 16px;
+  color: var(--c1);
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--c1) 27%, #fff),
+    color-mix(in srgb, var(--c2) 19%, #fff));
+  box-shadow: 0 5px 12px -8px color-mix(in srgb, var(--c1) 65%, transparent);
+}
+.admin-page-content > .settings-shell .stat-card .s-icon svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.2;
+}
+.admin-page-content > .settings-shell .stat-card small,
+.admin-page-content > .settings-shell .stat-card b { color: #243451; }
+.admin-page-content > .settings-shell .stat-card.is-selected {
+  border: 2px solid #3f63a8;
+  outline: 0;
+}
+.admin-page-content > .settings-shell .stat-card:hover,
+.admin-page-content > .settings-shell .stat-card:focus-visible {
+  box-shadow: 0 13px 22px -13px color-mix(in srgb, var(--c1) 52%, transparent);
+}
+
+/* Support overview: shorter, wider cards with the label and count centered. */
+.admin-page-content > .admin-shell.settings-shell .stat-cards {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card {
+  display: flex;
+  min-width: 0;
+  min-height: 124px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 9px;
+  text-align: center;
+}
+
+.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card .s-icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 1px;
+  border-radius: 12px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card small {
+  align-self: auto;
+  margin: 0;
+  color: #334563;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card b {
+  color: #1d2f4e;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card:hover,
+.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card:focus-visible {
   transform: translateY(-3px);
 }
-@media (max-width: 480px) {
-  .admin-page-content > .admin-shell.settings-shell .stat-card { min-height: 140px; grid-template-rows: 42px 1fr auto; }
+
+@media (max-width: 1100px) {
+  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card { min-height: 118px; }
+}
+
+@media (max-width: 390px) {
+  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Notification preferences form layout and controls. */
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications {
+  overflow: hidden;
+  border: 1px solid #e1e6f2;
+  border-top: 4px solid #d9469b;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(30 41 75 / 7%);
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications > .panel-top {
+  min-height: 92px;
+  align-items: center;
+  padding: 20px 26px 14px;
+  border: 0;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .panel-title {
+  min-width: 0;
+  gap: 14px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .panel-title h2 {
+  color: #172554;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .panel-title p {
+  margin-top: 4px;
+  color: #71809b;
+  font-size: 13px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .save-button {
+  min-height: 44px;
+  justify-content: center;
+  padding: 10px 17px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications > .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 26px 14px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-field {
+  width: 100%;
+  max-width: 900px;
+  gap: 7px;
+  margin-bottom: 2px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-field label {
+  color: #263654;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-field input {
+  min-height: 50px;
+  padding: 12px 15px;
+  border: 1px solid #d9e1ef;
+  border-radius: 13px;
+  color: #172554;
+  background: #fbfcff;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-field input:hover {
+  border-color: #c5cde0;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-field input:focus-visible {
+  border-color: #d9469b;
+  outline: 0;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(217 70 155 / 13%);
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-toggle-row {
+  grid-column: 1 / -1;
+  min-height: 70px;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 17px;
+  border: 1px solid #e2e7f2;
+  border-radius: 14px;
+  background: linear-gradient(105deg, #fafaff, #f7f8fd);
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-toggle-row:hover {
+  transform: none;
+  border-color: #d4c8f4;
+  background: #fbfaff;
+  box-shadow: 0 4px 12px rgb(80 66 130 / 6%);
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-toggle-copy {
+  flex: 1 1 auto;
+  gap: 4px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-toggle-copy strong {
+  color: #263654;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-toggle-copy small {
+  color: #71809b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications > .save-state {
+  padding: 0 26px 20px;
+  color: #71809b;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications > .panel-top {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px 15px 12px;
+  }
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .save-button {
+    width: 100%;
+  }
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications > .form-grid {
+    gap: 10px;
+    padding: 4px 15px 12px;
+  }
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-toggle-row {
+    min-height: 66px;
+    gap: 10px;
+    padding: 12px;
+  }
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications > .save-state { padding: 0 15px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-notifications .setting-toggle-row { transition: none; }
+}
+
+/* General settings form: clear two-column layout with full-width detail fields. */
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general {
+  overflow: hidden;
+  border: 1px solid #dce5f2;
+  border-top: 4px solid #3b82f6;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(30 41 75 / 7%);
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general > .panel-top {
+  min-height: 92px;
+  align-items: center;
+  padding: 20px 26px 14px;
+  border: 0;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .panel-title {
+  min-width: 0;
+  gap: 14px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .panel-title h2 {
+  color: #172554;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .panel-title p {
+  margin-top: 4px;
+  color: #71809b;
+  font-size: 13px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .save-button {
+  min-height: 44px;
+  justify-content: center;
+  padding: 10px 17px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general > .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 20px;
+  padding: 8px 26px 19px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field {
+  min-width: 0;
+  gap: 7px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field label {
+  color: #263654;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field input,
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field select,
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 12px 15px;
+  border: 1px solid #d9e1ef;
+  border-radius: 13px;
+  color: #172554;
+  background: #fbfcff;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field textarea {
+  min-height: 108px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field input:hover,
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field select:hover,
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field textarea:hover {
+  border-color: #c5cde0;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field input:focus-visible,
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field select:focus-visible,
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field textarea:focus-visible {
+  border-color: #3b82f6;
+  outline: 0;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 13%);
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-toggle-row {
+  grid-column: 1 / -1;
+  min-height: 70px;
+  gap: 18px;
+  padding: 13px 17px;
+  border: 1px solid #dce5f2;
+  border-radius: 14px;
+  background: linear-gradient(105deg, #f7faff, #f8f9fd);
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-toggle-row:hover {
+  transform: none;
+  border-color: #b9d3fa;
+  background: #f7faff;
+  box-shadow: 0 4px 12px rgb(45 91 150 / 7%);
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-toggle-copy {
+  flex: 1 1 auto;
+  gap: 4px;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-toggle-copy strong {
+  color: #263654;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-toggle-copy small {
+  color: #71809b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.admin-page-content > .admin-shell.settings-shell .form-panel.section-general > .save-state {
+  padding: 0 26px 20px;
+  color: #71809b;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-general > .panel-top {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px 15px 12px;
+  }
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-general .save-button { width: 100%; }
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-general > .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 4px 15px 14px;
+  }
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-toggle-row { min-height: 66px; gap: 10px; padding: 12px; }
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-general > .save-state { padding: 0 15px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field input,
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field select,
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-field textarea,
+  .admin-page-content > .admin-shell.settings-shell .form-panel.section-general .setting-toggle-row { transition: none; }
 }

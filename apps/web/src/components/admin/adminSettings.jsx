@@ -43,12 +43,23 @@ const initialValues = {
   passwordExpiry: "90",
 };
 
+const SETTINGS_STORAGE_KEY = "examportal-admin-settings";
+
+function readSavedValues() {
+  try {
+    const saved = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+    return saved ? { ...initialValues, ...JSON.parse(saved) } : initialValues;
+  } catch {
+    return initialValues;
+  }
+}
+
 const sectionFields = {
   general: [
     { key: "platformName", label: "Platform Name", type: "text" },
     { key: "websiteUrl", label: "Website URL", type: "url" },
-    { key: "supportEmail", label: "Support Email", type: "email" },
     { key: "description", label: "Platform Description", type: "textarea" },
+    { key: "supportEmail", label: "Support Email", type: "email", wide: true },
     { key: "language", label: "Default Language", type: "select", options: ["English", "Hindi"] },
     { key: "timezone", label: "Timezone", type: "select", options: ["Asia/Kolkata", "UTC", "Asia/Dubai"] },
     { key: "maintenanceMode", label: "Maintenance Mode", type: "toggle", hint: "Temporarily restrict student access while making updates." },
@@ -121,7 +132,7 @@ function readTheme() {
 function SettingField({ field, value, onChange }) {
   if (field.type === "toggle") {
     return (
-      <label className="setting-toggle-row">
+      <label className={`setting-toggle-row ${field.key === "maintenanceMode" ? "compact" : ""}`}>
         <span className="setting-toggle-copy">
           <strong>{field.label}</strong>
           <small>{field.hint}</small>
@@ -135,7 +146,7 @@ function SettingField({ field, value, onChange }) {
   const props = { id: field.key, value, onChange: (e) => onChange(e.target.value) };
 
   return (
-    <div className={`setting-field ${field.type === "textarea" ? "wide" : ""}`}>
+    <div className={`setting-field ${field.wide || field.type === "textarea" ? "wide" : ""}`}>
       <label htmlFor={field.key}>{field.label}</label>
       {field.type === "textarea" ? <textarea {...props} rows={3} />
         : field.type === "select" ? <select {...props}>{field.options.map((o) => <option key={o}>{o}</option>)}</select>
@@ -150,8 +161,9 @@ export default function AdminSettings({ initialTab = "settings" }) {
   const [isDarkMode, setIsDarkMode] = useState(readTheme);
   const [activeSection, setActiveSection] = useState("general");
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [values, setValues] = useState(initialValues);
+  const [values, setValues] = useState(readSavedValues);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [priorityFilter, setPriorityFilter] = useState("All priorities");
@@ -170,19 +182,31 @@ export default function AdminSettings({ initialTab = "settings" }) {
   }, [search, statusFilter, priorityFilter]);
 
   useEffect(() => {
-    if (initialTab === "support") supportRef.current?.scrollIntoView({ block: "start" });
+    if (initialTab === "support") supportRef.current?.scrollIntoView({ block: "start", inline: "nearest" });
   }, [initialTab]);
 
   const updateValue = (key, value) => {
     setValues((current) => ({ ...current, [key]: value }));
     setSaved(false);
+    setSaveError("");
+  };
+
+  const saveSettings = () => {
+    try {
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(values));
+      setSaved(true);
+      setSaveError("");
+    } catch {
+      setSaved(false);
+      setSaveError("Could not save settings in this browser. Check storage permissions and try again.");
+    }
   };
 
   const selectTab = (tab) => {
     setActiveTab(tab);
     setMenuOpen(false);
     routerNavigate(tab === "support" ? "/admin/settings/support" : "/admin/settings");
-    if (tab === "support") supportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (tab === "support") supportRef.current?.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
     else window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -238,13 +262,13 @@ export default function AdminSettings({ initialTab = "settings" }) {
             })}
           </nav>
 
-          <section className="panel form-panel" style={colorVars(section)}>
+          <section className={`panel form-panel section-${activeSection}`} style={colorVars(section)}>
             <div className="panel-top">
               <div className="panel-title">
                 <span className="s-icon small"><SectionIcon size={20} /></span>
                 <div><h2>{section.label}</h2><p>{section.description}</p></div>
               </div>
-              <button type="button" className="save-button" onClick={() => setSaved(true)}><Save size={16} /> Save Changes</button>
+              <button type="button" className="save-button" onClick={saveSettings}><Save size={16} /> Save Changes</button>
             </div>
             <div className="form-grid">
               {sectionFields[activeSection].map((field) => (
@@ -252,7 +276,7 @@ export default function AdminSettings({ initialTab = "settings" }) {
               ))}
             </div>
             <div className="save-state" aria-live="polite">
-              {saved ? <span className="saved"><CheckCircle2 size={16} /> Changes saved</span> : "Press Save Changes to apply your edits."}
+              {saveError ? <span role="alert">{saveError}</span> : saved ? <span className="saved"><CheckCircle2 size={16} /> Changes saved on this device</span> : "Press Save Changes to apply your edits."}
             </div>
           </section>
           </>}
@@ -268,7 +292,7 @@ export default function AdminSettings({ initialTab = "settings" }) {
                 const Icon = stat.icon;
                 return (
                   <button type="button" key={stat.label} style={colorVars(stat)}
-                    className="v-card stat-card"
+                    className={`v-card stat-card ${statusFilter === stat.filter ? "is-selected" : ""}`}
                     aria-pressed={statusFilter === stat.filter}
                     onClick={() => setStatusFilter(stat.filter)}>
                     <span className="s-icon"><Icon size={26} /></span>
@@ -279,7 +303,7 @@ export default function AdminSettings({ initialTab = "settings" }) {
               })}
             </div>
 
-            <div className="panel">
+            <div className="panel support-ticket-panel">
               <div className="panel-top">
                 <div className="panel-title"><ClipboardList size={20} /><div><h2>Recent support tickets</h2><p>Review and follow up on student requests.</p></div></div>
                 <span className="ticket-count">{filteredTickets.length} shown of 48</span>

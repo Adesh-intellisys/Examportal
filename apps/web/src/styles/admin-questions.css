@@ -135,6 +135,7 @@
 .q-exam-fmge { color: #9a6417; background: #fff5e4; }
 .q-subject { display: block; margin-top: 4px; color: var(--qn-subtle); font-size: 10px; }
 .q-answer-chip { width: 28px; height: 28px; display: grid; place-items: center; margin-inline: auto; border: 1px solid var(--qn-line); border-radius: 7px; color: #40516a; background: #f8fafc; font-size: 11px; font-weight: 700; }
+.q-answer-chip:empty::after { content: "—"; color: #8793a8; }
 .q-marks { color: #35435a; font-weight: 700; }
 .q-marks small { color: var(--qn-subtle); font-size: 10px; font-weight: 450; }
 .q-difficulty, .q-status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -466,4 +467,86 @@
     animation: none;
     transition: none;
   }
+}
+
+/* Match the notification KPI card layout: icon above, metrics below. */
+.admin-page-content > .questions-page .q-stat-card {
+  display: block;
+  min-height: 158px;
+  padding: 16px;
+  border-radius: 20px;
+  text-align: left;
+}
+.admin-page-content > .questions-page .q-stat-card.q-stat-selected { padding: 16px; }
+.admin-page-content > .questions-page .q-stat-card:nth-child(1) { border-color: #e4dfff; background: linear-gradient(135deg,#f3f0ff,#fbfaff); }
+.admin-page-content > .questions-page .q-stat-card:nth-child(2) { border-color: #d3f1e6; background: linear-gradient(135deg,#e9faf3,#f8fdfa); }
+.admin-page-content > .questions-page .q-stat-card:nth-child(3) { border-color: #ffe8c7; background: linear-gradient(135deg,#fff5e7,#fffcf6); }
+.admin-page-content > .questions-page .q-stat-card .q-stat-icon {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 50px;
+  height: 50px;
+  border: 1px solid rgba(255,255,255,.92);
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(16,29,66,.08);
+}
+.admin-page-content > .questions-page .q-stat-card .q-stat-copy {
+  position: absolute;
+  right: 12px;
+  bottom: 15px;
+  left: 16px;
+  gap: 4px;
+}
+.admin-page-content > .questions-page .q-stat-copy > span { font-size: 13px; }
+.admin-page-content > .questions-page .q-stat-copy strong { font-size: 28px; }
+.admin-page-content > .questions-page .q-stat-copy small { font-size: 11px; }
+.admin-page-content > .questions-page .q-stat-decoration { display: none; }
+.admin-page-content > .questions-page .q-stat-card:hover { transform: translateY(-5px) scale(1.018); }
+
+@media (max-width: 600px) {
+  .admin-page-content > .questions-page .q-stat-card,
+  .admin-page-content > .questions-page .q-stat-card.q-stat-selected { min-height: 82px; padding: 12px; }
+  .admin-page-content > .questions-page .q-stat-card .q-stat-icon { width: 42px; height: 42px; }
+}
+
+/* Payments-style KPI layout: icon on the left, text grouped on the right. */
+.admin-page-content > .questions-page .q-stat-card,
+.admin-page-content > .questions-page .q-stat-card.q-stat-selected {
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 15px 18px;
+  text-align: left;
+}
+
+.admin-page-content > .questions-page .q-stat-card .q-stat-icon {
+  position: static;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 50%;
+}
+
+.admin-page-content > .questions-page .q-stat-card .q-stat-copy {
+  position: static;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.admin-page-content > .questions-page .q-stat-card .q-stat-copy > span { font-size: 12px; }
+.admin-page-content > .questions-page .q-stat-card .q-stat-copy strong { font-size: 25px; }
+.admin-page-content > .questions-page .q-stat-card .q-stat-copy small { font-size: 11px; }
+.admin-page-content > .questions-page .q-stat-card .q-stat-decoration { display: none; }
+
+@media (max-width: 600px) {
+  .admin-page-content > .questions-page .q-stat-card,
+  .admin-page-content > .questions-page .q-stat-card.q-stat-selected { min-height: 82px; padding: 12px; }
+  .admin-page-content > .questions-page .q-stat-card .q-stat-icon { width: 42px; height: 42px; flex-basis: 42px; }
 }

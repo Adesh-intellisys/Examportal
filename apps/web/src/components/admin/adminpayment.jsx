@@ -1,4 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import "../../styles/adminpayment.css";
 import AdminCoupons from "./admincoupons.jsx";
 
@@ -124,6 +125,45 @@ function isInSelectedMonth(order, selectedMonth) {
   );
 }
 
+const PAYMENT_DATE_RANGES = ["Today", "This Week", "This Month", "This Year"];
+
+function getPaymentRangeBounds(range, now = new Date()) {
+  const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const start = new Date(today);
+  const end = new Date(today);
+
+  if (range === "This Week") {
+    const daysSinceMonday = (today.getUTCDay() + 6) % 7;
+    start.setUTCDate(today.getUTCDate() - daysSinceMonday);
+    end.setUTCDate(start.getUTCDate() + 6);
+  } else if (range === "This Month") {
+    start.setUTCDate(1);
+    end.setUTCMonth(today.getUTCMonth() + 1, 0);
+  } else if (range === "This Year") {
+    start.setUTCMonth(0, 1);
+    end.setUTCMonth(11, 31);
+  }
+
+  return { start, end };
+}
+
+function isInPaymentRange(order, range) {
+  const date = parseOrderDate(order.date);
+  const { start, end } = getPaymentRangeBounds(range);
+  return date >= start && date <= end;
+}
+
+function paymentRangeLabel(range) {
+  const { start, end } = getPaymentRangeBounds(range);
+  const format = (date) => new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(date);
+  if (range === "Today") return `Today · ${format(start)}`;
+  if (range === "This Week") return `${format(start)} – ${format(end)}`;
+  if (range === "This Month") return monthRangeLabel(`${start.getUTCFullYear()}-${String(start.getUTCMonth() + 1).padStart(2, "0")}`);
+  return `${format(start)} – ${format(end)}`;
+}
+
 function getTransactionTimestamp(order) {
   const date = parseOrderDate(order.date);
 
@@ -230,12 +270,12 @@ function Modal({
   );
 }
 
-function PaymentTrendChart({ orders, period, selectedMonth }) {
+function PaymentTrendChart({ orders, period, selectedMonth, dateRange }) {
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
   useEffect(() => {
     setHoveredPoint(null);
-  }, [orders, period, selectedMonth]);
+  }, [orders, period, selectedMonth, dateRange]);
 
   const pointsByKey = new Map();
 
@@ -302,7 +342,31 @@ function PaymentTrendChart({ orders, period, selectedMonth }) {
     selectedYear ||
     parseOrderDate(orders[0].date).getUTCFullYear();
 
-  if ((period === "Day" || period === "Week") && selectedMonth) {
+  if (period === "Week" && dateRange === "This Week") {
+    const { start } = getPaymentRangeBounds(dateRange);
+    points = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(start);
+      date.setUTCDate(start.getUTCDate() + index);
+      const key = date.toISOString().slice(0, 10);
+      return pointsByKey.get(key) || {
+        key,
+        label: `${months[date.getUTCMonth()]} ${date.getUTCDate()}`,
+        sortValue: date.getTime(),
+        amount: 0,
+        payments: [],
+      };
+    });
+  } else if (period === "Day" && dateRange === "Today") {
+    const { start } = getPaymentRangeBounds(dateRange);
+    const key = start.toISOString().slice(0, 10);
+    points = [pointsByKey.get(key) || {
+      key,
+      label: `${months[start.getUTCMonth()]} ${start.getUTCDate()}`,
+      sortValue: start.getTime(),
+      amount: 0,
+      payments: [],
+    }];
+  } else if ((period === "Day" || period === "Week") && selectedMonth) {
     const monthLastDay = new Date(
       Date.UTC(selectedYear, selectedMonthNumber, 0)
     ).getUTCDate();
@@ -671,6 +735,7 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
 
   const [selectedMonth, setSelectedMonth] =
     useState(initialMonth);
+  const [dateRange, setDateRange] = useState("This Month");
 
   const [trendPeriod, setTrendPeriod] = useState("Day");
   const [search, setSearch] = useState("");
@@ -721,11 +786,8 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
   }
 
   const monthOrders = useMemo(
-    () =>
-      orders.filter((order) =>
-        isInSelectedMonth(order, selectedMonth)
-      ),
-    [orders, selectedMonth]
+    () => orders.filter((order) => isInPaymentRange(order, dateRange)),
+    [orders, dateRange]
   );
 
   const availableMethods = useMemo(
@@ -808,7 +870,7 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
   );
 
   const trendOrders = useMemo(() => {
-    if (trendPeriod !== "Week") return monthOrders;
+    if (trendPeriod !== "Week" || dateRange === "This Week") return monthOrders;
 
     const capturedOrders = monthOrders.filter(
       (order) => order.status === "CAPTURED"
@@ -843,7 +905,7 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
         orderDate <= weekEnd
       );
     });
-  }, [monthOrders, selectedMonth, trendPeriod]);
+  }, [monthOrders, selectedMonth, trendPeriod, dateRange]);
 
   const paidTotal = trendOrders
     .filter((order) => order.status === "CAPTURED")
@@ -892,6 +954,7 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
     setMethodFilter("ALL");
     setExamFilter("ALL");
     setSelectedMonth(initialMonth);
+    setDateRange("This Month");
     setCurrentPage(1);
     setSortKey("date");
     setSortDirection("desc");
@@ -1168,22 +1231,25 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
                     className="pm-calendar-icon"
                     aria-hidden="true"
                   >
-                    {"\u25A6"}
+                    <CalendarDays size={16} />
                   </span>
 
-                  <span>{monthRangeLabel(selectedMonth)}</span>
+                  <span>{paymentRangeLabel(dateRange)}</span>
 
-                  <input
-                    type="month"
+                  <select
                     aria-label="Select payment date range"
-                    value={selectedMonth}
+                    className="pm-range-select"
+                    value={dateRange}
                     onChange={(event) => {
-                      setSelectedMonth(event.target.value);
+                      setDateRange(event.target.value);
+                      setTrendPeriod(({ Today: "Day", "This Week": "Week", "This Month": "Month", "This Year": "Year" })[event.target.value]);
                       setCurrentPage(1);
                     }}
-                  />
+                  >
+                    {PAYMENT_DATE_RANGES.map((range) => <option key={range} value={range}>{range}</option>)}
+                  </select>
 
-                  <span aria-hidden="true">{"\u2304"}</span>
+                  <span className="pm-date-chevron" aria-hidden="true"><ChevronDown size={15} /></span>
                 </label>
               </section>
 
@@ -1293,6 +1359,7 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
                       orders={trendOrders}
                       period={trendPeriod}
                       selectedMonth={selectedMonth}
+                      dateRange={dateRange}
                     />
                   </div>
 
@@ -1679,6 +1746,7 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
                           <td>
                             <div className="pm-row-actions">
                               <button
+                                className="pm-action-view"
                                 type="button"
                                 onClick={() =>
                                   setSelectedOrder(order)
@@ -1700,6 +1768,7 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
                               </button>
 
                               <button
+                                className="pm-action-download"
                                 type="button"
                                 onClick={() =>
                                   downloadRegister([order])
@@ -1717,6 +1786,7 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
 
                               <details className="pm-more-menu">
                                 <summary
+                                  className="pm-action-more"
                                   aria-label={`More actions for ${order.transaction}`}
                                   title="More actions"
                                 >
@@ -1725,6 +1795,7 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
 
                                 <div>
                                   <button
+                                    className="pm-edit-action"
                                     type="button"
                                     onClick={() => {
                                       setOrderToEdit(order);
@@ -1822,48 +1893,6 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
                   </div>
                 </div>
               </section>
-
-              <footer className="pm-assurance-footer">
-                <div className="pm-assurance-item">
-                  <span className="pm-assurance-icon pm-shield-icon">
-                    {"\u2713"}
-                  </span>
-
-                  <span>
-                    <strong>Payment Security Assured</strong>
-                    <small>
-                      Manage payment records with security in mind.
-                    </small>
-                  </span>
-                </div>
-
-                <div className="pm-assurance-item">
-                  <span className="pm-assurance-icon pm-bolt-icon">
-                    ÏŸ
-                  </span>
-
-                  <span>
-                    <strong>Instant Verification</strong>
-                    <small>
-                      Provider verification is available after
-                      integration.
-                    </small>
-                  </span>
-                </div>
-
-                <div className="pm-assurance-item">
-                  <span className="pm-assurance-icon pm-support-icon">
-                    {"\u25C9"}
-                  </span>
-
-                  <span>
-                    <strong>24/7 Support</strong>
-                    <small>
-                      Support options for your payment team.
-                    </small>
-                  </span>
-                </div>
-              </footer>
 
               <footer className="pm-page-footer">
                 <span>{"\u00A9"} 2026 ExamPrep Admin Portal</span>
