@@ -7,31 +7,10 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-<<<<<<< HEAD
     "splash": { "resizeMode": "contain", "backgroundColor": "#F8F7FF" },
     "ios": { "supportsTablet": true },
     "android": { "adaptiveIcon": { "backgroundColor": "#F8F7FF" } },
     "web": { "bundler": "metro" },
     "plugins": ["@react-native-community/datetimepicker"]
-=======
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#F8F7FF"
-    },
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#F8F7FF"
-      }
-    },
-    "web": {
-      "bundler": "metro"
-    },
-    "plugins": [
-      "@react-native-community/datetimepicker"
-    ]
->>>>>>> origin/vedika
   }
 }
