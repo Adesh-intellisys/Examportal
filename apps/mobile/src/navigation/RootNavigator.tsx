@@ -824,4 +824,3 @@ const styles = StyleSheet.create({
   logoutPressed: { backgroundColor: "rgba(231,76,90,0.85)" },
   logoutText: { fontSize: 15, fontWeight: "600", color: "#FFD9D9" },
 });
->>>>>>> origin/vedika
