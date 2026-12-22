@@ -1118,18 +1118,40 @@
 .admin-page-content > .coupons-content .coupon-editor-backdrop,
 .admin-page-content > .coupons-content .confirm-backdrop { z-index: 1500; overflow-y: auto; backdrop-filter: blur(4px); }
 .admin-page-content > .coupons-content .coupon-editor-card {
+  display: flex;
+  flex-direction: column;
   width: min(760px, 100%);
   max-height: calc(100dvh - 36px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   padding: 0 22px 20px;
   border: 1px solid #e1e6f0;
+  background: #fff;
   border-radius: 18px;
   box-shadow: 0 26px 80px rgb(7 19 45 / 30%);
 }
-.admin-page-content > .coupons-content .editor-heading { margin: 0 -22px 17px; padding: 17px 22px; font-size: 17px; }
+.admin-page-content > .coupons-content .editor-heading { position: sticky; top: 0; z-index: 2; flex: 0 0 auto; margin: 0 -22px 17px; padding: 17px 22px; font-size: 17px; }
 .admin-page-content > .coupons-content .coupon-form-grid { gap: 15px 16px; }
 .admin-page-content > .coupons-content .coupon-form-grid label { gap: 7px; font-size: 12px; }
 .admin-page-content > .coupons-content .coupon-form-grid input,
 .admin-page-content > .coupons-content .coupon-form-grid select { height: 42px; border-color: #d8dfed; border-radius: 10px; font-size: 13px; }
+.admin-page-content > .coupons-content .coupon-form-grid input:hover,
+.admin-page-content > .coupons-content .coupon-form-grid select:hover { border-color: #b5aaf5; }
+.admin-page-content > .coupons-content .coupon-form-grid input:focus-visible,
+.admin-page-content > .coupons-content .coupon-form-grid select:focus-visible { outline: 0; border-color: #7555f3; box-shadow: 0 0 0 3px rgb(117 85 243 / 13%); }
+.admin-page-content > .coupons-content .segmented { height: 42px; border-color: #d8dfed; border-radius: 10px; }
+.admin-page-content > .coupons-content .segmented button { min-width: 0; font-size: 12px; font-weight: 650; }
+.admin-page-content > .coupons-content .segmented button:focus-visible,
+.admin-page-content > .coupons-content .plan-choices button:focus-visible,
+.admin-page-content > .coupons-content .status-control button:focus-visible { position: relative; z-index: 1; outline: 2px solid #7555f3; outline-offset: 2px; }
+.admin-page-content > .coupons-content .input-suffix { min-width: 0; height: 42px; overflow: hidden; border-color: #d8dfed; border-radius: 10px; }
+.admin-page-content > .coupons-content .input-suffix input { height: 100%; border: 0; box-shadow: none; }
+.admin-page-content > .coupons-content .input-suffix:focus-within { border-color: #7555f3; box-shadow: 0 0 0 3px rgb(117 85 243 / 13%); }
+.admin-page-content > .coupons-content .status-control { min-height: 58px; align-content: center; gap: 8px; }
+.admin-page-content > .coupons-content .status-control > span { margin-bottom: 2px; }
+.admin-page-content > .coupons-content .status-control strong { color: #078c70; }
 .admin-page-content > .coupons-content .editor-bottom { gap: 13px; }
 .admin-page-content > .coupons-content .editor-actions { justify-content: center; gap: 10px; }
 .admin-page-content > .coupons-content .editor-actions button { min-width: 132px; min-height: 42px; }
@@ -1163,8 +1185,8 @@
   .admin-page-content > .coupons-content .coupon-usage { grid-column: 1; grid-row: 3; padding: 0; border: 0; }
   .admin-page-content > .coupons-content .coupon-active { grid-column: 2; grid-row: 1; justify-content: flex-end; }
   .admin-page-content > .coupons-content .coupon-actions { grid-column: 2; grid-row: 3; justify-content: flex-end; }
-  .admin-page-content > .coupons-content .coupon-editor-backdrop { place-items: end center; padding: 8px; }
-  .admin-page-content > .coupons-content .coupon-editor-card { max-height: calc(100dvh - 16px); padding: 0 15px max(15px, env(safe-area-inset-bottom)); border-radius: 17px 17px 12px 12px; }
+  .admin-page-content > .coupons-content .coupon-editor-backdrop { place-items: center; padding: 8px; }
+  .admin-page-content > .coupons-content .coupon-editor-card { width: min(620px, 100%); max-height: calc(100dvh - 16px); padding: 0 15px max(15px, env(safe-area-inset-bottom)); border-radius: 17px; }
   .admin-page-content > .coupons-content .editor-heading { margin: 0 -15px 14px; padding: 14px 16px; }
   .admin-page-content > .coupons-content .coupon-form-grid { gap: 12px; }
   .admin-page-content > .coupons-content .coupon-form-grid input,
@@ -1196,6 +1218,7 @@
   gap: 24px;
   scroll-margin-top: 18px;
 }
+.admin-page-content > .coupons-content .coupon-hero::before { pointer-events: none; }
 
 .admin-page-content > .coupons-content .hero-copy {
   width: min(100%, 700px);
@@ -1252,6 +1275,34 @@
   min-height: 96px;
 }
 
+.admin-page-content > .coupons-content .list-toolbar h2 { flex: 0 0 auto; margin: 0; }
+.admin-page-content > .coupons-content .list-filters select {
+  background-color: #fff;
+  color: #263654;
+  cursor: pointer;
+}
+.admin-page-content > .coupons-content .coupon-search input {
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #172554;
+}
+.admin-page-content > .coupons-content .coupon-search input:focus-visible { box-shadow: none; }
+.admin-page-content > .coupons-content .coupon-usage .usage-track { overflow: hidden; border-radius: 999px; }
+.admin-page-content > .coupons-content .coupon-active { justify-content: center; gap: 8px; }
+.admin-page-content > .coupons-content .coupon-actions { justify-content: flex-end; }
+.admin-page-content > .coupons-content .edit-button:focus-visible,
+.admin-page-content > .coupons-content .delete-button:focus-visible,
+.admin-page-content > .coupons-content .coupon-active .switch:focus-visible,
+.admin-page-content > .coupons-content .pagination button:focus-visible,
+.admin-page-content > .coupons-content .per-page select:focus-visible {
+  outline: 2px solid #7555f3;
+  outline-offset: 2px;
+}
+.admin-page-content > .coupons-content .list-footer { align-items: center; }
+
 .admin-page-content > .coupons-content .coupon-active,
 .admin-page-content > .coupons-content .coupon-actions {
   min-width: 0;
@@ -1269,8 +1320,9 @@
 @media (max-width: 1100px) {
   .admin-page-content > .coupons-content .hero-copy { max-width: 72%; }
   .admin-page-content > .coupons-content .list-filters {
-    grid-template-columns: minmax(200px, 1fr) repeat(3, minmax(100px, 128px));
+    grid-template-columns: minmax(180px, 1fr) repeat(3, minmax(95px, 120px));
   }
+  .admin-page-content > .coupons-content .coupon-row { grid-template-columns: minmax(112px, .72fr) minmax(175px, 1.35fr) minmax(125px, .9fr); }
 }
 
 @media (max-width: 700px) {
@@ -1278,6 +1330,28 @@
   .admin-page-content > .coupons-content .hero-copy { max-width: 100%; }
   .admin-page-content > .coupons-content .hero-art { right: -16%; opacity: .2; }
   .admin-page-content > .coupons-content .list-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-page-content > .coupons-content .coupon-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-page-content > .coupons-content .coupon-active { flex-direction: row; align-items: center; }
+  .admin-page-content > .coupons-content .coupon-actions { flex-direction: row; align-items: center; }
+  .admin-page-content > .coupons-content .list-footer { align-items: stretch; }
+  .admin-page-content > .coupons-content .pagination { justify-content: center; }
+  .admin-page-content > .coupons-content .per-page { justify-content: space-between; }
+  .admin-page-content > .coupons-content .coupon-list-card { overflow: visible; }
+}
+
+@media (max-width: 480px) {
+  .admin-page-content > .coupons-content .list-toolbar { gap: 10px; }
+  .admin-page-content > .coupons-content .list-toolbar h2 { font-size: 17px; }
+  .admin-page-content > .coupons-content .list-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .admin-page-content > .coupons-content .coupon-search { grid-column: 1 / -1; }
+  .admin-page-content > .coupons-content .coupon-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .admin-page-content > .coupons-content .coupon-code-block { align-items: flex-start; }
+  .admin-page-content > .coupons-content .coupon-info { font-size: 12px; }
+  .admin-page-content > .coupons-content .coupon-usage { grid-column: 1 / -1; grid-row: 3; }
+  .admin-page-content > .coupons-content .coupon-active { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-end; }
+  .admin-page-content > .coupons-content .coupon-actions { grid-column: 1 / -1; grid-row: 4; justify-content: flex-end; }
+  .admin-page-content > .coupons-content .list-footer { flex-direction: column; }
+  .admin-page-content > .coupons-content .per-page { align-self: flex-end; }
 }
 
 @media (prefers-reduced-motion: reduce) {

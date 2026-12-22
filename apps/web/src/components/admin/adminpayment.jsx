@@ -240,14 +240,19 @@ function Modal({
   className = "",
 }) {
   useEffect(() => {
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousBodyOverflow; };
+  }, []);
+
+  useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === "Escape") onClose();
     }
 
     document.addEventListener("keydown", handleKeyDown);
 
-    return () =>
-      document.removeEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
   return (
@@ -738,6 +743,8 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
   const [dateRange, setDateRange] = useState("This Month");
 
   const [trendPeriod, setTrendPeriod] = useState("Day");
+  const [statusPeriod, setStatusPeriod] = useState("Monthly");
+  const [statusPeriodOpen, setStatusPeriodOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [methodFilter, setMethodFilter] = useState("ALL");
@@ -762,6 +769,23 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
 
   const tableRef = useRef(null);
   const toastTimer = useRef(null);
+  const statusPeriodRef = useRef(null);
+
+  useEffect(() => {
+    if (!statusPeriodOpen) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (!statusPeriodRef.current?.contains(event.target)) setStatusPeriodOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setStatusPeriodOpen(false);
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [statusPeriodOpen]);
 
   const pageMeta = getPageMeta(activeNav);
 
@@ -933,19 +957,43 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
     };
   }, [monthOrders]);
 
+  const statusOrders = useMemo(() => {
+    if (!orders.length) return [];
+    const latestDate = orders.reduce((latest, order) => {
+      const orderDate = parseOrderDate(order.date);
+      return orderDate > latest ? orderDate : latest;
+    }, parseOrderDate(orders[0].date));
+
+    return orders.filter((order) => {
+      const orderDate = parseOrderDate(order.date);
+      if (statusPeriod === "Monthly") {
+        return orderDate.getUTCFullYear() === latestDate.getUTCFullYear() &&
+          orderDate.getUTCMonth() === latestDate.getUTCMonth();
+      }
+      if (statusPeriod === "Weekly") {
+        const weekStart = new Date(latestDate);
+        weekStart.setUTCDate(weekStart.getUTCDate() - 6);
+        return orderDate >= weekStart && orderDate <= latestDate;
+      }
+      return orderDate.getUTCFullYear() === latestDate.getUTCFullYear();
+    });
+  }, [orders, statusPeriod]);
+
   const statusPercentages = useMemo(() => {
-    const count = monthOrders.length;
+    const count = statusOrders.length;
     if (!count) return { paid: 0, pending: 0, failed: 0 };
 
-    const paid = Math.round((paymentTotals.paidCount / count) * 100);
-    const pending = Math.round((paymentTotals.pendingCount / count) * 100);
+    const paidCount = statusOrders.filter((order) => order.status === "CAPTURED").length;
+    const pendingCount = statusOrders.filter((order) => pendingStatuses.includes(order.status)).length;
+    const paid = Math.round((paidCount / count) * 100);
+    const pending = Math.round((pendingCount / count) * 100);
 
     return {
       paid,
       pending,
       failed: 100 - paid - pending,
     };
-  }, [monthOrders.length, paymentTotals]);
+  }, [statusOrders]);
 
   // Reset all filters and restore the current month.
   function resetFilters() {
@@ -1387,6 +1435,38 @@ export default function AdminOrdersPayments({ initialNav = "Payments" } = {}) {
                       </span>
                       Payment Status
                     </h2>
+                    <div className="pm-status-period-wrap" ref={statusPeriodRef}>
+                      <button
+                        type="button"
+                        className="pm-status-period"
+                        aria-label="Payment status period"
+                        aria-haspopup="listbox"
+                        aria-expanded={statusPeriodOpen}
+                        onClick={() => setStatusPeriodOpen((open) => !open)}
+                      >
+                        <span>{statusPeriod}</span>
+                        <ChevronDown size={14} aria-hidden="true" />
+                      </button>
+                      {statusPeriodOpen && (
+                        <div className="pm-status-period-menu" role="listbox" aria-label="Payment status period">
+                          {["Monthly", "Weekly", "Yearly"].map((period) => (
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={statusPeriod === period}
+                              className={statusPeriod === period ? "is-selected" : ""}
+                              key={period}
+                              onClick={() => {
+                                setStatusPeriod(period);
+                                setStatusPeriodOpen(false);
+                              }}
+                            >
+                              {period}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div className="pm-status-content">

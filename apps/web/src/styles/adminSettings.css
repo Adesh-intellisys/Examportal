@@ -1028,6 +1028,121 @@
   box-shadow: 0 13px 22px -13px color-mix(in srgb, var(--c1) 52%, transparent);
 }
 
+/* Final settings form and responsive alignment polish. */
+.admin-page-content > .settings-shell {
+  min-width: 0;
+  overflow-x: clip;
+}
+.admin-page-content > .settings-shell .hero {
+  min-width: 0;
+  border-radius: 22px;
+}
+.admin-page-content > .settings-shell .settings-tabs button:focus-visible,
+.admin-page-content > .settings-shell .section-cards .v-card:focus-visible,
+.admin-page-content > .settings-shell .stat-card:focus-visible {
+  outline: 3px solid #a99aff;
+  outline-offset: 3px;
+}
+.admin-page-content > .settings-shell .settings-section-title { line-height: 1.3; }
+.admin-page-content > .settings-shell .section-cards .v-card {
+  min-width: 0;
+  padding-inline: 10px;
+  text-align: center;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.admin-page-content > .settings-shell .section-cards .v-card:hover { transform: translateY(-2px); }
+.admin-page-content > .settings-shell .section-cards .v-card.is-selected { box-shadow: 0 7px 18px rgb(103 75 228 / 13%); }
+.admin-page-content > .settings-shell .form-panel {
+  border: 1px solid #dce5f2;
+  border-top: 4px solid #7250ed;
+  background: #fff;
+}
+.admin-page-content > .settings-shell .form-panel .panel-top { gap: 14px; }
+.admin-page-content > .settings-shell .form-panel .panel-title { min-width: 0; }
+.admin-page-content > .settings-shell .form-panel .save-button { box-shadow: 0 7px 16px rgb(101 70 226 / 20%); }
+.admin-page-content > .settings-shell .setting-field { min-width: 0; }
+.admin-page-content > .settings-shell .setting-field input,
+.admin-page-content > .settings-shell .setting-field select,
+.admin-page-content > .settings-shell .setting-field textarea {
+  min-width: 0;
+  border: 1px solid #d9e1ef;
+  border-radius: 12px;
+  background: #fbfcff;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.admin-page-content > .settings-shell .setting-field input:hover,
+.admin-page-content > .settings-shell .setting-field select:hover,
+.admin-page-content > .settings-shell .setting-field textarea:hover { border-color: #b8acf6; }
+.admin-page-content > .settings-shell .setting-field input:focus-visible,
+.admin-page-content > .settings-shell .setting-field select:focus-visible,
+.admin-page-content > .settings-shell .setting-field textarea:focus-visible {
+  border-color: #7555f3;
+  outline: 0;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(117 85 243 / 13%);
+}
+.admin-page-content > .settings-shell .ticket-filters .ticket-search,
+.admin-page-content > .settings-shell .ticket-filters select {
+  min-width: 0;
+  border: 1px solid #d9e1ef;
+  border-radius: 12px;
+}
+.admin-page-content > .settings-shell .ticket-filters select:focus-visible {
+  border-color: #7555f3;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(117 85 243 / 13%);
+}
+.admin-page-content > .settings-shell .stat-card { min-width: 0; }
+.admin-page-content > .settings-shell .support-ticket-panel .table-scroll { border-radius: 0 0 20px 20px; }
+
+@media (max-width: 1100px) {
+  .admin-page-content > .settings-shell .section-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .admin-page-content > .settings-shell .hero { min-height: 126px; border-radius: 18px; }
+  .admin-page-content > .settings-shell .settings-tabs { min-height: 64px; }
+  .admin-page-content > .settings-shell .settings-tabs button { min-height: 50px; }
+  .admin-page-content > .settings-shell .section-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-page-content > .settings-shell .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-page-content > .settings-shell .form-panel .panel-top { align-items: flex-start; }
+  .admin-page-content > .settings-shell .form-panel .save-button { width: 100%; }
+  .admin-page-content > .settings-shell .ticket-filters { grid-template-columns: minmax(0, 1fr) minmax(120px, .65fr); }
+}
+@media (max-width: 480px) {
+  .admin-page-content > .settings-shell .hero { min-height: 118px; padding: 16px 14px; }
+  .admin-page-content > .settings-shell .hero-title { max-width: calc(100% - 40px); }
+  .admin-page-content > .settings-shell .hero-title h1 { font-size: 20px; }
+  .admin-page-content > .settings-shell .hero-title p:not(.settings-eyebrow) { font-size: 12px; line-height: 1.45; }
+  .admin-page-content > .settings-shell .settings-tabs { gap: 4px; padding: 4px; border-radius: 14px; }
+  .admin-page-content > .settings-shell .settings-tabs button { min-height: 44px; gap: 5px; padding-inline: 5px; border-radius: 10px; font-size: 11px; }
+  .admin-page-content > .settings-shell .section-cards,
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-page-content > .settings-shell .section-cards .v-card { min-height: 100px; border-radius: 15px; }
+  .admin-page-content > .settings-shell .section-cards .v-card strong { font-size: 11px; }
+  .admin-page-content > .settings-shell .form-panel { border-radius: 16px; }
+  .admin-page-content > .settings-shell .form-panel .panel-top { padding: 14px 12px 8px; }
+  .admin-page-content > .settings-shell .form-grid { padding: 10px 12px 14px; }
+  .admin-page-content > .settings-shell .setting-field input,
+  .admin-page-content > .settings-shell .setting-field select,
+  .admin-page-content > .settings-shell .setting-field textarea { min-height: 46px; border-radius: 10px; }
+  .admin-page-content > .settings-shell .ticket-filters { grid-template-columns: minmax(0, 1fr); }
+  .admin-page-content > .settings-shell .ticket-filters .ticket-search { grid-column: auto; }
+  .admin-page-content > .settings-shell .support-ticket-panel > .panel-top { gap: 10px; }
+}
+@media (max-width: 340px) {
+  .admin-page-content > .settings-shell .section-cards,
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-content > .settings-shell .section-cards .v-card,
+  .admin-page-content > .settings-shell .setting-field input,
+  .admin-page-content > .settings-shell .setting-field select,
+  .admin-page-content > .settings-shell .setting-field textarea { transition: none; }
+}
+
 /* Support overview: shorter, wider cards with the label and count centered. */
 .admin-page-content > .admin-shell.settings-shell .stat-cards {
   grid-template-columns: repeat(5, minmax(0, 1fr));

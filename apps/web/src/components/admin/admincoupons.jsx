@@ -420,20 +420,6 @@ export default function AdminCoupons() {
             </button>
           </nav>
 
-          <label className="per-page">
-            Items per page:
-            <select
-              value={perPage}
-              onChange={(event) => {
-                setPerPage(Number(event.target.value));
-                setPage(1);
-              }}
-            >
-              <option value="4">4</option>
-              <option value="6">6</option>
-              <option value="10">10</option>
-            </select>
-          </label>
         </div>
       </section>
 

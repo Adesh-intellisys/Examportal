@@ -1378,3 +1378,162 @@
   .usersFilters .searchBox,
   .usersFilters .filterGroup select { transition: none; }
 }
+
+/* Final layout pass: keep filters, fields, table and dialogs aligned. */
+.usersManagement {
+  min-width: 0;
+  padding: clamp(20px, 2.1vw, 32px);
+  color: #102344;
+}
+
+.usersHeader {
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.usersHeader > div { min-width: 0; }
+
+.usersFilters {
+  display: grid;
+  grid-template-columns: minmax(230px, 2fr) repeat(3, minmax(145px, 1fr)) minmax(110px, .72fr);
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.searchBox,
+.usersFilters .filterGroup select,
+.usersFilters .resetBtn {
+  min-width: 0;
+  height: 46px;
+  border: 1px solid #d5deef;
+  border-radius: 11px;
+  background-color: #fff;
+  color: #102344;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+.usersFilters .searchBox { gap: 10px; }
+.usersFilters .searchBox input { height: 100%; }
+.usersFilters .searchBox input::placeholder { color: #8794aa; }
+.usersFilters .filterGroup { gap: 7px; }
+.usersFilters .filterGroup label { color: #52627b; font-size: 12px; }
+.usersFilters .resetBtn { width: 100%; font-weight: 650; }
+
+.usersFilters .searchBox:hover,
+.usersFilters .filterGroup select:hover,
+.usersFilters .resetBtn:hover {
+  border-color: #a99aff;
+}
+
+.usersFilters .searchBox:focus-within,
+.usersFilters .filterGroup select:focus-visible,
+.usersFilters .resetBtn:focus-visible {
+  border-color: #7555f3;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(117 85 243 / 14%);
+}
+
+.usersTableCard {
+  border-color: #e0e7f2;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgb(26 48 94 / 6%);
+}
+
+.tableScroll { overscroll-behavior-x: contain; }
+.usersTable thead th { height: 50px; padding-top: 12px; padding-bottom: 12px; }
+.usersTable td { padding-top: 14px; padding-bottom: 14px; }
+.usersTable tbody tr:nth-child(even) { background: #f8faff; }
+.usersTable tbody tr:hover td { background: #f1f4ff; }
+
+.actionWrapper { z-index: 2; }
+.actionBtn { border: 1px solid transparent; }
+.actionBtn:focus-visible,
+.userNameButton:focus-visible,
+.pagination button:focus-visible,
+.addUserBtn:focus-visible,
+.cancelModalBtn:focus-visible,
+.saveUserBtn:focus-visible,
+.modalCloseBtn:focus-visible {
+  outline: 3px solid rgb(117 85 243 / 28%);
+  outline-offset: 2px;
+}
+
+.actionDropdown {
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 168px;
+  padding: 6px;
+  border-color: #e0e7f2;
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgb(16 35 68 / 16%);
+}
+
+.actionDropdown button { min-height: 40px; border-radius: 8px; }
+.actionDropdown button:hover { background: #f1f0ff; color: #6045df; }
+.actionDropdown .deleteAction:hover { background: #fff1f2; color: #dc2626; }
+
+.userModalOverlay { padding: 20px; background: rgb(12 24 50 / 55%); backdrop-filter: blur(3px); }
+.userModal { border: 1px solid #e2e8f2; border-radius: 16px; box-shadow: 0 24px 70px rgb(12 24 50 / 24%); }
+.formGroup input,
+.formGroup select { min-height: 46px; border-color: #d5deef; border-radius: 10px; }
+.formGroup input:hover,
+.formGroup select:hover { border-color: #a99aff; }
+.formGroup input:focus-visible,
+.formGroup select:focus-visible { border-color: #7555f3; outline: none; box-shadow: 0 0 0 3px rgb(117 85 243 / 14%); }
+.cancelModalBtn { border-color: #d5deef; border-radius: 10px; }
+.saveUserBtn { border-radius: 10px; }
+
+@media (max-width: 1200px) {
+  .usersFilters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .usersFilters .searchBox { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .usersManagement { padding: 20px 16px; }
+  .usersHeader { align-items: flex-start; gap: 14px; }
+  .usersHeader h1 { font-size: clamp(22px, 5vw, 28px); }
+  .usersHeader p { max-width: 48ch; }
+  .usersFilters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .usersFilters .searchBox { grid-column: 1 / -1; }
+  .usersFilters .filterGroup { min-width: 0; }
+  .usersFilters .resetBtn { align-self: end; }
+  .usersTableCard { border: 0; background: transparent; box-shadow: none; }
+  .tableScroll { overflow: visible; }
+  .usersTable tbody { gap: 10px; }
+  .usersTable tbody tr { border-color: #e0e7f2; border-radius: 13px; box-shadow: 0 4px 14px rgb(26 48 94 / 5%); }
+  .usersTable tbody tr:nth-child(even) { background: #fff; }
+  .usersTable tbody tr:hover { background: #fff; }
+  .tableFooter { gap: 12px; }
+  .actionDropdown { right: calc(100% + 4px); top: 0; transform: none; }
+}
+
+@media (max-width: 480px) {
+  .usersManagement { padding: 16px 12px; }
+  .usersHeader { align-items: stretch; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+  .addUserBtn { align-self: flex-start; min-height: 42px; }
+  .usersFilters { grid-template-columns: minmax(0, 1fr); }
+  .usersFilters .searchBox { grid-column: auto; }
+  .usersFilters .filterGroup select,
+  .usersFilters .resetBtn,
+  .usersFilters .searchBox { height: 44px; }
+  .usersTable td:first-child { padding-right: 34px; }
+  .userDetails h4,
+  .userDetails p { max-width: min(62vw, 260px); }
+  .userModalOverlay { align-items: flex-end; padding: 10px; }
+  .userModal { max-height: calc(100dvh - 20px); padding: 18px; border-radius: 18px; }
+  .userModalHeader { gap: 12px; }
+  .userModalHeader h2 { font-size: 19px; }
+  .profileUploadSection { align-items: center; flex-direction: row; gap: 12px; }
+  .profilePreview { width: 64px; height: 64px; }
+  .userModalActions { justify-content: stretch; }
+  .cancelModalBtn,
+  .saveUserBtn { flex: 1; min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usersFilters .searchBox,
+  .usersFilters .filterGroup select,
+  .usersFilters .resetBtn { transition: none; }
+}

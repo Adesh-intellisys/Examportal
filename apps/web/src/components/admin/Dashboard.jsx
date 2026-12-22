@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PlanForm, blankPlan } from "./Subscription.jsx";
 import {
@@ -19,7 +19,122 @@ import {
   Trash2,
   Info,
    MoreVertical,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+
+const parseDateValue = (value) => {
+  const [year, month, day] = (value || "").split("-").map(Number);
+  return year && month && day ? new Date(year, month - 1, day) : new Date();
+};
+
+const toDateValue = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+function DashboardDatePicker({ value, onChange }) {
+  const selectedDate = parseDateValue(value);
+  const [isOpen, setIsOpen] = useState(false);
+  const [visibleMonth, setVisibleMonth] = useState(
+    () => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
+  );
+  const pickerRef = useRef(null);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event) => {
+      if (!pickerRef.current?.contains(event.target)) setIsOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  const year = visibleMonth.getFullYear();
+  const month = visibleMonth.getMonth();
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const monthLength = new Date(year, month + 1, 0).getDate();
+  const monthLabel = visibleMonth.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  const days = Array.from({ length: 42 }, (_, index) => {
+    const day = index - firstWeekday + 1;
+    return day > 0 && day <= monthLength ? day : null;
+  });
+  const displayDate = `${String(selectedDate.getDate()).padStart(2, "0")}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${selectedDate.getFullYear()}`;
+
+  const changeMonth = (offset) => {
+    setVisibleMonth((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
+  };
+
+  const chooseDate = (day) => {
+    onChange(toDateValue(new Date(year, month, day)));
+    setIsOpen(false);
+  };
+
+  const chooseToday = () => {
+    const today = new Date();
+    onChange(toDateValue(today));
+    setVisibleMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="dashboardDate" ref={pickerRef}>
+      <button
+        type="button"
+        className="dashboardDateTrigger"
+        aria-label={`Choose dashboard date, selected ${displayDate}`}
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        <span>{displayDate}</span>
+        <CalendarDays size={18} aria-hidden="true" />
+      </button>
+      {isOpen && (
+        <div className="dashboardCalendar" role="dialog" aria-label="Choose dashboard date">
+          <div className="dashboardCalendarHeader">
+            <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)}><ChevronLeft size={18} /></button>
+            <strong>{monthLabel}</strong>
+            <button type="button" aria-label="Next month" onClick={() => changeMonth(1)}><ChevronRight size={18} /></button>
+          </div>
+          <div className="dashboardCalendarGrid" role="grid" aria-label={monthLabel}>
+            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((weekday) => (
+              <span className="dashboardCalendarWeekday" key={weekday} role="columnheader">{weekday}</span>
+            ))}
+            {days.map((day, index) => {
+              const isSelected = day === selectedDate.getDate() && month === selectedDate.getMonth() && year === selectedDate.getFullYear();
+              const today = new Date();
+              const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+              return day ? (
+                <button
+                  type="button"
+                  key={`${year}-${month}-${day}`}
+                  className={`dashboardCalendarDay${isSelected ? " is-selected" : ""}${isToday ? " is-today" : ""}`}
+                  aria-label={`${monthLabel} ${day}${isSelected ? ", selected" : ""}`}
+                  aria-pressed={isSelected}
+                  onClick={() => chooseDate(day)}
+                >{day}</button>
+              ) : <span className="dashboardCalendarDay is-empty" key={`empty-${index}`} aria-hidden="true" />;
+            })}
+          </div>
+          <div className="dashboardCalendarFooter">
+            <span>{displayDate}</span>
+            <button type="button" onClick={chooseToday}>Today</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /* =====================================================
    STATS
@@ -361,13 +476,7 @@ const handleSavePolicy = () => {
           </p>
         </div>
 
-        <div className="dashboardDate">
-  <input
-    type="date"
-    value={selectedDate}
-    onChange={(e) => setSelectedDate(e.target.value)}
-  />
-</div>
+        <DashboardDatePicker value={selectedDate} onChange={setSelectedDate} />
       </div>
 
       {/* STAT CARDS */}
@@ -594,6 +703,8 @@ const handleSavePolicy = () => {
     <button
       type="button"
       className="threeDotButton"
+      aria-label={`Actions for ${plan.name}`}
+      aria-expanded={openMenuId === plan.id}
       onClick={() =>
         setOpenMenuId(
           openMenuId === plan.id ? null : plan.id
@@ -605,10 +716,11 @@ const handleSavePolicy = () => {
     </button>
 
     {openMenuId === plan.id && (
-      <div className="actionDropdown">
+      <div className="planActionDropdown" role="group" aria-label={`${plan.name} actions`}>
 
         <button
           type="button"
+          className="planActionOption"
           onClick={() => {
             handleEdit(plan);
             setOpenMenuId(null);
@@ -620,7 +732,7 @@ const handleSavePolicy = () => {
 
         <button
           type="button"
-          className="deleteOption"
+          className="planActionOption planActionDelete"
           onClick={() => {
             setOpenMenuId(null);
             handleDelete(plan.id);
@@ -694,8 +806,6 @@ const handleSavePolicy = () => {
                     <strong>{item.revenue}</strong>
                     <small>Revenue</small>
                   </div>
-
-                  <MiniGraph data={item.graph} exam={item.exam} />
                 </div>
               ))}
             </div>

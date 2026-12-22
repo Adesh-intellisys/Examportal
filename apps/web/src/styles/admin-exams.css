@@ -511,3 +511,138 @@ select.text-input { appearance: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Final responsive and form-control polish for the Exams screen. */
+.exam-page-root {
+  min-width: 0;
+  color: #102344;
+}
+
+.exam-page-root .page-header--banner {
+  gap: 20px;
+  min-height: 112px;
+  padding: 24px clamp(18px, 2vw, 30px);
+  border-radius: 20px;
+}
+
+.exam-page-root .page-header--banner > div { min-width: 0; }
+.exam-page-root .page-header--banner h1 { margin: 0; line-height: 1.2; font-size: clamp(23px, 2vw, 30px); }
+.exam-page-root .page-header--banner p { margin: 6px 0 0; line-height: 1.45; }
+.exam-page-root .page-header--banner .btn { flex: 0 0 auto; min-width: 150px; height: 46px; }
+
+.exam-page-root .stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.exam-page-root .exams-grid {
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 2.4fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.exam-page-root .exams-grid > div { min-width: 0; }
+.exam-page-root .ex-panel,
+.exam-page-root .exam-form,
+.exam-page-root .exams-grid > div > .panel { border-color: #dfe5f2; box-shadow: 0 8px 24px rgb(23 42 84 / 7%); }
+.exam-page-root .ex-panel { padding: 18px; border-radius: 20px; }
+.exam-page-root .ex-tools { gap: 12px; }
+.exam-page-root .ex-search-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 148px); gap: 9px; }
+.exam-page-root .ex-search-row .search-box { min-width: 0; }
+
+.exam-page-root .text-input {
+  min-width: 0;
+  height: 46px;
+  border: 1px solid #d5deef;
+  border-radius: 10px;
+  background-color: #fff;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.exam-page-root .text-input:hover,
+.exam-page-root .date-field:hover { border-color: #a99aff; }
+
+.exam-page-root .text-input:focus-visible,
+.exam-page-root .date-field:focus-within {
+  border-color: #7555f3;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(117 85 243 / 14%);
+}
+
+.exam-page-root .ex-sort { width: 100%; height: 46px; }
+.exam-page-root .search-box .text-input { padding-left: 38px; }
+.exam-page-root .ex-tabs { gap: 7px; }
+.exam-page-root .ex-item { min-width: 0; border-color: #e6eaf3; }
+.exam-page-root .ex-item:hover { border-color: var(--t-ring); }
+.exam-page-root .ex-item:focus-visible,
+.exam-page-root .chip:focus-visible,
+.exam-page-root .btn:focus-visible,
+.exam-page-root .tab:focus-visible {
+  outline: 3px solid rgb(117 85 243 / 28%);
+  outline-offset: 2px;
+}
+
+.exam-page-root .exam-form { border-radius: 20px; }
+.exam-page-root .exam-form__head { padding: 20px clamp(18px, 2vw, 28px); }
+.exam-page-root .exam-form__body { padding: 8px clamp(18px, 2vw, 28px) 26px; }
+.exam-page-root .form-section { min-width: 0; margin-top: 20px; }
+.exam-page-root .form-section__title { margin-bottom: 12px; }
+.exam-page-root .form-label { margin-top: 12px; color: var(--heading); font-size: 12px; font-weight: 650; }
+.exam-page-root .two-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.exam-page-root .date-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.exam-page-root .date-field { min-width: 0; height: 46px; border: 1px solid #d5deef; border-radius: 10px; }
+.exam-page-root .date-field input { width: 100%; font-size: 14px; }
+.exam-page-root .chip-row { gap: 9px; }
+.exam-page-root .chip { min-height: 38px; border-width: 1px; }
+.exam-page-root .form-actions { gap: 10px; margin-top: 28px; }
+.exam-page-root .form-actions .btn { min-width: 112px; }
+.exam-page-root .load-error { border: 1px solid #fecaca; }
+
+@media (max-width: 1100px) {
+  .exam-page-root .exams-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .exam-page-root .ex-panel { padding: 18px; }
+}
+
+@media (max-width: 760px) {
+  .exam-page-root .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .exam-page-root .stat-card { min-height: 78px; }
+  .exam-page-root .exam-form__head { align-items: flex-start; }
+  .exam-page-root .exam-form__head-right { justify-content: flex-end; }
+}
+
+@media (max-width: 600px) {
+  .exam-page-root .page-header--banner { align-items: stretch; gap: 14px; min-height: 0; padding: 18px; border-radius: 16px; }
+  .exam-page-root .page-header--banner .btn { width: 100%; min-width: 0; }
+  .exam-page-root .stats-grid { gap: 9px; }
+  .exam-page-root .stat-card { min-height: 72px; padding: 10px; gap: 8px; border-radius: 13px; }
+  .exam-page-root .stat-card__icon { width: 34px; height: 34px; }
+  .exam-page-root .stat-card__label { font-size: 10px; }
+  .exam-page-root .stat-card__value { font-size: 18px; }
+  .exam-page-root .ex-panel { padding: 14px; border-radius: 16px; }
+  .exam-page-root .ex-search-row { grid-template-columns: minmax(0, 1fr); }
+  .exam-page-root .ex-tabs { overflow-x: auto; padding: 2px 2px 5px; scrollbar-width: thin; }
+  .exam-page-root .exam-form { border-radius: 16px; }
+  .exam-page-root .exam-form__head { padding: 14px; }
+  .exam-page-root .exam-form__title { gap: 10px; }
+  .exam-page-root .exam-form__head-right { width: 100%; justify-content: space-between; }
+  .exam-page-root .exam-form__body { padding: 4px 14px 18px; }
+  .exam-page-root .two-cols,
+  .exam-page-root .date-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .exam-page-root .chip-row { gap: 7px; }
+  .exam-page-root .chip { min-height: 40px; padding: 0 12px; }
+  .exam-page-root .form-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exam-page-root .form-actions .btn { width: 100%; min-width: 0; padding: 0 10px; }
+  .exam-page-root .form-actions .btn--danger { grid-column: 1 / -1; }
+}
+
+@media (max-width: 380px) {
+  .exam-page-root .stats-grid { grid-template-columns: minmax(0, 1fr); }
+  .exam-page-root .stat-card { min-height: 64px; }
+  .exam-page-root .exam-preview__card { gap: 10px; padding: 12px 12px 12px 16px; }
+  .exam-page-root .exam-preview__main b { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-page-root .text-input,
+  .exam-page-root .ex-item { transition: none; }
+}
