@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+﻿import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Animated,
@@ -42,7 +42,7 @@ import {
 } from "../screens/student/ComingsoonScreen";
 
 import SearchBar from "../components/common/SearchBar";
-import { colors } from "../theme/colors";
+import { COLORS as colors } from "../theme/colors";
 import { radius, spacing } from "../theme/spacing";
 import { DESKTOP_BREAKPOINT, SIDEBAR_WIDTH } from "../theme/layout";
 
@@ -86,9 +86,15 @@ const menuGroups: { title: string; items: MenuItem[] }[] = [
       { name: "SubjectTests", label: "Preparation", icon: "◫" },
       { name: "MockTests", label: "Mock Tests", icon: "▤" },
       { name: "Practice", label: "Practice Questions", icon: "?" },
+      { name: "Schedule", label: "Schedule Exam", icon: "▦" },
+      { name: "MySchedule", label: "My Schedule", icon: "◷" },
       { name: "Results", label: "Results", icon: "▥" },
-      { name: "History", label: "History", icon: "◷" },
+      { name: "History", label: "History", icon: "◴" },
       { name: "Bookmarks", label: "Bookmarks", icon: "◆" },
+      { name: "Notifications", label: "Notifications", icon: "♧" },
+      { name: "Subscriptions", label: "Subscriptions", icon: "◇" },
+      { name: "Offers", label: "Offers", icon: "%" },
+      { name: "PaymentHistory", label: "Payment History", icon: "₹" },
       { name: "Settings", label: "Settings", icon: "⚙" },
     ],
   },
@@ -140,6 +146,7 @@ function Avatar({ name, size = 42 }: { name: string; size?: number }) {
         <Image
           source={require("../../assets/vedika.jpg")}
           style={{ width: size, height: size }}
+          resizeMode="cover"
           onError={() => setFailed(true)}
         />
       )}
@@ -610,7 +617,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     backgroundColor: "#101D42",
     borderRadius: 0,
-    shadowColor: colors.primaryDeep,
+    shadowColor: colors.primary,
     shadowOpacity: 0.28,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 8 },
@@ -658,7 +665,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
-    backgroundColor: colors.primaryDeep,
+    backgroundColor: colors.primary,
     borderBottomLeftRadius: radius.lg,
     borderBottomRightRadius: radius.lg,
   },
@@ -718,10 +725,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingTop: spacing.sm,
     paddingHorizontal: spacing.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.white,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    shadowColor: colors.primaryDeep,
+    shadowColor: colors.primary,
     shadowOpacity: 0.15,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: -4 },
@@ -737,7 +744,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#F4F2FF",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.95)",
-    shadowColor: colors.primaryDeep,
+    shadowColor: colors.primary,
     shadowOpacity: 0.12,
     shadowRadius: 5,
     shadowOffset: { width: 0, height: 3 },
