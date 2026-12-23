@@ -503,6 +503,27 @@ select.text-input { appearance: auto; }
 .detail-row > span:first-child { color: var(--purple); font-size: 12px; font-weight: 600; }
 .detail-row > span:last-child { font-weight: 700; color: var(--heading); text-align: right; word-break: break-word; }
 
+.subscription-details-modal .subscription-details-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.subscription-details-modal .subscription-details-head h2 { min-width: 0; margin: 0; }
+.subscription-details-modal .subscription-details-head .modal__close {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.subscription-details-modal .subscription-details-actions {
+  justify-content: center;
+  margin-top: 20px;
+}
+
 /* =====================================================
    MODALS
    ===================================================== */

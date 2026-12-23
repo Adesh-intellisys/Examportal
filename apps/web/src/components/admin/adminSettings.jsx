@@ -296,8 +296,10 @@ export default function AdminSettings({ initialTab = "settings" }) {
                     aria-pressed={statusFilter === stat.filter}
                     onClick={() => setStatusFilter(stat.filter)}>
                     <span className="s-icon"><Icon size={26} /></span>
-                    <small>{stat.label}</small>
-                    <b>{stat.value}</b>
+                    <span className="support-stat-copy">
+                      <small>{stat.label}</small>
+                      <b>{stat.value}</b>
+                    </span>
                   </button>
                 );
               })}

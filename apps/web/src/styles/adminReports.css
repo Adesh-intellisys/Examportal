@@ -995,12 +995,12 @@ tbody tr:hover {
   position: relative;
   isolation: isolate;
   display: flex;
-  min-height: 202px;
+  min-height: 172px;
   justify-content: space-between;
   align-items: center;
   overflow: hidden;
   margin-bottom: 18px;
-  padding: 24px 22px;
+  padding: 18px 22px;
   border-radius: 26px;
   color: #fff;
   background: linear-gradient(108deg, #171538 0%, #322278 48%, #7048f4 100%);
@@ -1225,7 +1225,7 @@ tbody tr:hover {
 }
 @media (max-width: 600px) {
   .admin-page-content > .admin-shell.admin-reports-root .admin-content { padding: 12px 10px 24px; }
-  .admin-page-content > .admin-shell.admin-reports-root .hero { min-height: 190px; padding: 22px 18px; }
+  .admin-page-content > .admin-shell.admin-reports-root .hero { min-height: 160px; padding: 18px; }
   .admin-page-content > .admin-shell.admin-reports-root .hero-mark { top: 18px; right: 16px; width: 48px; height: 48px; border-radius: 15px; }
   .admin-page-content > .admin-shell.admin-reports-root .hero-copy { max-width: 82%; }
   .admin-page-content > .admin-shell.admin-reports-root .hero-copy > p:not(.hero-eyebrow) { font-size: 13px; }

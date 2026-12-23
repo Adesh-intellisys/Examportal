@@ -4029,13 +4029,19 @@ body {
   gap: 20px;
 }
 .admin-page-content .dashboardBottomGrid > .dashboardBottomLeft,
-.admin-page-content .dashboardBottomGrid > .dashboardBottomRight { min-height: 0; }
+.admin-page-content .dashboardBottomGrid > .dashboardBottomRight {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
 .admin-page-content .dashboardBottomGrid > .dashboardBottomLeft > .plansPanel,
 .admin-page-content .dashboardBottomGrid > .dashboardBottomRight > .summaryPanel {
   height: 100%;
 }
 .admin-page-content .dashboardBottomGrid .plansPanel,
 .admin-page-content .dashboardBottomGrid .summaryPanel {
+  width: 100%;
+  height: 100%;
   min-width: 0;
   overflow: hidden;
   border: 1px solid #e0e5f3;
@@ -4197,7 +4203,7 @@ body {
 .admin-page-content .dashboardTopGrid > .revenuePanel {
   position: relative;
   min-width: 0;
-  min-height: 100%;
+  min-height: 0;
   overflow: hidden;
   border: 1px solid #e0e5f3;
   border-radius: 22px;
@@ -4225,6 +4231,16 @@ body {
 .admin-page-content .revenuePanel > .panelHeader {
   min-height: 66px;
   padding: 18px 22px 12px;
+}
+.admin-page-content .revenuePanel > .panelHeader {
+  min-height: 56px;
+  padding-top: 10px;
+  padding-bottom: 8px;
+}
+.admin-page-content .accessPanel > .panelHeader {
+  min-height: 56px;
+  padding-top: 10px;
+  padding-bottom: 8px;
 }
 .admin-page-content .accessPanel > .panelHeader h3,
 .admin-page-content .revenuePanel > .panelHeader h3 {
@@ -4292,8 +4308,9 @@ body {
   background-color: #fff;
 }
 .admin-page-content .revenuePanel .revenueContent {
-  min-height: 245px;
-  padding: 8px 22px 20px;
+  min-height: 0;
+  padding: 4px 22px 12px;
+  align-content: center;
   gap: clamp(14px, 2vw, 28px);
 }
 .admin-page-content .revenuePanel .dynamicDonutWrapper { flex: 0 0 150px; }
@@ -5035,6 +5052,43 @@ body {
   .admin-page-content .quickSection .quickActions { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Keep dashboard panels aligned to their content while sharing row height. */
+.admin-page-content .dashboardTopGrid {
+  align-items: stretch;
+}
+.admin-page-content .dashboardTopGrid > .accessPanel,
+.admin-page-content .dashboardTopGrid > .revenuePanel {
+  align-self: stretch;
+  min-height: 0;
+}
+.admin-page-content .dashboardTopGrid > .accessPanel {
+  padding-bottom: 0;
+}
+.admin-page-content .dashboardTopGrid > .accessPanel > .panelHeader,
+.admin-page-content .dashboardTopGrid > .revenuePanel > .panelHeader {
+  min-height: 56px;
+  padding: 10px 22px 8px;
+}
+.admin-page-content .dashboardTopGrid > .revenuePanel .revenueContent {
+  min-height: 0;
+  padding: 4px 22px 12px;
+}
+.admin-page-content .dashboardBottomGrid {
+  align-items: stretch;
+}
+.admin-page-content .dashboardBottomGrid > .dashboardBottomLeft,
+.admin-page-content .dashboardBottomGrid > .dashboardBottomRight {
+  display: flex;
+  align-self: stretch;
+  min-width: 0;
+}
+.admin-page-content .dashboardBottomGrid .plansPanel,
+.admin-page-content .dashboardBottomGrid .summaryPanel {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+}
+
 /* Revenue overview chart, legend and period selector alignment. */
 .admin-page-content .dashboardTopGrid > .revenuePanel {
   display: flex;
@@ -5066,7 +5120,7 @@ body {
 }
 .admin-page-content .revenuePanel .revenueContent {
   display: grid;
-  grid-template-columns: minmax(145px, .8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 1.2fr);
   align-items: center;
   gap: clamp(12px, 2vw, 24px);
   flex: 1;
@@ -5075,8 +5129,8 @@ body {
 }
 .admin-page-content .revenuePanel .dynamicDonutWrapper {
   justify-self: center;
-  width: 156px;
-  height: 156px;
+  width: 210px;
+  height: 210px;
   min-width: 0;
   flex-basis: auto;
 }
@@ -5098,8 +5152,8 @@ body {
 .admin-page-content .revenuePanel .dynamicRevenueLegend > b { color: #62718a; font-size: 11px; }
 
 @media (max-width: 760px) {
-  .admin-page-content .revenuePanel .revenueContent { grid-template-columns: minmax(130px, .7fr) minmax(0, 1.3fr); gap: 12px; }
-  .admin-page-content .revenuePanel .dynamicDonutWrapper { width: 140px; height: 140px; }
+  .admin-page-content .revenuePanel .revenueContent { grid-template-columns: minmax(180px, .8fr) minmax(0, 1.2fr); gap: 12px; }
+  .admin-page-content .revenuePanel .dynamicDonutWrapper { width: 180px; height: 180px; }
 }
 @media (max-width: 560px) {
   .admin-page-content .revenuePanel > .panelHeader { align-items: center; flex-wrap: nowrap; padding: 16px 15px 12px; }
@@ -5120,6 +5174,8 @@ body {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  align-self: start;
   padding-bottom: 18px;
 }
 .admin-page-content .accessPanel > .panelHeader {
@@ -5127,8 +5183,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 76px;
-  padding: 18px clamp(18px, 2.2vw, 28px) 14px;
+  min-height: 60px;
+  padding: 12px clamp(18px, 2.2vw, 28px) 8px;
 }
 .admin-page-content .accessPanel > .panelHeader h3 {
   margin: 0;
@@ -5228,4 +5284,39 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .admin-page-content .statsGrid .statCard:hover .statIcon,
   .admin-page-content .accessPanel .policyCard { transition: none; }
+}
+
+/* Final dashboard alignment: equal panel heights within each desktop row. */
+.admin-page-content .dashboardTopGrid,
+.admin-page-content .dashboardBottomGrid {
+  align-items: stretch;
+}
+.admin-page-content .dashboardTopGrid > .accessPanel,
+.admin-page-content .dashboardTopGrid > .revenuePanel {
+  align-self: stretch;
+  min-height: 0;
+}
+.admin-page-content .dashboardTopGrid > .accessPanel {
+  padding-bottom: 0;
+}
+.admin-page-content .dashboardTopGrid > .accessPanel > .panelHeader,
+.admin-page-content .dashboardTopGrid > .revenuePanel > .panelHeader {
+  min-height: 56px;
+  padding: 10px 22px 8px;
+}
+.admin-page-content .dashboardTopGrid > .revenuePanel .revenueContent {
+  min-height: 0;
+  padding: 4px 22px 12px;
+}
+.admin-page-content .dashboardBottomGrid > .dashboardBottomLeft,
+.admin-page-content .dashboardBottomGrid > .dashboardBottomRight {
+  display: flex;
+  align-self: stretch;
+  min-width: 0;
+}
+.admin-page-content .dashboardBottomGrid .plansPanel,
+.admin-page-content .dashboardBottomGrid .summaryPanel {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
 }

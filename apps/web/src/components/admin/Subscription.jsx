@@ -450,8 +450,8 @@ function SubscriptionRowMenu({ sub, onView, onStatus }) {
 function SubscriptionDetails({ sub, onClose }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="form-head">
+      <div className="modal subscription-details-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="form-head subscription-details-head">
           <h2 className="with-icon">
             <span className="avatar avatar--lg">{initials(sub.student)}</span>
             {sub.student}
@@ -477,7 +477,7 @@ function SubscriptionDetails({ sub, onClose }) {
           <div className="detail-row"><span>Status</span><span><StatusBadge status={sub.status} /></span></div>
         </div>
 
-        <div className="form-actions">
+        <div className="form-actions subscription-details-actions">
           <button className="btn btn--outline" onClick={onClose}>Close</button>
         </div>
       </div>

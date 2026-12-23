@@ -1537,3 +1537,108 @@
   .usersFilters .filterGroup select,
   .usersFilters .resetBtn { transition: none; }
 }
+
+/* Final field and mobile layout polish for Users Management. */
+.usersManagement { width: 100%; }
+.usersFilters .searchBox,
+.usersFilters .filterGroup select,
+.usersFilters .resetBtn {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.usersFilters .searchBox { overflow: hidden; }
+.usersFilters .searchBox input {
+  min-width: 0;
+  outline: none;
+  box-shadow: none;
+}
+.usersFilters .searchBox input:focus-visible { outline: none; box-shadow: none; }
+.usersFilters .filterGroup select {
+  width: 100%;
+  padding-right: 34px;
+  color: #263752;
+  cursor: pointer;
+}
+.usersFilters .filterGroup select:focus,
+.usersFilters .filterGroup select:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.usersFilters .searchBox:focus-within,
+.usersFilters .filterGroup:focus-within select {
+  border-color: #7555f3;
+  box-shadow: 0 0 0 3px rgb(117 85 243 / 14%);
+}
+.usersFilters .resetBtn {
+  justify-content: center;
+  border-color: #d5deef;
+  color: #34445f;
+  background: #fff;
+  cursor: pointer;
+}
+.usersTableCard { min-width: 0; overflow: hidden; }
+.tableScroll { min-width: 0; }
+.usersTable { width: 100%; }
+.usersTable td { vertical-align: middle; }
+.usersTable tbody tr { transition: background-color .16s ease; }
+.userModalOverlay { overflow-y: auto; overscroll-behavior: contain; }
+.userModal {
+  width: min(520px, 100%);
+  max-height: min(90dvh, 760px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  background: #fff;
+}
+.formGroup input,
+.formGroup select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d5deef;
+  border-radius: 10px;
+  background: #fbfcff;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.formGroup input:hover,
+.formGroup select:hover { border-color: #b9adfa; }
+.formGroup input:focus-visible,
+.formGroup select:focus-visible {
+  border-color: #7555f3;
+  outline: none;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(117 85 243 / 14%);
+}
+.userModalActions { justify-content: center; gap: 10px; }
+.cancelModalBtn,
+.saveUserBtn { min-width: 132px; min-height: 44px; border-radius: 10px; }
+.actionDropdown { z-index: 20; }
+.actionDropdown button:focus-visible { outline: 2px solid #7555f3; outline-offset: 1px; }
+
+@media (max-width: 760px) {
+  .usersManagement { padding: 18px 14px; }
+  .usersFilters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .usersTableCard { overflow: visible; }
+  .tableScroll { overflow: visible; }
+  .usersTable tbody tr { border: 1px solid #e0e7f2; }
+  .usersTable tbody tr:hover td { background: transparent; }
+  .usersTable tbody tr:hover { border-color: #c9c1ff; box-shadow: 0 7px 18px rgb(28 34 76 / 8%); }
+}
+@media (max-width: 480px) {
+  .usersManagement { padding: 16px 12px; }
+  .usersFilters { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .usersFilters .searchBox { grid-column: auto; }
+  .usersHeader .addUserBtn { align-self: flex-start; }
+  .userModalOverlay { align-items: center; padding: 10px; }
+  .userModal { width: 100%; max-height: calc(100dvh - 20px); padding: 17px; border-radius: 16px; }
+  .formRow { flex-direction: column; gap: 0; }
+  .userModalActions { display: grid; grid-template-columns: 1fr 1fr; }
+  .cancelModalBtn,
+  .saveUserBtn { min-width: 0; width: 100%; }
+  .actionDropdown { right: 0; top: calc(100% + 4px); transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .usersTable tbody tr,
+  .formGroup input,
+  .formGroup select { transition: none; }
+}

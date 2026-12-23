@@ -1144,31 +1144,42 @@
 }
 
 /* Support overview: shorter, wider cards with the label and count centered. */
-.admin-page-content > .admin-shell.settings-shell .stat-cards {
+.admin-page-content > .settings-shell .stat-cards {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
-.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card {
+.admin-page-content > .settings-shell .stat-cards > .stat-card {
   display: flex;
   min-width: 0;
-  min-height: 124px;
+  min-height: 104px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.admin-page-content > .settings-shell .stat-cards > .stat-card .s-icon {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: 14px;
+}
+
+.admin-page-content > .settings-shell .stat-cards > .stat-card .support-stat-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 10px 9px;
-  text-align: center;
 }
 
-.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card .s-icon {
-  width: 36px;
-  height: 36px;
-  margin-bottom: 1px;
-  border-radius: 12px;
-}
-
-.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card small {
+.admin-page-content > .settings-shell .stat-cards > .stat-card small {
   align-self: auto;
   margin: 0;
   color: #334563;
@@ -1177,28 +1188,28 @@
   text-align: center;
 }
 
-.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card b {
+.admin-page-content > .settings-shell .stat-cards > .stat-card b {
   color: #1d2f4e;
   font-size: 27px;
   line-height: 1;
 }
 
-.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card:hover,
-.admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card:focus-visible {
+.admin-page-content > .settings-shell .stat-cards > .stat-card:hover,
+.admin-page-content > .settings-shell .stat-cards > .stat-card:focus-visible {
   transform: translateY(-3px);
 }
 
 @media (max-width: 1100px) {
-  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {
-  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-  .admin-page-content > .admin-shell.settings-shell .stat-cards > .stat-card { min-height: 118px; }
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .admin-page-content > .settings-shell .stat-cards > .stat-card { min-height: 96px; }
 }
 
 @media (max-width: 390px) {
-  .admin-page-content > .admin-shell.settings-shell .stat-cards { grid-template-columns: minmax(0, 1fr); }
+  .admin-page-content > .settings-shell .stat-cards { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Notification preferences form layout and controls. */

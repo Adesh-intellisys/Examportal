@@ -152,17 +152,9 @@ const stats = [
 
 const initialPlans = [
   { id: 1, exam: "JEE", name: "JEE Monthly", duration: "1 Month", price: "499", active: true },
-  { id: 2, exam: "JEE", name: "JEE 6 Months", duration: "6 Months", price: "2,499", active: false },
-  { id: 3, exam: "JEE", name: "JEE 1 Year", duration: "12 Months", price: "3,999", active: true },
-  { id: 4, exam: "NEET", name: "NEET Monthly", duration: "1 Month", price: "499", active: false },
-  { id: 5, exam: "NEET", name: "NEET 6 Months", duration: "6 Months", price: "2,299", active: true },
-  { id: 6, exam: "NEET", name: "NEET 1 Year", duration: "12 Months", price: "3,699", active: true },
-  { id: 7, exam: "CET", name: "CET Monthly", duration: "1 Month", price: "399", active: true },
-  { id: 8, exam: "CET", name: "CET 6 Months", duration: "6 Months", price: "1,899", active: true },
-  { id: 9, exam: "CET", name: "CET 1 Year", duration: "12 Months", price: "2,999", active: true },
-  { id: 10, exam: "FMGE", name: "FMGE Monthly", duration: "1 Month", price: "499", active: true },
-  { id: 11, exam: "FMGE", name: "FMGE 6 Months", duration: "6 Months", price: "2,499", active: true },
-  { id: 12, exam: "FMGE", name: "FMGE 1 Year", duration: "12 Months", price: "3,999", active: true },
+  { id: 2, exam: "NEET", name: "NEET Monthly", duration: "1 Month", price: "499", active: false },
+  { id: 3, exam: "CET", name: "CET Monthly", duration: "1 Month", price: "399", active: true },
+  { id: 4, exam: "FMGE", name: "FMGE Monthly", duration: "1 Month", price: "499", active: true },
 ];
 
 const DASHBOARD_EXTRA_PLANS_KEY = "examportal_dashboard_extra_plans";

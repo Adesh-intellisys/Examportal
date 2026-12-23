@@ -2152,6 +2152,52 @@
 .admin-page-content > .admin-shell.admin-offers-root .offer-details-grid dd { margin: 0; color: #172554; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
 .admin-page-content > .admin-shell.admin-offers-root .offer-details-footer { display: flex; justify-content: flex-end; margin-top: 18px; }
 
+/* Offer details dialog spacing and responsive polish. */
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-modal {
+  width: min(100%, 610px) !important;
+  max-width: calc(100vw - 40px);
+  max-height: min(86vh, 720px);
+  padding: 26px;
+  border: 1px solid #e6e9f3;
+  border-radius: 20px;
+}
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-modal .offer-modal-heading {
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e8ebf4;
+}
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-modal .offer-modal-heading > div { min-width: 0; }
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-modal .offer-modal-heading h2 {
+  margin-top: 8px;
+  color: #1d2c54;
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-modal .offer-modal-subtitle {
+  margin: 6px 0 0;
+  color: #71809a;
+  font-size: 13px;
+}
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-grid { gap: 10px; }
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-grid > div {
+  min-height: 64px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-grid > div:last-child { grid-column: 1 / -1; }
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-footer {
+  justify-content: center;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e8ebf4;
+}
+.admin-page-content > .admin-shell.admin-offers-root .offer-details-footer .button { min-width: 92px; min-height: 42px; }
+
 @media (max-width: 1120px) {
   .admin-page-content > .admin-shell.admin-offers-root .offers-page .offer-type-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -2169,6 +2215,8 @@
   .admin-page-content > .admin-shell.admin-offers-root .offers-page .offer-type-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .admin-page-content > .admin-shell.admin-offers-root .offers-page .offer-type { min-height: 112px; padding: 12px; }
   .admin-page-content > .admin-shell.admin-offers-root .offer-details-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-page-content > .admin-shell.admin-offers-root .offer-details-modal { padding: 20px; border-radius: 17px; }
+  .admin-page-content > .admin-shell.admin-offers-root .offer-details-grid > div:last-child { grid-column: auto; }
 }
 
 @media (max-width: 360px) {

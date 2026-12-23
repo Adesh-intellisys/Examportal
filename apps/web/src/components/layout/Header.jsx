@@ -11,7 +11,7 @@ export default function Header({ onMenuClick = () => {} }) {
   <button type="button" className="admin-mobile-menu" onClick={onMenuClick} aria-label="Open navigation">
     <Menu size={21} />
   </button>
-  <h2>Welcome to Admin Dashboard</h2>
+  <h2>Welcome to Admin Panel</h2>
 
   <div className="headerRight">
     <button
