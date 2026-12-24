@@ -1,490 +1,370 @@
 import "../../../styles/profile.css";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ChevronRight,
-  UserRound,
-  Pencil,
-  Camera,
-  Mail,
-  Phone,
-  FileText,
-  Zap,
-  LockKeyhole,
-  X,
-  CheckCircle2,
-  ShieldCheck,
-  Eye,
-  EyeOff,
+  BadgeCheck, CalendarClock, Camera, CheckCircle2, ClipboardList, Copy, Eye, EyeOff,
+  FileText, GraduationCap, IdCard, Layers, ListChecks, LockKeyhole, Mail,
+  MessageCircle, Pencil, Phone, ShieldCheck, Target, User, UserRound, X,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
+const PHOTO_KEY = "examhub-profile-photo";
+const PROFILE_KEY = "examhub-profile-info";
 
 const initialStudent = {
   name: "Gayatri Gadbail",
-  role: "Student",
   email: "gayatri.gadbail@gmail.com",
   phone: "+91 93591 71730",
   studentId: "STU10024",
-  registrationDate: "05 Oct 2025",
   status: "Active",
-  lastLogin: "05 Oct 2025, 10:20 AM",
-  examName: "Full Stack Development",
-  category: "Technical",
-  examType: "Free Exam",
-  validity: "30 Days",
-  attemptLimit: "3",
-  questions: "30",
 };
 
-function InfoRow({ label, value, status }) {
-  return (
-    <div className="sp-info-row">
-      <span className="sp-info-label">{label}</span>
-      <span className="sp-info-colon">:</span>
-      <span className="sp-info-value">
-        {status ? (
-          <span className="sp-status">
-            <span className="sp-status-dot" />
-            {value}
-          </span>
-        ) : (
-          value
-        )}
-      </span>
-    </div>
-  );
+const examRows = [
+  ["Exam Name", "Full Stack Development", FileText, "#1557e8"],
+  ["Category", "Technical", Layers, "#6d3fd1"],
+  ["Exam Type", "Free Exam", BadgeCheck, "#047857"],
+  ["Validity", "30 Days", CalendarClock, "#b45309"],
+  ["Attempt Limit", "3", Target, "#be123c"],
+  ["Questions per Exam", "30", ListChecks, "#0e7490"],
+];
+
+const readStored = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const writeStored = (key, value) => {
+  try {
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// Crop to a 400x400 square so the photo is small enough to store
+function toSquare(source, width, height, mirror = false) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 400;
+  const ctx = canvas.getContext("2d");
+  const side = Math.min(width, height);
+  if (mirror) {
+    ctx.translate(400, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, 400, 400);
+  return canvas.toDataURL("image/jpeg", 0.85);
 }
 
-function ProfileModal({ type, student, onClose, onSave }) {
-  const isPassword = type === "password";
-
-  const [form, setForm] = useState(
-    isPassword
-      ? { currentPassword: "", newPassword: "", confirmPassword: "" }
-      : { name: student.name, email: student.email, phone: student.phone }
-  );
-
-  const [showPasswords, setShowPasswords] = useState(false);
-  const [error, setError] = useState("");
-
-  const updateField = (event) => {
-    setForm({ ...form, [event.target.name]: event.target.value });
-    setError("");
-  };
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-
-    if (isPassword) {
-      if (
-        !form.currentPassword ||
-        !form.newPassword ||
-        !form.confirmPassword
-      ) {
-        setError("Please complete all password fields.");
-        return;
-      }
-
-      if (form.newPassword.length < 8) {
-        setError("Your new password must contain at least 8 characters.");
-        return;
-      }
-
-      if (form.newPassword !== form.confirmPassword) {
-        setError("New password and confirmation do not match.");
-        return;
-      }
-
-      onSave({ ...form, action: "password" });
-      return;
-    }
-
-    if (!form.name.trim() || !form.email.trim() || !form.phone.trim()) {
-      setError("Please complete all profile fields.");
-      return;
-    }
-
-    onSave({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim(),
-      action: "profile",
-    });
-  };
-
-  const title = isPassword
-    ? "Change Password"
-    : type === "edit"
-      ? "Edit Profile"
-      : "Update Information";
-
+function Modal({ title, onClose, children }) {
   return (
-    <div
-      className="sp-modal-overlay"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section
-        className="sp-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="sp-modal-title"
-      >
-        <div className="sp-modal-heading">
-          <div>
-            <h2 id="sp-modal-title">{title}</h2>
-            <p>
-              {isPassword
-                ? "Choose a strong password to protect your account."
-                : "Review and update your student information."}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="sp-close-button"
-            onClick={onClose}
-            aria-label="Close dialog"
-          >
-            <X size={19} />
+    <div className="sp-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <section className="sp-modal" role="dialog" aria-modal="true" aria-label={title}>
+        <header>
+          <h2>{title}</h2>
+          <button type="button" className="sp-close" onClick={onClose} aria-label="Close">
+            <X size={18} />
           </button>
-        </div>
-
-        <form className="sp-form" onSubmit={handleSubmit}>
-          {isPassword ? (
-            <>
-              {[
-                ["currentPassword", "Current Password"],
-                ["newPassword", "New Password"],
-                ["confirmPassword", "Confirm New Password"],
-              ].map(([name, label]) => (
-                <label className="sp-field" key={name}>
-                  <span>{label}</span>
-                  <div className="sp-password-input">
-                    <input
-                      name={name}
-                      type={showPasswords ? "text" : "password"}
-                      value={form[name]}
-                      onChange={updateField}
-                      autoComplete={
-                        name === "currentPassword"
-                          ? "current-password"
-                          : "new-password"
-                      }
-                      required
-                    />
-                    {name !== "currentPassword" && (
-                      <button
-                        type="button"
-                        className="sp-password-toggle"
-                        onClick={() => setShowPasswords(!showPasswords)}
-                        aria-label={
-                          showPasswords ? "Hide passwords" : "Show passwords"
-                        }
-                      >
-                        {showPasswords ? (
-                          <EyeOff size={17} />
-                        ) : (
-                          <Eye size={17} />
-                        )}
-                      </button>
-                    )}
-                  </div>
-                </label>
-              ))}
-            </>
-          ) : (
-            <>
-              <label className="sp-field">
-                <span>Full Name</span>
-                <input
-                  name="name"
-                  value={form.name}
-                  onChange={updateField}
-                  autoComplete="name"
-                  required
-                />
-              </label>
-
-              <label className="sp-field">
-                <span>Email Address</span>
-                <input
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={updateField}
-                  autoComplete="email"
-                  required
-                />
-              </label>
-
-              <label className="sp-field">
-                <span>Mobile Number</span>
-                <input
-                  name="phone"
-                  value={form.phone}
-                  onChange={updateField}
-                  autoComplete="tel"
-                  required
-                />
-              </label>
-            </>
-          )}
-
-          {error && <p className="sp-form-error">{error}</p>}
-
-          <div className="sp-modal-actions">
-            <button
-              type="button"
-              className="sp-secondary-button"
-              onClick={onClose}
-            >
-              Cancel
-            </button>
-            <button type="submit" className="sp-primary-button">
-              {isPassword ? "Update Password" : "Save Changes"}
-            </button>
-          </div>
-        </form>
+        </header>
+        {children}
       </section>
     </div>
   );
 }
 
-export default function Profile() {
-  const navigate = useNavigate();
-  const photoInputRef = useRef(null);
+function CameraModal({ hasPhoto, onPhoto, onClose }) {
+  const videoRef = useRef(null);
+  const fileRef = useRef(null);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
 
-  const [student, setStudent] = useState(initialStudent);
-  const [photo, setPhoto] = useState("");
-  const [modalType, setModalType] = useState(null);
-  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    let stream;
+    let closed = false;
 
-  const showNotice = (message) => {
-    setNotice(message);
-    window.setTimeout(() => setNotice(""), 4000);
-  };
-
-  const handleSave = (data) => {
-    if (data.action === "password") {
-      // Connect to your authenticated backend password API here.
-      // Never save a password in localStorage or frontend profile state.
-      setModalType(null);
-      showNotice(
-        "Connect the password API to securely complete this change."
-      );
-      return;
+    async function start() {
+      try {
+        const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        if (closed) {
+          media.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        stream = media;
+        videoRef.current.srcObject = media;
+      } catch {
+        if (!closed) setError("Camera not available. Allow camera access or upload a photo.");
+      }
     }
+    start();
 
-    const { action, ...profileFields } = data;
-    setStudent((current) => ({ ...current, ...profileFields }));
-    setModalType(null);
-    showNotice("Profile information updated in this session.");
+    // Turn the camera off when the popup closes
+    return () => {
+      closed = true;
+      stream?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
+
+  const capture = () => {
+    const video = videoRef.current;
+    onPhoto(toSquare(video, video.videoWidth, video.videoHeight, true));
   };
 
-  const handlePhotoChange = (event) => {
-    const file = event.target.files?.[0];
+  const upload = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      showNotice("Please select a valid image.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      showNotice("Please choose an image smaller than 5 MB.");
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => setPhoto(reader.result);
-    reader.readAsDataURL(file);
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      onPhoto(toSquare(img, img.width, img.height));
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      setError("This file could not be opened. Choose a JPG or PNG image.");
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
   };
 
   return (
-    <div className="sp-app">
-      <main className="sp-main">
-          <div className="sp-page-heading">
-            <div>
-              <h1>Profile</h1>
-              <p>View and manage your personal information and exam details.</p>
-            </div>
+    <Modal title="Profile photo" onClose={onClose}>
+      {error ? (
+        <p className="sp-error">{error}</p>
+      ) : (
+        <video ref={videoRef} className="sp-video" autoPlay playsInline muted
+          onLoadedMetadata={() => setReady(true)} />
+      )}
+      <div className="sp-modal-actions">
+        {hasPhoto && (
+          <button type="button" className="sp-btn light" onClick={() => onPhoto("")}>Remove</button>
+        )}
+        <button type="button" className="sp-btn light" onClick={() => fileRef.current.click()}>
+          Upload photo
+        </button>
+        <button type="button" className="sp-btn" onClick={capture} disabled={!ready || !!error}>
+          Capture
+        </button>
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={upload} />
+    </Modal>
+  );
+}
 
-            <button
-              type="button"
-              className="sp-primary-button sp-edit-profile"
-              onClick={() => setModalType("edit")}
-            >
-              <Pencil size={17} />
-              Edit Profile
+function FormModal({ type, student, onSave, onClose }) {
+  const isPassword = type === "password";
+  const fields = isPassword
+    ? [
+        ["currentPassword", "Current password", "password"],
+        ["newPassword", "New password", "password"],
+        ["confirmPassword", "Confirm new password", "password"],
+      ]
+    : [
+        ["name", "Full name", "text"],
+        ["email", "Email address", "email"],
+        ["phone", "Mobile number", "tel"],
+      ];
+
+  const [form, setForm] = useState(() =>
+    Object.fromEntries(fields.map(([key]) => [key, isPassword ? "" : student[key]]))
+  );
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (Object.values(form).some((v) => !v.trim())) return setError("Please fill in all fields.");
+    if (isPassword && form.newPassword.length < 8)
+      return setError("New password needs at least 8 characters.");
+    if (isPassword && form.newPassword !== form.confirmPassword)
+      return setError("New password and confirmation do not match.");
+    onSave(form);
+  };
+
+  return (
+    <Modal title={isPassword ? "Change password" : "Update information"} onClose={onClose}>
+      <form onSubmit={submit}>
+        {fields.map(([key, label, inputType]) => (
+          <label key={key}>
+            {label}
+            <input
+              type={isPassword && show ? "text" : inputType}
+              value={form[key]}
+              onChange={(e) => {
+                setForm({ ...form, [key]: e.target.value });
+                setError("");
+              }}
+              required
+            />
+          </label>
+        ))}
+        {isPassword && (
+          <button type="button" className="sp-show" onClick={() => setShow(!show)}>
+            {show ? <EyeOff size={16} /> : <Eye size={16} />}
+            {show ? "Hide passwords" : "Show passwords"}
+          </button>
+        )}
+        {error && <p className="sp-error">{error}</p>}
+        <div className="sp-modal-actions">
+          <button type="button" className="sp-btn light" onClick={onClose}>Cancel</button>
+          <button type="submit" className="sp-btn">
+            {isPassword ? "Update password" : "Save changes"}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export default function Profile() {
+  // Read saved data on first render, so it stays after refresh
+  const [photo, setPhoto] = useState(() => readStored(PHOTO_KEY) || "");
+  const [student, setStudent] = useState(() => {
+    try {
+      return { ...initialStudent, ...JSON.parse(readStored(PROFILE_KEY)) };
+    } catch {
+      return initialStudent;
+    }
+  });
+  const [modal, setModal] = useState(null);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const savePhoto = (data) => {
+    setPhoto(data);
+    setModal(null);
+    if (!writeStored(PHOTO_KEY, data)) setNotice("Photo could not be saved in this browser.");
+    else setNotice(data ? "Photo saved." : "Photo removed.");
+  };
+
+  const saveForm = (form) => {
+    setModal(null);
+    if ("newPassword" in form) {
+      // Call your backend password API here. Never store passwords.
+      setNotice("Password not changed yet. Connect the password API.");
+      return;
+    }
+    setStudent({ ...student, ...form });
+    const saved = writeStored(PROFILE_KEY, JSON.stringify(form));
+    setNotice(saved ? "Profile updated." : "Profile could not be saved in this browser.");
+  };
+
+  const copy = async (text, label) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNotice(`${label} copied.`);
+    } catch {
+      setNotice("Could not copy. Please select and copy it.");
+    }
+  };
+
+  const initials = student.name.split(" ").map((p) => p[0]).slice(0, 2).join("");
+  const digits = student.phone.replace(/\D/g, "");
+  // Opens Gmail compose in a new tab
+  const mailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(student.email)}`;
+
+  const accountRows = [
+    ["Full Name", student.name, User, "#1557e8"],
+    ["Email", student.email, Mail, "#6d3fd1"],
+    ["Mobile Number", student.phone, Phone, "#047857"],
+    ["Student ID", student.studentId, IdCard, "#b45309"],
+    ["Role", "Student", GraduationCap, "#be123c"],
+    ["Account Status", student.status, ShieldCheck, "#0e7490"],
+  ];
+
+  return (
+    <div className="sp-app">
+      {notice && (
+        <div className="sp-notice" role="status">
+          <CheckCircle2 size={18} />
+          {notice}
+        </div>
+      )}
+
+      <section className="sp-hero">
+        <div className="sp-avatar">
+          {photo ? <img src={photo} alt="Profile" /> : <span>{initials}</span>}
+          <button type="button" onClick={() => setModal("camera")} aria-label="Change photo">
+            <Camera size={16} />
+          </button>
+        </div>
+
+        <div className="sp-identity">
+          <h1>{student.name}</h1>
+          <span className="sp-role"><GraduationCap size={14} /> Student</span>
+          <div className="sp-contacts">
+            <a className="sp-chip" href={mailLink} target="_blank" rel="noopener noreferrer" title="Send email">
+              <Mail size={15} /> {student.email}
+            </a>
+            <a className="sp-chip" href={`tel:+${digits}`} title="Call this number">
+              <Phone size={15} /> {student.phone}
+            </a>
+            <a className="sp-chip whatsapp" href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer">
+              <MessageCircle size={15} /> WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div className="sp-meta">
+          <span className="sp-status">{student.status}</span>
+          <button type="button" className="sp-id" onClick={() => copy(student.studentId, "Student ID")}>
+            <span>Student ID</span>
+            <strong>{student.studentId} <Copy size={14} /></strong>
+          </button>
+        </div>
+      </section>
+
+      <div className="sp-grid">
+        <section className="sp-card sp-exam">
+          <h2>
+            <span className="sp-tile"><ClipboardList size={18} /></span>
+            Selected Exam Information
+          </h2>
+          <dl className="sp-list">
+            {examRows.map(([label, value, Icon, color]) => (
+              <div key={label} style={{ "--c": color }}>
+                <dt><span className="sp-icon"><Icon size={16} /></span>{label}</dt>
+                <dd>: {value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="sp-card sp-account">
+          <h2>
+            <span className="sp-tile"><UserRound size={18} /></span>
+            Account Information
+          </h2>
+          <dl className="sp-list">
+            {accountRows.map(([label, value, Icon, color]) => (
+              <div key={label} style={{ "--c": color }}>
+                <dt><span className="sp-icon"><Icon size={16} /></span>{label}</dt>
+                <dd>: {value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="sp-buttons">
+            <button type="button" className="sp-action" onClick={() => setModal("update")}>
+              <Pencil size={16} /> Update information
+            </button>
+            <button type="button" className="sp-action dark" onClick={() => setModal("password")}>
+              <LockKeyhole size={16} /> Change password
             </button>
           </div>
+        </section>
+      </div>
 
-          {notice && (
-            <div className="sp-notice" role="status">
-              <CheckCircle2 size={19} />
-              <span>{notice}</span>
-              <button
-                type="button"
-                onClick={() => setNotice("")}
-                aria-label="Dismiss notification"
-              >
-                <X size={17} />
-              </button>
-            </div>
-          )}
-
-          <div className="sp-content-grid">
-            <div className="sp-left-column">
-              <section className="sp-card sp-identity-card">
-                <div className="sp-photo-wrap">
-                  {photo ? (
-                    <img
-                      src={photo}
-                      className="sp-profile-photo"
-                      alt="Student profile"
-                    />
-                  ) : (
-                    <div className="sp-photo-placeholder">
-                      {student.name
-                        .split(" ")
-                        .map((part) => part[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    className="sp-camera-button"
-                    onClick={() => photoInputRef.current?.click()}
-                    aria-label="Upload profile photo"
-                  >
-                    <Camera size={19} />
-                  </button>
-                  <input
-                    ref={photoInputRef}
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={handlePhotoChange}
-                  />
-                </div>
-
-                <div className="sp-identity-details">
-                  <h2>{student.name}</h2>
-                  <p className="sp-role">{student.role}</p>
-                  <div className="sp-contact-line">
-                    <Mail size={19} />
-                    <span>{student.email}</span>
-                  </div>
-                  <div className="sp-contact-line">
-                    <Phone size={19} />
-                    <span>{student.phone}</span>
-                  </div>
-                </div>
-              </section>
-
-              <section className="sp-card sp-exam-card">
-                <div className="sp-section-heading">
-                  <FileText size={25} />
-                  <h2>Selected Exam Information</h2>
-                </div>
-
-                <div className="sp-exam-panel">
-                  <InfoRow label="Exam Name" value={student.examName} />
-                  <InfoRow label="Category" value={student.category} />
-                  <InfoRow label="Exam Type" value={student.examType} />
-                  <InfoRow label="Validity" value={student.validity} />
-                  <InfoRow label="Attempt Limit" value={student.attemptLimit} />
-                  <InfoRow label="Questions per Exam" value={student.questions} />
-
-                  <button
-                    type="button"
-                    className="sp-certificate-row"
-                    onClick={() => navigate("/student/results")}
-                  >
-                    <span className="sp-certificate-icon">
-                      <FileText size={24} />
-                    </span>
-                    <span className="sp-certificate-copy">
-                      <strong>Certificate</strong>
-                      <small>Available after passing the exam</small>
-                    </span>
-                    <ChevronRight size={20} />
-                  </button>
-                </div>
-              </section>
-            </div>
-
-            <div className="sp-right-column">
-              <section className="sp-card sp-account-card">
-                <div className="sp-section-heading sp-tinted-heading">
-                  <UserRound size={25} />
-                  <h2>Account Information</h2>
-                </div>
-
-                <div className="sp-account-information">
-                  <InfoRow label="Student ID" value={student.studentId} />
-                  <InfoRow
-                    label="Registration Date"
-                    value={student.registrationDate}
-                  />
-                  <InfoRow
-                    label="Account Status"
-                    value={student.status}
-                    status
-                  />
-                  <InfoRow label="Last Login" value={student.lastLogin} />
-                </div>
-              </section>
-
-              <section className="sp-card sp-actions-card">
-                <div className="sp-section-heading">
-                  <Zap size={25} />
-                  <h2>Actions</h2>
-                </div>
-
-                <div className="sp-action-buttons">
-                  <button
-                    type="button"
-                    className="sp-action-button"
-                    onClick={() => setModalType("update")}
-                  >
-                    <Pencil size={19} />
-                    <span>Update Information</span>
-                    <ChevronRight size={19} />
-                  </button>
-
-                  <button
-                    type="button"
-                    className="sp-action-button"
-                    onClick={() => setModalType("password")}
-                  >
-                    <LockKeyhole size={19} />
-                    <span>Change Password</span>
-                    <ChevronRight size={19} />
-                  </button>
-                </div>
-
-                <div className="sp-security-hint">
-                  <ShieldCheck size={16} />
-                  Keep your profile information up to date.
-                </div>
-              </section>
-            </div>
-          </div>
-      </main>
-
-      {modalType && (
-        <ProfileModal
-          type={modalType}
-          student={student}
-          onClose={() => setModalType(null)}
-          onSave={handleSave}
-        />
+      {modal === "camera" && (
+        <CameraModal hasPhoto={!!photo} onPhoto={savePhoto} onClose={() => setModal(null)} />
+      )}
+      {(modal === "update" || modal === "password") && (
+        <FormModal type={modal} student={student} onSave={saveForm} onClose={() => setModal(null)} />
       )}
     </div>
   );
