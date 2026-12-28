@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1265D2"/>
+      <stop offset="1" stop-color="#69B8FA"/>
+    </linearGradient>
+    <linearGradient id="book" x1="850" y1="356" x2="1130" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#D6EBFF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v600H0z"/>
+  <circle cx="1010" cy="300" r="265" fill="#DFF4FF" fill-opacity=".13"/>
+  <circle cx="750" cy="110" r="100" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+  <path d="M677 111h146m-73-73v146" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
+  <path d="M866 470h260" stroke="#fff" stroke-opacity=".38" stroke-width="10" stroke-linecap="round"/>
+  <path d="M840 425c0-45 33-78 78-78s78 33 78 78v31H840v-31Z" fill="#E8F4FF"/>
+  <path d="M861 425c0-32 25-57 57-57s57 25 57 57" stroke="#337FC8" stroke-width="12"/>
+  <path d="M918 369v-26c0-24 18-42 42-42s42 18 42 42v34" stroke="#E8F4FF" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="1002" cy="384" r="12" fill="#E8F4FF"/>
+  <path d="M1002 396v47c0 37 29 66 66 66h1c34 0 61-27 61-61v-18" stroke="#253F75" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="1130" cy="427" r="16" fill="#E8F4FF"/>
+  <circle cx="1130" cy="427" r="7" fill="#2780D9"/>
+  <path d="M736 452c32-20 70-20 105 0v92c-35-20-73-20-105 0v-92Z" fill="url(#book)"/>
+  <path d="M841 452c32-20 70-20 105 0v92c-35-20-73-20-105 0v-92Z" fill="#B8D9FA"/>
+  <path d="M757 476c20-8 40-8 60 0m-60 19c20-8 40-8 60 0m45-19c20-8 40-8 60 0m-60 19c20-8 40-8 60 0" stroke="#6D9FD0" stroke-width="5" stroke-linecap="round"/>
+  <rect x="1050" y="204" width="78" height="78" rx="18" fill="#fff" fill-opacity=".88"/>
+  <path d="M1089 220v46m-23-23h46" stroke="#1683E8" stroke-width="12" stroke-linecap="round"/>
+  <path d="M742 337c31-31 31-62 0-93m0 93c-31-31-31-62 0-93m0 0v-25m0 118v23" stroke="#C9E9FF" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="742" cy="216" r="9" fill="#F7FCFF"/>
+  <circle cx="742" cy="365" r="9" fill="#F7FCFF"/>
+  <circle cx="742" cy="338" r="13" fill="#F7FCFF" stroke="#1683E8" stroke-width="5"/>
+</svg>

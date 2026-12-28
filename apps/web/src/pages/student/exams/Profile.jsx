@@ -18,12 +18,12 @@ const initialStudent = {
 };
 
 const examRows = [
-  ["Exam Name", "Full Stack Development", FileText, "#1557e8"],
-  ["Category", "Technical", Layers, "#6d3fd1"],
-  ["Exam Type", "Free Exam", BadgeCheck, "#047857"],
-  ["Validity", "30 Days", CalendarClock, "#b45309"],
-  ["Attempt Limit", "3", Target, "#be123c"],
-  ["Questions per Exam", "30", ListChecks, "#0e7490"],
+  ["Exam Name", "Full Stack Development", FileText],
+  ["Category", "Technical", Layers],
+  ["Exam Type", "Free Exam", BadgeCheck],
+  ["Validity", "30 Days", CalendarClock],
+  ["Attempt Limit", "3", Target],
+  ["Questions per Exam", "30", ListChecks],
 ];
 
 const readStored = (key) => {
@@ -270,12 +270,12 @@ export default function Profile() {
   const mailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(student.email)}`;
 
   const accountRows = [
-    ["Full Name", student.name, User, "#1557e8"],
-    ["Email", student.email, Mail, "#6d3fd1"],
-    ["Mobile Number", student.phone, Phone, "#047857"],
-    ["Student ID", student.studentId, IdCard, "#b45309"],
-    ["Role", "Student", GraduationCap, "#be123c"],
-    ["Account Status", student.status, ShieldCheck, "#0e7490"],
+    ["Full Name", student.name, User],
+    ["Email", student.email, Mail],
+    ["Mobile Number", student.phone, Phone],
+    ["Student ID", student.studentId, IdCard],
+    ["Role", "Student", GraduationCap],
+    ["Account Status", student.status, ShieldCheck],
   ];
 
   return (
@@ -291,22 +291,22 @@ export default function Profile() {
         <div className="sp-avatar">
           {photo ? <img src={photo} alt="Profile" /> : <span>{initials}</span>}
           <button type="button" onClick={() => setModal("camera")} aria-label="Change photo">
-            <Camera size={16} />
+            <Camera size={18} strokeWidth={1.8} />
           </button>
         </div>
 
         <div className="sp-identity">
           <h1>{student.name}</h1>
-          <span className="sp-role"><GraduationCap size={14} /> Student</span>
+          <span className="sp-role"><GraduationCap size={18} strokeWidth={1.8} /> Student</span>
           <div className="sp-contacts">
             <a className="sp-chip" href={mailLink} target="_blank" rel="noopener noreferrer" title="Send email">
-              <Mail size={15} /> {student.email}
+              <Mail size={18} strokeWidth={1.8} /> {student.email}
             </a>
             <a className="sp-chip" href={`tel:+${digits}`} title="Call this number">
-              <Phone size={15} /> {student.phone}
+              <Phone size={18} strokeWidth={1.8} /> {student.phone}
             </a>
             <a className="sp-chip whatsapp" href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer">
-              <MessageCircle size={15} /> WhatsApp
+              <MessageCircle size={18} strokeWidth={1.8} /> WhatsApp
             </a>
           </div>
         </div>
@@ -315,7 +315,7 @@ export default function Profile() {
           <span className="sp-status">{student.status}</span>
           <button type="button" className="sp-id" onClick={() => copy(student.studentId, "Student ID")}>
             <span>Student ID</span>
-            <strong>{student.studentId} <Copy size={14} /></strong>
+            <strong>{student.studentId} <Copy size={18} strokeWidth={1.8} /></strong>
           </button>
         </div>
       </section>
@@ -323,14 +323,14 @@ export default function Profile() {
       <div className="sp-grid">
         <section className="sp-card sp-exam">
           <h2>
-            <span className="sp-tile"><ClipboardList size={18} /></span>
+            <span className="sp-tile"><ClipboardList size={20} strokeWidth={1.8} /></span>
             Selected Exam Information
           </h2>
           <dl className="sp-list">
-            {examRows.map(([label, value, Icon, color]) => (
-              <div key={label} style={{ "--c": color }}>
-                <dt><span className="sp-icon"><Icon size={16} /></span>{label}</dt>
-                <dd>: {value}</dd>
+            {examRows.map(([label, value, Icon]) => (
+              <div key={label}>
+                <dt><span className="sp-icon"><Icon size={18} strokeWidth={1.8} /></span>{label}</dt>
+                <dd><span className="sp-colon" aria-hidden="true">:</span><strong>{value}</strong></dd>
               </div>
             ))}
           </dl>
@@ -338,23 +338,23 @@ export default function Profile() {
 
         <section className="sp-card sp-account">
           <h2>
-            <span className="sp-tile"><UserRound size={18} /></span>
+            <span className="sp-tile"><UserRound size={20} strokeWidth={1.8} /></span>
             Account Information
           </h2>
           <dl className="sp-list">
-            {accountRows.map(([label, value, Icon, color]) => (
-              <div key={label} style={{ "--c": color }}>
-                <dt><span className="sp-icon"><Icon size={16} /></span>{label}</dt>
-                <dd>: {value}</dd>
+            {accountRows.map(([label, value, Icon]) => (
+              <div key={label}>
+                <dt><span className="sp-icon"><Icon size={18} strokeWidth={1.8} /></span>{label}</dt>
+                <dd><span className="sp-colon" aria-hidden="true">:</span><strong>{value}</strong></dd>
               </div>
             ))}
           </dl>
           <div className="sp-buttons">
             <button type="button" className="sp-action" onClick={() => setModal("update")}>
-              <Pencil size={16} /> Update information
+              <Pencil size={18} strokeWidth={1.8} /> Update Information
             </button>
             <button type="button" className="sp-action dark" onClick={() => setModal("password")}>
-              <LockKeyhole size={16} /> Change password
+              <LockKeyhole size={18} strokeWidth={1.8} /> Change Password
             </button>
           </div>
         </section>

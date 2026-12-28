@@ -1,44 +1,66 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, BarChart3, Bell, BookOpenCheck, CalendarCheck2, CalendarPlus, ChevronDown, GraduationCap, House, LogOut, Menu, Play, Search, Settings, UserRound, X } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
+import { useNotifications } from "../../context/NotificationContext";
 import "../../styles/StudentLayout.css";
 
 /* Sidebar menu. Change the paths if your routes are different. */
 export const MENU = [
-  { label: "Dashboard", path: "/student/dashboard", icon: "⌂" },
-  { label: "Profile", path: "/student/profile", icon: "♙" },
-  { label: "Notifications", path: "/student/notifications", icon: "♧" },
-  { label: "Schedule Exam", path: "/student/schedule-exam", icon: "▦" },
-  { label: "My Schedule", path: "/student/my-schedule", icon: "▣" },
-  { label: "Exams", path: "/student/exams", icon: "▣" },
-  { label: "Mock Test", path: "/student/mock-tests", icon: "▤" },
-  { label: "Results", path: "/student/results", icon: "▥" },
-  { label: "Bookmarks", path: "/student/bookmarks", icon: "◆" },
-  { label: "Settings", path: "/student/settings", icon: "⚙" },
+  { label: "Dashboard", path: "/student/dashboard", icon: House },
+  { label: "Profile", path: "/student/profile", icon: UserRound },
+  { label: "Notifications", path: "/student/notifications", icon: Bell },
+  { label: "Schedule Exam", path: "/student/schedule-exam", icon: CalendarPlus },
+  { label: "My Schedule", path: "/student/my-schedule", icon: CalendarCheck2 },
+  { label: "Exams", path: "/student/exams", icon: BookOpenCheck },
+  { label: "Mock Test", path: "/student/mock-tests", icon: Play },
+  { label: "Results", path: "/student/results", icon: BarChart3 },
+  { label: "Settings", path: "/student/settings", icon: Settings },
 ];
 
 const BOTTOM = [
-  { label: "Home", path: "/student/dashboard", icon: "⌂" },
-  { label: "Exams", path: "/student/exams", icon: "🎓" },
-  { label: "Schedule", path: "/student/my-schedule", icon: "🗓️" },
-  { label: "Results", path: "/student/results", icon: "📊" },
+  { label: "Home", path: "/student/dashboard", icon: House },
+  { label: "Exams", path: "/student/exams", icon: BookOpenCheck },
+  { label: "Schedule", path: "/student/my-schedule", icon: CalendarCheck2 },
+  { label: "Results", path: "/student/results", icon: BarChart3 },
 ];
 
-const NOTES = [
-  { id: 1, icon: "📝", title: "Mock test reminder", text: "NEET Mock Test starts tomorrow 9:00 AM", time: "2h ago" },
-  { id: 2, icon: "🏆", title: "Result published", text: "Your JEE practice result is ready", time: "1d ago" },
-  { id: 3, icon: "👑", title: "Go Premium", text: "Unlock unlimited mock tests", time: "2d ago" },
+const SEARCH_ITEMS = [
+  { title: "JEE", description: "JEE Main & Advanced Online Exam", path: "/student/exams" },
+  { title: "NEET", description: "NEET Online Examination", path: "/student/exams" },
+  { title: "CET", description: "CET Online Examination", path: "/student/exams" },
+  { title: "FMGE", description: "FMGE Online Examination", path: "/student/exams" },
+  { title: "Mock Test", description: "Attempt Online Mock Tests", path: "/student/mock-tests" },
+  { title: "Results", description: "View Exam Results", path: "/student/results" },
+  { title: "My Schedule", description: "View Scheduled Exams", path: "/student/my-schedule" },
+  { title: "Schedule Exam", description: "Book an Online Exam", path: "/student/schedule-exam" },
+  { title: "Profile", description: "Manage Student Profile", path: "/student/profile" },
 ];
 
 export default function StudentLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useContext(AuthContext) || {};
+  const { notifications, unreadCount, markRead } = useNotifications();
   const userName = user?.name || "Vedika Sapkal";
-
   const [drawer, setDrawer] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [searchQuery, setSearchQuery] = useState(() => new URLSearchParams(location.search).get("dashboardSearch") || "");
+const [searchOpen, setSearchOpen] = useState(false);
+const searchRef = useRef(null);
+
+const searchResults = SEARCH_ITEMS.filter((item) =>
+  `${item.title} ${item.description}`
+    .toLowerCase()
+    .includes(searchQuery.trim().toLowerCase())
+);
+
+const handleSearchSelect = (path) => {
+  navigate(path);
+  setSearchQuery("");
+  setSearchOpen(false);
+};
   const notifRef = useRef(null);
 
   const pageSegment = location.pathname.replace(/^\/student\/?/, "").split("/")[0] || "dashboard";
@@ -47,6 +69,10 @@ export default function StudentLayout() {
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
   const isDashboard = location.pathname === "/student/dashboard";
+  const isProfile = location.pathname === "/student/profile";
+const isActiveMockTest =
+  location.pathname === "/student/mock-tests" ||
+  /^\/student\/mock-tests\/[^/]+\/?$/.test(location.pathname);
 
   useEffect(() => {
     setDrawer(false);
@@ -54,12 +80,54 @@ export default function StudentLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const close = (e) => {
-      if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
+    setSearchQuery(location.pathname === "/student/dashboard"
+      ? new URLSearchParams(location.search).get("dashboardSearch") || ""
+      : "");
+  }, [location.pathname, location.search]);
+
+  const handleSearchChange = (value) => {
+  setSearchQuery(value);
+
+  if (location.pathname === "/student/dashboard") {
+    const params = new URLSearchParams(location.search);
+
+    if (value.trim()) {
+      params.set("dashboardSearch", value);
+    } else {
+      params.delete("dashboardSearch");
+    }
+
+    navigate(
+      {
+        pathname: location.pathname,
+        search: params.toString() ? `?${params.toString()}` : "",
+      },
+      { replace: true }
+    );
+
+    setSearchOpen(false);
+  } else {
+    setSearchOpen(true);
+  }
+};
+
+useEffect(() => {
+  const close = (e) => {
+    if (notifRef.current && !notifRef.current.contains(e.target)) {
+      setNotifOpen(false);
+    }
+
+    if (searchRef.current && !searchRef.current.contains(e.target)) {
+      setSearchOpen(false);
+    }
+  };
+
+  document.addEventListener("mousedown", close);
+
+  return () => {
+    document.removeEventListener("mousedown", close);
+  };
+}, []);
 
   const logout = () => {
     if (!window.confirm("Are you sure you want to log out?")) return;
@@ -67,27 +135,31 @@ export default function StudentLayout() {
     navigate("/", { replace: true });
   };
 
+  // Keep the student shell on the listing, verification, and instruction pages.
+  // Only the active booking route renders as a full viewport examination.
+  if (isActiveMockTest) return <Outlet />;
+
   return (
-    <div className="xh-shell">
+    <div className={`xh-shell${isProfile ? " profile-layout" : ""}`}>
       {/* ---------- SIDEBAR ---------- */}
       <aside className={`xh-side${drawer ? " open" : ""}`} aria-label="Student navigation">
         <div className="xh-brand">
-          <span className="xh-brand-logo">🎓</span>
+          <span className="xh-brand-logo"><GraduationCap size={32} strokeWidth={1.9} aria-hidden="true" /></span>
           <span className="xh-brand-name">Exam<b>Hub</b></span>
-          <button type="button" className="xh-close" onClick={() => setDrawer(false)} aria-label="Close menu">✕</button>
+          <button type="button" className="xh-close" onClick={() => setDrawer(false)} aria-label="Close menu"><X size={18} aria-hidden="true" /></button>
         </div>
 
         <nav className="xh-menu">
           {MENU.map((m) => (
             <NavLink key={m.path} to={m.path} className={({ isActive }) => `xh-item${isActive ? " active" : ""}`}>
-              <span className="xh-item-icon">{m.icon}</span>
+              <span className="xh-item-icon"><m.icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
               <span>{m.label}</span>
             </NavLink>
           ))}
         </nav>
 
         <button type="button" className="xh-logout" onClick={logout}>
-          <span className="xh-item-icon">⇥</span>
+          <span className="xh-item-icon"><LogOut size={19} strokeWidth={1.8} aria-hidden="true" /></span>
           <span>Logout</span>
         </button>
       </aside>
@@ -98,46 +170,110 @@ export default function StudentLayout() {
         {/* TOP BAR */}
         {isDashboard && (
         <header className="xh-top">
-          <button type="button" className="xh-icon-btn xh-burger" onClick={() => setDrawer(true)} aria-label="Open menu">☰</button>
 
           <div className="xh-top-title">
             <h2>{pageTitle}</h2>
             <p>Learn, practice, and prepare for your exams.</p>
           </div>
+<div className="xh-search-wrap" ref={searchRef}>
+  <div className="xh-search">
+    <span className="xh-search-icon" aria-hidden="true">
+      <Search size={16} strokeWidth={2.4} />
+    </span>
 
-          <div className="xh-search">
-            <span className="xh-search-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#5B3CF0" strokeWidth="2.4" strokeLinecap="round">
-                <circle cx="11" cy="11" r="7" />
-                <line x1="16.5" y1="16.5" x2="21" y2="21" />
-              </svg>
+    <input
+      type="search"
+    placeholder="Search exams, mock tests, results..."
+      aria-label="Search exams, tests and topics"
+      value={searchQuery}
+    onChange={(e) => handleSearchChange(e.target.value)}
+      onFocus={() => setSearchOpen(true)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && searchResults.length > 0) {
+          handleSearchSelect(searchResults[0].path);
+        }
+        if (e.key === "Escape") setSearchOpen(false);
+      }}
+    />
+
+    {searchQuery && (
+      <button
+        type="button"
+        className="xh-search-clear"
+        onClick={() => {
+          handleSearchChange("");
+          setSearchOpen(false);
+        }}
+        aria-label="Clear search"
+      >
+        <X size={16} />
+      </button>
+    )}
+  </div>
+
+  {searchOpen && searchQuery.trim() && (
+    <div className="xh-search-results">
+      {searchResults.length > 0 ? (
+        searchResults.map((item) => (
+          <button
+            type="button"
+            className="xh-search-result"
+            key={item.title}
+            onClick={() => handleSearchSelect(item.path)}
+          >
+            <Search size={16} />
+            <span>
+              <strong>{item.title}</strong>
+              <small>{item.description}</small>
             </span>
-            <input type="search" placeholder="Search exams, tests, topics..." aria-label="Search" />
-          </div>
+            <ArrowRight size={15} />
+          </button>
+        ))
+      ) : (
+        <div className="xh-search-empty">No results found</div>
+      )}
+    </div>
+  )}
+</div>
 
           <div className="xh-dd" ref={notifRef}>
             <button type="button" className="xh-icon-btn" onClick={() => setNotifOpen((v) => !v)} aria-label="Notifications">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                <path d="M10 21h4" />
-              </svg>
-              <span className="xh-badge">{NOTES.length}</span>
+              <Bell size={20} aria-hidden="true" />
+           {unreadCount > 0 && (
+  <span className="xh-badge">{unreadCount}</span>
+)}
             </button>
             {notifOpen && (
               <div className="xh-panel">
                 <div className="xh-panel-head">Notifications</div>
-                {NOTES.map((n) => (
-                  <div className="xh-note" key={n.id}>
-                    <span>{n.icon}</span>
-                    <div>
-                      <strong>{n.title}</strong>
-                      <p>{n.text}</p>
-                      <small>{n.time}</small>
-                    </div>
-                  </div>
-                ))}
+            {notifications.slice(0, 4).map((n) => (
+  <button
+    type="button"
+    className={`xh-note ${n.read ? "read" : "unread"}`}
+    key={n.id}
+    onClick={() => {
+      markRead(n.id);
+      setNotifOpen(false);
+      navigate(n.path);
+    }}
+  >
+    <span className="xh-note-icon">
+      <Bell size={19} aria-hidden="true" />
+    </span>
+
+    <span className="xh-note-content">
+      <strong>{n.title}</strong>
+      <span>{n.text}</span>
+      <small>{n.time}</small>
+    </span>
+
+            {!n.read && (
+      <span className="xh-note-dot" />
+    )}
+  </button>
+))}
                 <button type="button" className="xh-panel-foot" onClick={() => navigate("/student/notifications")}>
-                  View all notifications →
+                  View all notifications <ArrowRight size={15} aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -152,14 +288,14 @@ export default function StudentLayout() {
               )}
             </span>
             <span className="xh-profile-name">{userName}</span>
-            <span className="xh-caret">▾</span>
+            <ChevronDown className="xh-caret" size={16} aria-hidden="true" />
           </button>
         </header>
         )}
 
         {/* PAGE CONTENT */}
-        <main className="xh-content">
-          <Outlet />
+        <main className="xh-content" key={location.pathname}>
+          <Outlet context={{ dashboardSearch: isDashboard ? searchQuery : "" }} />
         </main>
 
         {/* FOOTER */}
@@ -177,12 +313,12 @@ export default function StudentLayout() {
       <nav className="xh-bottom" aria-label="Quick navigation">
         {BOTTOM.map((b) => (
           <NavLink key={b.path} to={b.path} className={({ isActive }) => `xh-tab${isActive ? " active" : ""}`}>
-            <span>{b.icon}</span>
+            <span><b.icon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
             {b.label}
           </NavLink>
         ))}
         <button type="button" className="xh-tab" onClick={() => setDrawer(true)}>
-          <span>☰</span>
+          <span><Menu size={18} aria-hidden="true" /></span>
           Menu
         </button>
       </nav>

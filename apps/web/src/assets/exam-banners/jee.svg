@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5420B4"/>
+      <stop offset="1" stop-color="#A77AF0"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="845" y1="280" x2="1040" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E9E5FF"/>
+      <stop offset="1" stop-color="#B9ACF5"/>
+    </linearGradient>
+    <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M38 0H0V38" stroke="#fff" stroke-opacity=".12"/>
+    </pattern>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v600H0z"/>
+  <path fill="url(#grid)" d="M650 0h550v600H650z" opacity=".55"/>
+  <circle cx="1020" cy="135" r="205" fill="#D9C9FF" fill-opacity=".12"/>
+  <circle cx="735" cy="90" r="92" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>
+  <path d="M700 127c100 0 140-90 238-90" stroke="#fff" stroke-opacity=".32" stroke-width="3" stroke-dasharray="8 12"/>
+  <g fill="#fff" fill-opacity=".68" font-family="Arial,sans-serif" font-size="26" font-weight="700">
+    <text x="690" y="215">E = mc²</text>
+    <text x="1030" y="268">∑ x²</text>
+  </g>
+  <rect x="725" y="405" width="405" height="30" rx="8" fill="#39207B"/>
+  <path d="M750 435h354l34 93H716l34-93Z" fill="#4B2B99"/>
+  <rect x="770" y="330" width="106" height="75" rx="9" fill="#F2B84B"/>
+  <rect x="782" y="315" width="106" height="82" rx="9" fill="#FFF2C9"/>
+  <path d="M792 338h82M792 353h73M792 368h82" stroke="#AA7531" stroke-width="5" stroke-linecap="round"/>
+  <rect x="1038" y="351" width="64" height="54" rx="8" fill="#8FD8D4"/>
+  <path d="M1049 366h42M1049 379h30M1049 392h37" stroke="#167E86" stroke-width="4" stroke-linecap="round"/>
+  <path d="M855 520c10-102 44-168 124-168 88 0 123 67 131 168H855Z" fill="url(#shirt)"/>
+  <path d="M935 361 979 425l41-64 25 31-23 64-43-31-42 31-24-64 22-31Z" fill="#fff"/>
+  <path d="M944 250c0-49 30-78 70-78 42 0 71 30 71 78v29c0 52-32 84-71 84-40 0-70-32-70-84v-29Z" fill="#E9B990"/>
+  <path d="M940 256c-9-66 23-111 82-111 53 0 82 32 79 91-25-3-50-19-67-40-18 25-53 40-94 44Z" fill="#302344"/>
+  <path d="M954 260c14-8 28-8 41 0M1019 260c13-8 27-8 40 0" stroke="#342748" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="978" cy="266" r="4" fill="#342748"/>
+  <circle cx="1038" cy="266" r="4" fill="#342748"/>
+  <path d="M995 302c11 8 22 8 32 0" stroke="#9E5C5C" stroke-width="5" stroke-linecap="round"/>
+  <path d="M908 523h254" stroke="#D7C8FF" stroke-opacity=".75" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="1095" cy="126" r="16" fill="#F2C15E"/>
+  <path d="M1095 97v-20m0 98v-20m29-29h20m-98 0h20m49-20 14-14m-70 70 14-14m42 0 14 14m-70-70 14 14" stroke="#F2C15E" stroke-width="5" stroke-linecap="round"/>
+</svg>

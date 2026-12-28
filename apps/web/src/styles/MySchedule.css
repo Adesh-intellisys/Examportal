@@ -40,11 +40,12 @@
 
 .my-schedule-page .schedule-hero {
   position: relative;
-  min-height: 110px;
-  margin-bottom: 0;
-  padding: 10px 27px;
-  border-radius: 0;
-  background: #ece7ff;
+  min-height: 142px;
+  margin: 0 22px;
+  padding: 12px 24px;
+  border-radius: 15px;
+  background: linear-gradient(112deg, #07152D 0%, #101D42 48%, #6957FF 77%, #101D42 100%);
+  box-shadow: 0 7px 20px rgba(7, 21, 45, .16);
   overflow: hidden;
   animation: none;
 }
@@ -53,37 +54,39 @@
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 240px;
+  grid-template-columns: 54px minmax(220px, 1fr) minmax(290px, .95fr) 210px;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
   max-width: 1500px;
-  min-height: 90px;
+  min-height: 118px;
   margin: 0 auto;
 }
 
 .my-schedule-page .hero-decoration {
   position: absolute;
   border-radius: 50%;
+  box-shadow: none;
+  filter: none;
   pointer-events: none;
 }
 
 .my-schedule-page .hero-decoration-one {
-  width: 620px;
-  height: 300px;
+  width: 500px;
+  height: 270px;
   right: -120px;
-  top: 50px;
-  background: #ddd4ff;
-  opacity: 0.7;
+  top: 35px;
+  background: #6957FF;
+  opacity: .14;
 }
 
 .my-schedule-page .hero-decoration-two {
-  width: 480px;
-  height: 260px;
-  right: 180px;
+  width: 390px;
+  height: 230px;
+  right: 240px;
   top: -150px;
-  background: #f6f3ff;
-  opacity: 0.8;
+  background: #9B7BFF;
+  opacity: .1;
 }
 
 .my-schedule-page .schedule-hero-icon {
@@ -91,16 +94,16 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 46px;
-  height: 46px;
+  width: 54px;
+  height: 54px;
   border-radius: 12px;
-  color: white;
-  background: #6957ff;
+  color: #FFFFFF;
+  background: linear-gradient(145deg, #9B7BFF, #6957FF);
 }
 
 .my-schedule-page .schedule-hero-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
@@ -115,8 +118,8 @@
 
 .my-schedule-page .schedule-hero-copy h1 {
   margin: 0;
-  color: #102344;
-  font-size: 24px;
+  color: #FFFFFF;
+  font-size: 28px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.5px;
@@ -125,32 +128,117 @@
 
 .my-schedule-page .schedule-hero-copy p {
   margin: 5px 0 0;
-  color: #2a3a7a;
-  font-size: 12px;
+  color: #FFFFFF;
+  font-size: 13px;
   line-height: 1.4;
   animation: none;
 }
 
-.my-schedule-page .hero-art {
+.schedule-next-exam {
   position: relative;
+  z-index: 2;
   display: flex;
-  flex: none;
-  align-items: center;
-  justify-self: center;
-  align-self: center;
-  width: auto;
-  height: auto;
-  margin: 0;
-  white-space: nowrap;
-  font-size: 56px;
-  opacity: 0.9;
-  pointer-events: none;
-  animation: none;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 12px;
+  background: rgba(7, 21, 45, .22);
+  color: #FFFFFF;
 }
 
-.my-schedule-page .hero-art span {
-  font-size: 40px;
+.schedule-next-heading,
+.schedule-next-content {
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
+
+.schedule-next-heading {
+  justify-content: space-between;
+  gap: 8px;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+}
+
+.schedule-upcoming-count {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #6957FF;
+  color: #FFFFFF;
+  font-size: 9px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.schedule-next-content {
+  flex-wrap: wrap;
+  gap: 5px 8px;
+}
+
+.schedule-next-content > svg {
+  flex: 0 0 auto;
+  color: #9B7BFF;
+}
+
+.schedule-next-details {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.schedule-next-details strong {
+  overflow: hidden;
+  color: #FFFFFF;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-next-details span {
+  color: #FFFFFF;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.schedule-next-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.schedule-next-countdown svg { flex: 0 0 auto; color: #9B7BFF; }
+.schedule-next-empty { color: #FFFFFF; font-size: 13px; font-weight: 700; }
+
+.schedule-hero-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 8px 0 8px 16px;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, .35);
+  background: transparent;
+  color: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+}
+
+.schedule-profile-avatar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; overflow: hidden; border: 2px solid #FFFFFF; border-radius: 50%; background: #101D42; color: #FFFFFF; font-size: 18px; font-weight: 800; }
+.schedule-profile-copy strong { overflow: hidden; color: #FFFFFF; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-profile-copy small { color: #FFFFFF; font-size: 11px; }
 
 /* =========================================================
    BUTTONS
@@ -300,7 +388,7 @@
   background: #ff8a1f;
 }
 
-.upcoming-countdown {
+.my-schedule-page .upcoming-countdown {
   display: inline-flex;
   align-items: stretch;
   margin-top: 13px;
@@ -311,7 +399,7 @@
   color: white;
 }
 
-.countdown-unit {
+.my-schedule-page .countdown-unit {
   display: flex;
   min-width: 52px;
   flex-direction: column;
@@ -319,17 +407,17 @@
   padding: 6px 8px;
 }
 
-.countdown-unit + .countdown-unit {
+.my-schedule-page .countdown-unit + .countdown-unit {
   border-left: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.countdown-unit strong {
+.my-schedule-page .countdown-unit strong {
   font-size: 17px;
   font-weight: 800;
   line-height: 1.1;
 }
 
-.countdown-unit span {
+.my-schedule-page .countdown-unit span {
   margin-top: 3px;
   color: #b8bde6;
   font-size: 8px;
@@ -724,46 +812,65 @@
    EXAM CARDS
 ========================================================= */
 
+.schedule-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 12px 0 6px;
+  padding: 0 12px;
+  border-radius: 13px;
+  background: #F7F8FF;
+  color: #102344;
+}
+
+.schedule-group-heading h2 { margin: 0; color: #102344; font-size: 17px; font-weight: 800; }
+.schedule-group-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 36px; width: 36px; height: 36px; box-sizing: border-box; overflow: hidden; border-radius: 50%; background: #6957FF; color: #FFFFFF; }
+.schedule-group-icon svg { display: block; flex: 0 0 18px; width: 18px; height: 18px; max-width: 100%; max-height: 100%; }
+.schedule-group-heading > span:last-child { margin-left: auto; padding: 6px 12px; border-radius: 20px; background: #F7F8FF; color: #6957FF; font-size: 11px; font-weight: 750; white-space: nowrap; }
+
 .exam-card {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(220px, 2fr) minmax(135px, 1fr) minmax(110px, 0.8fr) minmax(115px, 0.8fr) 35px;
-  align-items: center;
-  gap: 14px;
-  min-height: 105px;
-  margin-bottom: 12px;
-  padding: 15px 16px 15px 25px;
+  display: block;
+  min-width: 0;
+  min-height: 120px;
+  margin-bottom: 10px;
+  padding: 0 14px 0 18px;
   overflow: visible;
-  border: 1px solid #edf0f6;
-  border-radius: 16px;
-  background: white;
+  border: 1px solid #F7F8FF;
+  border-radius: 15px;
+  background: #FFFFFF;
   box-shadow: 0 4px 14px rgba(16, 29, 66, 0.055);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
+
+.exam-card:hover, .exam-card:focus-visible { transform: translateY(-1px); border-color: #9B7BFF; box-shadow: 0 8px 20px rgba(16, 29, 66, 0.08); outline: none; }
 
 .exam-accent {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
-  width: 5px;
-  border-radius: 16px 0 0 16px;
-  background: #6957ff;
+  width: 4px;
+  border-radius: 15px 0 0 15px;
+  background: #6957FF;
 }
 
 .exam-accent.status-completed {
-  background: #12b59a;
+  background: #00B894;
 }
 
 .exam-accent.status-rescheduled {
-  background: #4d9cff;
+  background: #1685FF;
 }
 
 .exam-accent.status-missed {
-  background: #f0334d;
+  background: #6957FF;
 }
 
 .exam-accent.status-canceled {
-  background: #8a94ad;
+  background: #101D42;
 }
 
 .exam-card-main {
@@ -778,12 +885,17 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 52px;
-  height: 52px;
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  box-sizing: border-box;
+  overflow: hidden;
   border-radius: 50%;
-  background: #e9e4ff;
-  font-size: 24px;
+  background: #F7F8FF;
+  color: #6957FF;
 }
+
+.exam-avatar svg { display: block; flex: 0 0 25px; width: 25px; height: 25px; max-width: 100%; max-height: 100%; }
 
 .exam-info {
   min-width: 0;
@@ -795,20 +907,29 @@
   color: #102344;
   font-size: 17px;
   font-weight: 800;
+  letter-spacing: -.2px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .exam-info p {
-  margin: 4px 0;
-  color: #2a3556;
+  margin: 2px 0 5px;
+  color: #101D42;
   font-size: 12px;
 }
 
 .exam-info small {
-  color: #8089a3;
-  font-size: 11px;
+  display: block;
+  margin-top: 3px;
+  color: #101D42;
+  font-size: 10px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
+
+.exam-type-pill { display: inline-flex; margin-top: 4px; padding: 4px 10px; border-radius: 14px; background: #F7F8FF; color: #6957FF; font-size: 11px; font-weight: 700; }
+.exam-card-content { display: grid; grid-template-columns: minmax(220px, .9fr) minmax(0, 1.1fr) max-content; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 118px; box-sizing: border-box; }
+.exam-card-details { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(72px, .55fr) minmax(0, .85fr); align-items: center; gap: 6px; min-width: 0; }
 
 .exam-date-info,
 .exam-mode-info,
@@ -818,95 +939,196 @@
   justify-content: center;
   gap: 5px;
   min-width: 0;
-  min-height: 58px;
-  padding-left: 15px;
-  border-left: 1px solid #e5e8f2;
+  min-height: 70px;
+  padding-left: 9px;
+  border-left: 1px solid #F7F8FF;
 }
 
 .detail-label {
-  color: #8992a9;
+  color: #101D42;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.6px;
 }
 
 .exam-date-info strong,
+.exam-date-info > span:not(.detail-label),
 .exam-mode-info strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: #102344;
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
-.exam-date-info > span:last-child {
-  color: #66728c;
-  font-size: 11px;
-}
+.exam-date-info > span:not(.detail-label) { flex-wrap: wrap; font-size: 10px; }
 
 .exam-mode-info strong {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 }
+
+.exam-date-info svg, .exam-countdown svg { flex: 0 0 auto; color: #6957FF; }
 
 .status-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: fit-content;
-  padding: 7px 13px;
+  padding: 6px 10px;
   border-radius: 20px;
   font-size: 11px;
   font-weight: 750;
 }
 
 .status-active {
-  background: #d9f6e5;
-  color: #14854e;
+  background: #F7F8FF;
+  color: #00B894;
 }
 
 .status-rescheduled {
-  background: #ffe7d9;
-  color: #e2561c;
+  background: #F7F8FF;
+  color: #FFAA24;
 }
 
 .status-completed {
-  background: #ddf6f0;
-  color: #0c8671;
+  background: #F7F8FF;
+  color: #00B894;
 }
 
 .status-missed {
-  background: #ffe3e8;
-  color: #d1243e;
+  background: #F7F8FF;
+  color: #6957FF;
 }
 
 .status-canceled {
-  background: #eceef4;
-  color: #5f6b86;
+  background: #101D42;
+  color: #FFFFFF;
 }
 
 .exam-countdown {
-  color: #66728c;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #6957FF;
   font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.exam-audit-info {
+  display: block;
+  min-width: 0;
+  color: #52627e;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .exam-actions {
   position: relative;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-self: end;
+  justify-content: flex-end;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
 }
 
+.exam-view-details {
+  display: inline-flex;
+  flex: 0 0 148px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 148px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #9B7BFF;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: #6957FF;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.exam-view-details:hover { background: #F7F8FF; }
+.exam-actions .button { height: 42px; min-height: 42px; max-height: 42px; box-sizing: border-box; padding: 8px 10px; border-radius: 9px; font-size: 11px; line-height: 1.15; white-space: nowrap; }
+.exam-actions .schedule-instructions-button { display: inline-flex; flex: 0 0 148px; align-items: center; justify-content: center; gap: 6px; width: 148px; min-width: 148px; }
+
 .icon-button {
-  width: 34px;
-  height: 36px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 40px;
+  border: 1px solid #F7F8FF;
+  border-radius: 9px;
+  background: #FFFFFF;
   color: #102344;
-  font-size: 23px;
 }
 
 .icon-button:hover {
   background: #f0edff;
 }
+
+/* History cards use five aligned columns on wide screens. */
+.exam-card-history .exam-card-content {
+  grid-template-columns: minmax(210px, 1.2fr) minmax(145px, 1fr) minmax(82px, .55fr) minmax(120px, .85fr) 348px;
+  align-items: center;
+  gap: 8px;
+}
+
+.exam-card-history .exam-card-main,
+.exam-card-history .exam-date-info,
+.exam-card-history .exam-mode-info,
+.exam-card-history .exam-status-info,
+.exam-card-history .exam-actions {
+  min-width: 0;
+  align-self: center;
+}
+
+.exam-card-history .exam-card-details { display: contents; }
+
+.exam-card-history .exam-info small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exam-card-history .exam-date-info strong,
+.exam-card-history .exam-date-info > span:not(.detail-label) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exam-card-history .exam-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 348px;
+  max-width: 100%;
+}
+
+.exam-card-history .exam-view-details,
+.exam-card-history .exam-result-button { flex: 0 0 148px; width: 148px; min-width: 148px; height: 42px; }
+.exam-card-history .icon-button { flex: 0 0 36px; width: 36px; height: 42px; margin-left: 0; }
 
 .exam-action-menu {
   position: absolute;
@@ -940,10 +1162,6 @@
 
 .exam-action-menu button.danger-action {
   color: #a13c3c;
-}
-
-.exam-card-mobile-actions {
-  display: none;
 }
 
 /* =========================================================
@@ -1504,10 +1722,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .exam-card {
-    grid-template-columns: minmax(190px, 1.5fr) minmax(125px, 1fr) minmax(100px, 0.8fr) minmax(110px, 0.8fr) 30px;
-    gap: 9px;
-  }
 }
 
 @media (max-width: 1000px) {
@@ -1549,12 +1763,13 @@
 
   .my-schedule-page .schedule-hero {
     min-height: auto;
+    margin: 0 14px;
     padding: 12px 16px;
   }
 
   .my-schedule-page .schedule-hero-inner {
     min-height: auto;
-    grid-template-columns: 46px minmax(0, 1fr) 170px;
+    grid-template-columns: 46px minmax(0, 1fr) minmax(230px, .95fr) 170px;
     gap: 11px;
   }
 
@@ -1569,16 +1784,6 @@
 
   .my-schedule-page .schedule-hero-copy p {
     font-size: 12px;
-  }
-
-  .my-schedule-page .hero-art {
-    justify-self: end;
-    align-self: center;
-    font-size: 45px;
-  }
-
-  .my-schedule-page .hero-art span {
-    font-size: 32px;
   }
 
   .upcoming-banner {
@@ -1600,55 +1805,6 @@
     align-self: flex-start;
   }
 
-  .exam-card {
-    grid-template-columns: 1fr 1fr;
-    gap: 13px;
-    padding: 15px;
-  }
-
-  .exam-card-main {
-    grid-column: 1 / -1;
-  }
-
-  .exam-date-info,
-  .exam-mode-info,
-  .exam-status-info {
-    min-height: 45px;
-    padding-left: 10px;
-  }
-
-  .exam-actions {
-    position: absolute;
-    top: 13px;
-    right: 13px;
-  }
-
-  .exam-info {
-    padding-right: 35px;
-  }
-
-  .exam-card-mobile-actions {
-    display: flex;
-    grid-column: 1 / -1;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding-top: 11px;
-    border-top: 1px solid #eef0f6;
-  }
-
-  .exam-card-mobile-actions button {
-    padding: 7px 10px;
-    border: 1px solid #dce2f2;
-    border-radius: 8px;
-    background: white;
-    color: #5846e8;
-    font-size: 10px;
-    font-weight: 700;
-  }
-
-  .exam-card-mobile-actions button.danger-action {
-    color: #a13c3c;
-  }
 }
 
 @media (max-width: 600px) {
@@ -1661,7 +1817,8 @@
   }
 
   .my-schedule-page .schedule-hero-inner {
-    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
     gap: 10px;
   }
 
@@ -1680,9 +1837,8 @@
     line-height: 1.5;
   }
 
-  .my-schedule-page .hero-art {
-    display: none;
-  }
+  .schedule-next-exam { grid-column: 1 / -1; }
+
 
   .upcoming-banner {
     min-height: auto;
@@ -1799,69 +1955,6 @@
     font-size: 10px;
   }
 
-  .exam-card {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 10px;
-    padding: 13px 11px 12px 15px;
-    border-radius: 13px;
-  }
-
-  .exam-avatar {
-    width: 43px;
-    height: 43px;
-    font-size: 20px;
-  }
-
-  .exam-info h3 {
-    font-size: 14px;
-  }
-
-  .exam-info p {
-    font-size: 10px;
-  }
-
-  .exam-info small {
-    font-size: 9px;
-  }
-
-  .exam-date-info,
-  .exam-mode-info,
-  .exam-status-info {
-    gap: 4px;
-    padding-left: 8px;
-  }
-
-  .detail-label {
-    font-size: 8px;
-  }
-
-  .exam-date-info strong,
-  .exam-mode-info strong {
-    font-size: 10px;
-  }
-
-  .exam-date-info > span:last-child {
-    font-size: 10px;
-  }
-
-  .status-pill {
-    padding: 6px 9px;
-    font-size: 9px;
-  }
-
-  .exam-countdown {
-    font-size: 9px;
-  }
-
-  .exam-card-mobile-actions {
-    gap: 6px;
-  }
-
-  .exam-card-mobile-actions button {
-    padding: 7px 8px;
-    font-size: 9px;
-  }
 
   .my-schedule-page .calendar-panel {
     padding: 11px;
@@ -1969,8 +2062,7 @@
   .view-switch,
   .schedule-filter-card,
   .exam-actions,
-  .exam-card-mobile-actions,
-  .upcoming-view-button,
+    .upcoming-view-button,
   .schedule-modal-backdrop {
     display: none !important;
   }
@@ -1991,5 +2083,1124 @@
 
   .schedule-statistics {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* My Schedule dashboard: aligned to the ExamHub reference */
+.my-schedule-page { min-height: 100%; padding: 0 0 22px; background: #F7F8FF; }
+.schedule-container { width: 100%; max-width: none; margin: 0 auto; padding: 16px 22px 28px; }
+.schedule-search { height: 46px; margin: 0 0 14px; border-color: #e1e4ff; border-radius: 13px; box-shadow: 0 3px 10px #263c7b0c; }
+.schedule-search > svg { flex: 0 0 auto; color: #102344; }
+.schedule-search input { min-width: 0; flex: 1 1 200px; }
+.view-switch { flex: 0 0 auto; }
+.schedule-statistics { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 9px; margin-bottom: 14px; }
+.stat-card { position: relative; min-height: 82px; padding: 11px 9px; gap: 9px; border: 1px solid var(--stat-border, #e5e8f5); border-radius: 13px; text-align: left; font-family: inherit; cursor: pointer; background: var(--stat-bg, #fff); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 7px 17px #172c621b; }
+.stat-card.active { border: 2px solid var(--stat-accent, #6957FF); box-shadow: 0 5px 15px color-mix(in srgb, var(--stat-accent, #6957FF) 24%, transparent); }
+.stat-card.active::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; background: var(--stat-accent, #6957FF); transform: translateX(-50%) rotate(45deg); }
+.stat-card h3 { font-size: 21px; color: #102344; }
+.stat-card p { margin-top: 3px; color: #102344; font-size: 10px; font-weight: 650; white-space: nowrap; }
+.stat-icon { width: 36px; height: 36px; font-size: 0; background: var(--stat-tint); color: var(--stat-accent); }
+.stat-card.purple { --stat-accent: #6957FF; --stat-tint: #e9e4ff; --stat-bg: #f5f2ff; --stat-border: #ddd3ff; }
+.stat-card.blue { --stat-accent: #1685FF; --stat-tint: #e3f0ff; --stat-bg: #eff6ff; --stat-border: #d0e3ff; }
+.stat-card.cyan { --stat-accent: #04a8d4; --stat-tint: #dcf7ff; --stat-bg: #effbff; --stat-border: #c7effa; }
+.stat-card.orange { --stat-accent: #e98b18; --stat-tint: #fff0d8; --stat-bg: #fff8ed; --stat-border: #ffe1b3; }
+.stat-card.violet { --stat-accent: #7c46ec; --stat-tint: #eee5ff; --stat-bg: #f6f1ff; --stat-border: #e0d0ff; }
+.stat-card.green { --stat-accent: #00B894; --stat-tint: #dcf8ef; --stat-bg: #effbf7; --stat-border: #c3f0e2; }
+.stat-card.red { --stat-accent: #e34760; --stat-tint: #ffe4e9; --stat-bg: #fff3f5; --stat-border: #ffd4dc; }
+.stat-card.slate { --stat-accent: #52628d; --stat-tint: #e9edf8; --stat-bg: #f3f5fb; --stat-border: #dce2f1; }
+.schedule-tabs { display: none; }
+.schedule-filter-card { position: static; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(130px, .85fr); gap: 10px; margin: 0 0 12px; padding: 12px; border-color: #e7e9f6; border-radius: 14px; box-shadow: 0 3px 12px #18335d0c; }
+.filter-field { min-width: 0; }
+.filter-field label { display: flex; align-items: center; gap: 6px; color: #102344; }
+.filter-field label svg { color: #6957FF; }
+.filter-field select, .filter-field input { min-width: 0; background-color: #fff; border-color: #e0e5f5; border-radius: 10px; }
+.reset-filter-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; align-self: end; border: 1px solid #d7caff; border-radius: 10px; background: #f8f5ff; color: #5940e8; font-weight: 700; }
+.results-toolbar { justify-content: flex-start; margin: 0 0 10px; }
+.results-actions { justify-content: flex-start; gap: 7px; }
+.results-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 7px 10px; border: 1px solid #e3e7f3; border-radius: 9px; background: #fff; color: #5940e8; font-size: 11px; font-weight: 700; }
+.results-actions button:hover { background: #f5f2ff; }
+@media (max-width: 1200px) {
+  .schedule-statistics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .schedule-filter-card { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .exam-card-content { grid-template-columns: minmax(180px, .9fr) minmax(0, 1.1fr); gap: 8px 12px; padding: 10px 0; }
+  .exam-card-details { grid-template-columns: minmax(0, 1.2fr) minmax(64px, .55fr) minmax(0, .85fr); }
+  .exam-actions { grid-column: 1 / -1; justify-self: stretch; justify-content: flex-end; width: 100%; min-height: 48px; padding-top: 6px; border-top: 1px solid #F7F8FF; }
+  .exam-card-history .exam-card-content { grid-template-columns: minmax(180px, .9fr) minmax(0, 1.1fr); }
+  .exam-card-history .exam-card-details { display: grid; grid-column: 1 / -1; align-self: stretch; }
+  .exam-card-history .exam-actions { grid-column: 1 / -1; justify-self: end; justify-content: flex-start; width: 348px; }
+}
+@media (max-width: 899px) {
+  .schedule-container { padding: 14px; }
+  .exam-card-content { grid-template-columns: minmax(180px, .8fr) minmax(0, 1.2fr); }
+  .exam-card-details { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .exam-card-history .exam-card-content { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+}
+@media (max-width: 700px) {
+  .schedule-container { padding: 12px 10px 20px; }
+  .schedule-search { flex-wrap: wrap; height: auto; min-height: 46px; padding: 7px 10px; }
+  .schedule-search input { flex-basis: calc(100% - 30px); height: 32px; }
+  .schedule-search .view-switch { display: flex; width: 100%; }
+  .schedule-search .view-switch button { flex: 1; justify-content: center; }
+  .schedule-statistics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat-card { min-height: 68px; padding: 9px; }
+  .stat-icon { width: 32px; height: 32px; }
+  .stat-card h3 { font-size: 18px; }
+  .stat-card p { font-size: 9px; }
+  .schedule-filter-card { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 10px; }
+  .schedule-filter-card .reset-filter-button { grid-column: 1 / -1; }
+  .results-actions { gap: 6px; }
+  .results-actions button { flex: 1 1 calc(50% - 6px); min-width: 0; }
+  .schedule-group-heading { min-height: 40px; gap: 8px; padding: 0 8px; }
+  .schedule-group-heading h2 { font-size: 14px; }
+  .schedule-group-heading > span:last-child { padding: 5px 8px; font-size: 9px; }
+  .schedule-group-icon { flex-basis: 30px; width: 30px; height: 30px; }
+  .schedule-group-icon svg { flex-basis: 16px; width: 16px; height: 16px; }
+  .exam-card { padding: 0 10px 0 15px; }
+  .exam-card-content { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 0; }
+  .exam-card-main { align-items: center; }
+  .exam-avatar { flex-basis: 48px; width: 48px; height: 48px; }
+  .exam-avatar svg { flex-basis: 22px; width: 22px; height: 22px; }
+  .exam-info h3 { font-size: 15px; }
+  .exam-card-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .exam-date-info, .exam-mode-info, .exam-status-info { min-height: 50px; padding: 4px 0 4px 8px; }
+  .exam-actions { justify-self: stretch; width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 6px; padding-top: 8px; }
+  .exam-actions .schedule-instructions-button { flex: 0 0 148px; }
+  .exam-view-details { flex: 0 0 148px; }
+  .icon-button { margin-left: auto; }
+  .exam-card-history .exam-card-content { grid-template-columns: minmax(0, 1fr); }
+  .exam-card-history .exam-card-details { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: stretch; }
+  .exam-card-history .exam-actions { grid-column: 1 / -1; justify-self: stretch; flex-wrap: wrap; gap: 6px; width: 100%; padding-top: 8px; }
+  .exam-card-history .exam-view-details,
+  .exam-card-history .exam-result-button { flex: 0 1 148px; width: min(148px, 100%); min-width: 0; max-width: 148px; padding: 8px 6px; font-size: 10px; }
+  .exam-card-history .icon-button { width: 36px; margin-left: 0; }
+}
+
+/* My Schedule refresh: student dashboard palette and responsive card layout. */
+.my-schedule-page {
+  --schedule-navy: #07152D;
+  --schedule-secondary: #101D42;
+  --schedule-blue: #1685FF;
+  --schedule-soft-blue: #EAF3FF;
+  padding-bottom: 12px;
+  background: #F7F8FF;
+}
+
+.my-schedule-page .schedule-hero {
+  margin: 0 22px;
+  border: 1px solid rgba(22, 133, 255, .25);
+  background: linear-gradient(110deg, #07152D 0%, #101D42 68%, #1267ce 100%);
+  box-shadow: 0 7px 18px rgba(7, 21, 45, .12);
+}
+
+.my-schedule-page .hero-decoration { display: none; }
+.my-schedule-page .schedule-hero-inner { max-width: none; }
+.my-schedule-page .schedule-hero-icon { background: #1685FF; }
+.my-schedule-page .schedule-next-exam { border-color: rgba(22, 133, 255, .45); background: rgba(7, 21, 45, .24); }
+.my-schedule-page .schedule-next-heading,
+.my-schedule-page .schedule-next-content > svg,
+.my-schedule-page .schedule-next-countdown svg { color: #69b4ff; }
+.my-schedule-page .schedule-upcoming-count { background: #1685FF; }
+.my-schedule-page .schedule-hero-profile { border-left-color: rgba(255, 255, 255, .24); }
+.my-schedule-page .button-primary { background: #1685FF; color: #fff; }
+.my-schedule-page .button-primary:hover { background: #086bd7; }
+.my-schedule-page .button-outline, .my-schedule-page .button-light { border-color: #d2deec; color: #126acb; }
+.my-schedule-page .button-outline:hover, .my-schedule-page .button-light:hover { background: #EAF3FF; }
+
+.schedule-container { width: 100%; max-width: none; padding: 14px 22px 24px; }
+.schedule-search { width: 100%; margin-bottom: 14px; border-color: #d9e5f5; box-shadow: 0 3px 10px rgba(16, 29, 66, .05); }
+.schedule-search > svg { color: #101D42; }
+.view-switch { background: #edf3fb; }
+.view-switch button.selected { background: #1685FF; }
+
+.schedule-statistics { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat-card { min-height: 78px; border-color: var(--stat-border); background: var(--stat-bg); }
+.stat-card:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(16, 29, 66, .09); }
+.stat-card.active { border-color: var(--schedule-blue); box-shadow: 0 4px 13px rgba(22, 133, 255, .14); }
+.stat-card.active::after { background: var(--schedule-blue); }
+.stat-card.purple, .stat-card.violet { --stat-accent: #315f9e; --stat-tint: #e4edf9; --stat-bg: #f5f8fd; --stat-border: #d9e4f1; }
+.stat-card.blue { --stat-accent: #1685FF; --stat-tint: #e3f0ff; --stat-bg: #f2f8ff; --stat-border: #d2e6ff; }
+.stat-card.cyan { --stat-accent: #1685c7; --stat-tint: #e4f5fc; --stat-bg: #f4fbff; --stat-border: #d4edf8; }
+.stat-card.orange { --stat-accent: #c57a16; --stat-tint: #fff1dc; --stat-bg: #fffaf2; --stat-border: #f3e2c7; }
+.stat-card.green { --stat-accent: #198460; --stat-tint: #e2f5ee; --stat-bg: #f4fbf8; --stat-border: #d2ece1; }
+.stat-card.red { --stat-accent: #c94b58; --stat-tint: #fbe9eb; --stat-bg: #fff7f8; --stat-border: #f2dadd; }
+.stat-card.slate { --stat-accent: #526b8e; --stat-tint: #e9eef5; --stat-bg: #f6f8fb; --stat-border: #dce4ed; }
+
+.schedule-filter-card { border-color: #dfe7f2; box-shadow: 0 3px 12px rgba(16, 29, 66, .045); }
+.filter-field label svg { color: #1685FF; }
+.reset-filter-button { border-color: #b9d8ff; background: #fff; color: #126acb; }
+.reset-filter-button:hover { background: #EAF3FF; }
+.results-actions button { color: #126acb; border-color: #d7e3f2; }
+.results-actions button:hover { background: #EAF3FF; }
+
+.schedule-group-heading { background: transparent; }
+.schedule-group-icon { background: #1685FF; }
+.schedule-group-heading > span:last-child { background: #EAF3FF; color: #126acb; }
+.exam-card { border-color: #e0e7f0; box-shadow: 0 4px 13px rgba(16, 29, 66, .05); }
+.exam-card { animation: scheduleCardEnter .22s ease both; }
+@keyframes scheduleCardEnter { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+.exam-card:hover, .exam-card:focus-visible { border-color: #9bcaff; box-shadow: 0 7px 17px rgba(16, 29, 66, .08); }
+.exam-accent { background: #1685FF; }
+.exam-accent.status-completed { background: #198460; }
+.exam-accent.status-missed { background: #c94b58; }
+.exam-accent.status-canceled { background: #8391a4; }
+.exam-avatar { border-radius: 14px; background: #EAF3FF; color: #1685FF; }
+.exam-type-pill { background: #EAF3FF; color: #126acb; }
+.exam-date-info svg, .exam-countdown svg { color: #1685FF; }
+.status-active, .status-upcoming { background: #e4f4ed; color: #198460; }
+.status-rescheduled { background: #fff2df; color: #a76511; }
+.status-completed { background: #e4f4ed; color: #198460; }
+.status-missed { background: #fbe9eb; color: #b33e4a; }
+.status-canceled { background: #edf1f5; color: #536476; }
+.exam-countdown { color: #126acb; }
+.exam-card-main-no-icon { gap: 0; }
+.exam-card-main-no-icon .exam-info { flex: 1; }
+.exam-card-no-icon:not(.exam-card-history) .exam-card-content { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) max-content; }
+.exam-view-details { border-color: #9bcaff; color: #126acb; }
+.exam-view-details:hover { background: #EAF3FF; }
+.exam-actions .button-primary { background: #1685FF; }
+.exam-actions .button-primary:hover { background: #086bd7; }
+.icon-button { border-color: #d9e5f2; color: #35506f; }
+
+.my-schedule-page .calendar-panel { border-color: #dfe7f2; }
+.my-schedule-page .calendar-navigation button { color: #1685FF; }
+.my-schedule-page .calendar-today-button { border-color: #b9d8ff; background: #EAF3FF; color: #126acb; }
+.my-schedule-page .calendar-day.today { background: #f1f7ff; }
+.my-schedule-page .calendar-day.today .calendar-day-number { color: #126acb; }
+.my-schedule-page .calendar-event { background: #EAF3FF; color: #126acb; }
+.my-schedule-page .calendar-event.status-active,
+.my-schedule-page .calendar-event.status-upcoming { background: #e4f4ed; color: #187453; }
+.my-schedule-page .calendar-event.status-rescheduled { background: #fff2df; color: #945b12; }
+.my-schedule-page .calendar-event.status-in-progress { background: #dceeff; color: #075fb8; }
+.my-schedule-page .calendar-event.status-completed { background: #e4f4ed; color: #187453; }
+.my-schedule-page .calendar-event.status-missed { background: #fbe9eb; color: #ae3e4a; }
+.my-schedule-page .calendar-event.status-canceled { background: #edf1f5; color: #536476; }
+
+@media (max-width: 1200px) {
+  .schedule-statistics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .exam-card-no-icon:not(.exam-card-history) .exam-card-content { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+}
+
+@media (max-width: 1100px) {
+  .my-schedule-page .schedule-hero { min-height: 0; }
+  .my-schedule-page .schedule-hero-inner { min-height: 0; grid-template-columns: 46px minmax(150px, 1fr) minmax(240px, 1fr); grid-template-rows: auto auto; padding: 12px 0; }
+  .my-schedule-page .schedule-hero-profile { grid-column: 2 / 4; grid-row: 2; padding: 0; border-left: 0; }
+}
+
+@media (max-width: 899px) {
+  .my-schedule-page .schedule-hero { margin: 0 14px; }
+  .my-schedule-page .schedule-hero-inner { grid-template-columns: 46px minmax(150px, 1fr) minmax(230px, .95fr); gap: 11px; }
+  .schedule-container { padding: 14px; }
+  .schedule-statistics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .exam-card-no-icon:not(.exam-card-history) .exam-card-content { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+}
+
+@media (max-width: 700px) {
+  .my-schedule-page .schedule-hero { margin: 0 10px; padding: 12px; }
+  .my-schedule-page .schedule-hero-inner { grid-template-columns: 42px minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 10px; }
+  .my-schedule-page .schedule-hero-copy h1 { font-size: 21px; }
+  .my-schedule-page .schedule-hero-copy p { font-size: 11px; }
+  .my-schedule-page .schedule-hero-profile { grid-column: 3; grid-row: 1; gap: 6px; padding-left: 9px; }
+  .my-schedule-page .schedule-profile-avatar { flex-basis: 36px; width: 36px; height: 36px; }
+  .my-schedule-page .schedule-profile-copy { display: none; }
+  .schedule-next-exam { grid-column: 1 / -1; }
+  .schedule-statistics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .schedule-search { flex-wrap: wrap; height: auto; min-height: 46px; padding: 7px 10px; }
+  .schedule-search input { flex-basis: calc(100% - 32px); height: 34px; }
+  .schedule-search .view-switch { display: flex; width: 100%; }
+  .schedule-search .view-switch button { flex: 1; justify-content: center; }
+  .schedule-filter-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .schedule-filter-card .reset-filter-button { grid-column: 1 / -1; }
+  .exam-card-no-icon .exam-card-content { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card, .exam-card, .results-actions button { transition: none; }
+  .stat-card:hover, .exam-card:hover { transform: none; }
+}
+
+/* Final My Schedule layout corrections: use the student content column directly. */
+.xh-content:has(> .my-schedule-page) {
+  min-width: 0;
+  padding: 0 !important;
+  overflow-x: hidden;
+}
+
+.my-schedule-page {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+.my-schedule-page .schedule-hero {
+  margin-inline: 24px;
+}
+
+.my-schedule-page .schedule-container {
+  width: 100%;
+  min-width: 0;
+  padding: 18px 24px 28px;
+}
+
+.my-schedule-page .schedule-group-heading {
+  min-height: 48px;
+  margin: 12px 0 8px;
+}
+
+.my-schedule-page .schedule-group-heading h2 {
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.my-schedule-page .exam-card {
+  min-width: 0;
+  min-height: 138px;
+  padding-inline: 18px;
+  border-color: #dfe7f2;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(16, 29, 66, .055);
+}
+
+.my-schedule-page .exam-card:not(.exam-card-history) .exam-card-content {
+  grid-template-columns: minmax(230px, .95fr) minmax(0, 1.15fr) max-content;
+  gap: 14px;
+  min-height: 136px;
+}
+
+.my-schedule-page .exam-card-history .exam-card-content {
+  grid-template-columns: minmax(190px, 1.1fr) minmax(130px, .8fr) minmax(80px, .5fr) minmax(170px, .9fr) minmax(310px, max-content);
+  gap: 12px;
+}
+
+.my-schedule-page .exam-card-main {
+  min-width: 0;
+  gap: 13px;
+}
+
+.my-schedule-page .exam-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.my-schedule-page .exam-info h3 {
+  overflow: visible;
+  color: #102344;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.my-schedule-page .exam-info p {
+  margin: 4px 0 6px;
+}
+
+.my-schedule-page .exam-type-pill {
+  font-size: 12px;
+}
+
+.my-schedule-page .exam-booking-id {
+  color: #334765;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.my-schedule-page .exam-date-info,
+.my-schedule-page .exam-mode-info,
+.my-schedule-page .exam-status-info {
+  min-width: 0;
+  padding-left: 12px;
+}
+
+.my-schedule-page .detail-label {
+  color: #334765;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.my-schedule-page .exam-date-info strong,
+.my-schedule-page .exam-date-info > span:not(.detail-label),
+.my-schedule-page .exam-mode-info strong {
+  color: #102344;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.my-schedule-page .status-pill {
+  font-size: 13px;
+}
+
+.my-schedule-page .exam-audit-info {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.my-schedule-page .exam-actions {
+  gap: 8px;
+  min-width: 0;
+}
+
+.my-schedule-page .exam-actions .button,
+.my-schedule-page .exam-view-details {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-card-content {
+  grid-template-columns: minmax(230px, 1.1fr) minmax(0, 1.3fr) max-content;
+}
+
+@media (max-width: 1200px) {
+  .my-schedule-page .schedule-hero {
+    margin-inline: 20px;
+  }
+
+  .my-schedule-page .schedule-container {
+    padding-inline: 20px;
+  }
+
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-card-content,
+  .my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-card-content {
+    grid-template-columns: minmax(210px, .85fr) minmax(0, 1.15fr);
+    gap: 10px 16px;
+    padding-block: 12px;
+  }
+
+  .my-schedule-page .exam-card-history .exam-card-content {
+    grid-template-columns: minmax(180px, .9fr) minmax(0, 1.1fr);
+  }
+
+  .my-schedule-page .exam-card-history .exam-card-details {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .my-schedule-page .exam-actions {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: flex-end;
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid #e7edf5;
+  }
+}
+
+@media (max-width: 899px) {
+  .my-schedule-page .schedule-hero {
+    margin-inline: 16px;
+  }
+
+  .my-schedule-page .schedule-container {
+    padding-inline: 16px;
+  }
+
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-card-content,
+  .my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-card-content {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+
+  .my-schedule-page .exam-card-history .exam-card-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .my-schedule-page .schedule-hero {
+    margin-inline: 12px;
+  }
+
+  .my-schedule-page .schedule-container {
+    padding: 14px 12px 20px;
+  }
+
+  .my-schedule-page .schedule-group-heading h2 {
+    font-size: 22px;
+  }
+
+  .my-schedule-page .exam-card {
+    min-height: 0;
+    padding-inline: 14px;
+  }
+
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-card-content,
+  .my-schedule-page .exam-card-no-icon .exam-card-content {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 12px;
+    padding-block: 14px;
+  }
+
+  .my-schedule-page .exam-card-history .exam-card-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .my-schedule-page .exam-card-main {
+    align-items: flex-start;
+  }
+
+  .my-schedule-page .exam-card-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .my-schedule-page .exam-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+/* My Schedule header cleanup and fully visible booking metadata. */
+.my-schedule-page .schedule-hero {
+  border-radius: 14px;
+}
+
+.my-schedule-page .schedule-hero-inner {
+  grid-template-columns: minmax(0, 1.1fr) minmax(290px, .9fr);
+  gap: 20px;
+}
+
+.my-schedule-page .schedule-hero-copy {
+  min-width: 0;
+}
+
+.my-schedule-page .exam-card {
+  height: auto;
+  min-height: 148px;
+  padding-block: 12px;
+}
+
+.my-schedule-page .exam-card-content {
+  min-height: 0;
+  align-items: center;
+}
+
+.my-schedule-page .exam-info,
+.my-schedule-page .exam-info small {
+  min-width: 0;
+  max-height: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.my-schedule-page .exam-info small {
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.my-schedule-page .exam-info .exam-booking-id {
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .my-schedule-page .schedule-hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, .9fr);
+    grid-template-rows: auto;
+    padding-block: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .my-schedule-page .schedule-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .my-schedule-page .schedule-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Schedule card details and monthly calendar refinements. */
+.my-schedule-page .schedule-hero,
+.my-schedule-page .schedule-next-exam,
+.my-schedule-page .calendar-panel {
+  border-radius: 6px;
+}
+
+.my-schedule-page .schedule-next-exam {
+  padding: 12px 14px;
+  gap: 9px;
+}
+
+.my-schedule-page .schedule-next-heading {
+  font-size: 12px;
+  letter-spacing: .35px;
+}
+
+.my-schedule-page .schedule-upcoming-count {
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #1685FF;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.my-schedule-page .schedule-next-content {
+  gap: 7px 10px;
+}
+
+.my-schedule-page .schedule-next-details strong {
+  font-size: 18px;
+}
+
+.my-schedule-page .schedule-next-details span {
+  font-size: 14px;
+}
+
+.my-schedule-page .schedule-next-countdown {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.my-schedule-page .schedule-next-countdown svg,
+.my-schedule-page .schedule-next-content > svg {
+  color: #6eb5ff;
+}
+
+.my-schedule-page .exam-card {
+  min-height: 156px;
+  padding-block: 16px;
+}
+
+.my-schedule-page .exam-card-content {
+  min-height: 0;
+}
+
+.my-schedule-page .exam-card-main,
+.my-schedule-page .exam-info {
+  min-width: 0;
+  overflow: visible;
+}
+
+.my-schedule-page .exam-info small {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.my-schedule-page .exam-info .exam-booking-id {
+  margin-top: 6px;
+  color: #334765;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1400px) {
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-card-content,
+  .my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-card-content {
+    grid-template-columns: minmax(235px, .9fr) minmax(0, 1.1fr);
+    gap: 12px 18px;
+    padding-block: 12px;
+  }
+
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-actions,
+  .my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-actions {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: flex-end;
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid #e7edf5;
+  }
+}
+
+.my-schedule-page .calendar-panel {
+  padding: 18px;
+  border-color: #dce6f2;
+  background: #fff;
+}
+
+.my-schedule-page .calendar-header {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.my-schedule-page .calendar-navigation {
+  gap: 10px;
+}
+
+.my-schedule-page .calendar-navigation h3 {
+  min-width: 190px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.my-schedule-page .calendar-navigation button,
+.my-schedule-page .calendar-today-button {
+  border-radius: 6px;
+  border-color: #cddcf0;
+  color: #126acb;
+}
+
+.my-schedule-page .calendar-navigation button:hover,
+.my-schedule-page .calendar-today-button:hover {
+  background: #eaf3ff;
+}
+
+.my-schedule-page .calendar-grid {
+  gap: 4px;
+  border: 0;
+  background: #e4ebf4;
+}
+
+.my-schedule-page .calendar-weekday {
+  padding: 10px 4px;
+  border: 0;
+  background: #f3f7fc;
+  color: #526782;
+  font-size: 12px;
+}
+
+.my-schedule-page .calendar-day {
+  min-width: 0;
+  min-height: 120px;
+  gap: 5px;
+  padding: 7px;
+  border: 0;
+  background: #fbfcff;
+  overflow: visible;
+}
+
+.my-schedule-page .calendar-day:nth-child(14n + 8),
+.my-schedule-page .calendar-day:nth-child(14n + 10),
+.my-schedule-page .calendar-day:nth-child(14n + 12),
+.my-schedule-page .calendar-day:nth-child(14n + 14) {
+  background: #f7faff;
+}
+
+.my-schedule-page .calendar-day.today {
+  position: relative;
+  z-index: 1;
+  background: #eaf3ff;
+  box-shadow: inset 0 0 0 2px #1685ff;
+}
+
+.my-schedule-page .calendar-day.selected {
+  box-shadow: inset 0 0 0 2px #6957ff;
+}
+
+.my-schedule-page .calendar-day-number {
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #102344;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.my-schedule-page .calendar-day-number:hover,
+.my-schedule-page .calendar-day.today .calendar-day-number {
+  background: #1685ff;
+  color: #fff;
+}
+
+.my-schedule-page .calendar-event {
+  display: block;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+.my-schedule-page .calendar-event.status-scheduled {
+  border-color: #d3e5ff;
+  background: #eaf3ff;
+  color: #126acb;
+}
+
+.my-schedule-page .calendar-event.status-upcoming {
+  border-color: #e2d7ff;
+  background: #f1ebff;
+  color: #6542b7;
+}
+
+.my-schedule-page .calendar-event.status-completed {
+  border-color: #cdebdc;
+  background: #e8f7ef;
+  color: #187453;
+}
+
+.my-schedule-page .calendar-event.status-missed {
+  border-color: #f1d1d6;
+  background: #fff0f1;
+  color: #ae3e4a;
+}
+
+.my-schedule-page .calendar-event.status-canceled {
+  border-color: #dce3ea;
+  background: #eef1f4;
+  color: #536476;
+}
+
+.my-schedule-page .calendar-event.status-in-progress {
+  border-color: #c9e0ff;
+  background: #e5f1ff;
+  color: #075fb8;
+}
+
+.my-schedule-page .calendar-event.status-rescheduled {
+  border-color: #f1dfc2;
+  background: #fff5e6;
+  color: #945b12;
+}
+
+.my-schedule-page .calendar-event:hover {
+  filter: brightness(.97);
+}
+
+.my-schedule-page .calendar-more {
+  color: #526782;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.my-schedule-page .calendar-selected-date {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #dce6f2;
+  border-radius: 6px;
+  background: #fbfcff;
+}
+
+.my-schedule-page .calendar-selected-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.my-schedule-page .calendar-selected-heading h4 {
+  margin: 0;
+  color: #102344;
+  font-size: 16px;
+}
+
+.my-schedule-page .calendar-selected-heading > span {
+  color: #526782;
+  font-size: 12px;
+}
+
+.my-schedule-page .calendar-selected-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+}
+
+.my-schedule-page .calendar-selected-event {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.my-schedule-page .calendar-selected-event strong {
+  font-size: 14px;
+}
+
+.my-schedule-page .calendar-selected-event span {
+  font-size: 12px;
+}
+
+.my-schedule-page .calendar-selected-event.status-scheduled { border-color: #d3e5ff; background: #eaf3ff; color: #126acb; }
+.my-schedule-page .calendar-selected-event.status-upcoming { border-color: #e2d7ff; background: #f1ebff; color: #6542b7; }
+.my-schedule-page .calendar-selected-event.status-completed { border-color: #cdebdc; background: #e8f7ef; color: #187453; }
+.my-schedule-page .calendar-selected-event.status-missed { border-color: #f1d1d6; background: #fff0f1; color: #ae3e4a; }
+.my-schedule-page .calendar-selected-event.status-canceled { border-color: #dce3ea; background: #eef1f4; color: #536476; }
+.my-schedule-page .calendar-selected-event.status-in-progress { border-color: #c9e0ff; background: #e5f1ff; color: #075fb8; }
+.my-schedule-page .calendar-selected-event.status-rescheduled { border-color: #f1dfc2; background: #fff5e6; color: #945b12; }
+
+.my-schedule-page .calendar-selected-empty {
+  margin: 0;
+  color: #526782;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .my-schedule-page .schedule-next-details strong { font-size: 16px; }
+  .my-schedule-page .schedule-next-details span { font-size: 13px; }
+  .my-schedule-page .schedule-next-countdown { font-size: 12px; }
+  .my-schedule-page .calendar-panel { padding: 10px; }
+  .my-schedule-page .calendar-header { align-items: flex-start; }
+  .my-schedule-page .calendar-navigation { gap: 5px; }
+  .my-schedule-page .calendar-navigation h3 { min-width: 0; font-size: 16px; }
+  .my-schedule-page .calendar-day { min-height: 94px; padding: 4px; }
+  .my-schedule-page .calendar-day-number { width: 25px; height: 25px; font-size: 12px; }
+  .my-schedule-page .calendar-event { padding: 4px 3px; font-size: 9px; }
+  .my-schedule-page .calendar-weekday { padding-inline: 1px; font-size: 10px; }
+  .my-schedule-page .calendar-selected-date { padding: 10px; }
+}
+
+/* My Schedule hero and booking layout refinements */
+.my-schedule-page .schedule-hero {
+  min-height: 176px;
+  margin: 22px clamp(12px, 1.55vw, 24px) 0;
+  padding: 18px clamp(18px, 2.4vw, 36px);
+  border: 1px solid rgba(123, 132, 255, .34);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(78, 95, 206, .22), transparent 36%),
+    linear-gradient(112deg, #07152D 0%, #101D42 53%, #202e82 100%);
+  box-shadow: 0 10px 24px rgba(7, 21, 45, .2);
+}
+
+.my-schedule-page .schedule-hero::after {
+  position: absolute;
+  right: -2%;
+  bottom: -108px;
+  left: 27%;
+  height: 190px;
+  border-top: 1px solid rgba(137, 126, 255, .3);
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(160deg, transparent 36%, rgba(69, 60, 200, .22) 37%, rgba(93, 82, 232, .18) 69%, transparent 70%);
+  content: "";
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
+
+.my-schedule-page .hero-decoration-one {
+  width: 570px;
+  height: 230px;
+  top: 30px;
+  right: -120px;
+  background: linear-gradient(130deg, rgba(70, 78, 196, .08), rgba(105, 87, 255, .4));
+  transform: rotate(-12deg);
+}
+
+.my-schedule-page .hero-decoration-two {
+  width: 440px;
+  height: 170px;
+  top: -120px;
+  right: 28%;
+  background: #6a61e8;
+  opacity: .1;
+}
+
+.my-schedule-page .schedule-hero-inner {
+  grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+  gap: clamp(22px, 4vw, 58px);
+  min-height: 138px;
+  max-width: 1500px;
+}
+
+.my-schedule-page .schedule-hero-left {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 28px);
+  min-width: 0;
+}
+
+.my-schedule-page .schedule-hero-icon {
+  flex: 0 0 68px;
+  width: 68px;
+  height: 68px;
+  border: 1px solid rgba(200, 199, 255, .35);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #426fe2, #6957ff);
+  box-shadow: 0 8px 19px rgba(47, 55, 158, .3);
+}
+
+.my-schedule-page .schedule-hero-icon svg { width: 40px; height: 40px; }
+.my-schedule-page .schedule-hero-copy h1 { font-size: clamp(26px, 2.2vw, 34px); }
+.my-schedule-page .schedule-hero-copy p { max-width: 390px; color: #d6def9; font-size: 14px; }
+
+.my-schedule-page .schedule-next-exam {
+  align-self: stretch;
+  justify-content: center;
+  min-width: 0;
+  padding: 7px 0 7px clamp(22px, 2.4vw, 34px);
+  overflow: visible;
+  border: 0;
+  border-left: 1px solid rgba(206, 211, 255, .48);
+  border-radius: 0;
+  background: transparent;
+}
+
+.my-schedule-page .schedule-next-content {
+  align-items: center;
+  gap: 9px;
+}
+
+.my-schedule-page .schedule-next-details {
+  flex: 1 1 auto;
+  gap: 4px;
+}
+
+.my-schedule-page .schedule-next-details strong {
+  overflow: visible;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.2;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.my-schedule-page .schedule-next-details .schedule-next-type {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border: 1px solid rgba(204, 220, 255, .28);
+  border-radius: 999px;
+  background: rgba(61, 123, 224, .3);
+  color: #dceaff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.my-schedule-page .schedule-next-booking {
+  color: #e2e8fb;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.my-schedule-page .schedule-next-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 3px;
+}
+
+.my-schedule-page .schedule-next-meta span,
+.my-schedule-page .schedule-next-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #e5eaff;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.my-schedule-page .schedule-next-meta svg,
+.my-schedule-page .schedule-next-when svg { flex: 0 0 auto; color: #aebaff; }
+.my-schedule-page .schedule-next-when { margin-top: 3px; }
+.my-schedule-page .schedule-next-countdown { flex: 0 1 auto; color: #d9ddff; font-size: 11px; }
+.my-schedule-page .schedule-next-empty { display: flex; flex-direction: column; gap: 7px; }
+.my-schedule-page .schedule-next-empty strong { font-size: 17px; }
+.my-schedule-page .schedule-next-empty small { color: #cbd5f2; font-size: 12px; }
+
+.my-schedule-page .exam-card:not(.exam-card-history) .exam-card-content {
+  grid-template-columns: minmax(245px, 1.05fr) minmax(0, 1.75fr) minmax(240px, max-content);
+  gap: 16px;
+}
+
+.my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-card-content {
+  grid-template-columns: minmax(245px, 1.05fr) minmax(0, 1.75fr) minmax(240px, max-content);
+}
+
+.my-schedule-page .exam-card-main { min-width: 0; }
+.my-schedule-page .exam-info { min-width: 0; }
+.my-schedule-page .exam-info h3 { overflow-wrap: anywhere; }
+.my-schedule-page .exam-info .exam-booking-id { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.my-schedule-page .exam-card-details { grid-template-columns: minmax(0, 1.2fr) minmax(78px, .58fr) minmax(0, .95fr); gap: 8px; }
+.my-schedule-page .exam-date-info,
+.my-schedule-page .exam-mode-info,
+.my-schedule-page .exam-status-info { padding-left: 12px; border-left-color: #e2e7f3; }
+.my-schedule-page .exam-actions { flex-wrap: wrap; justify-content: flex-end; }
+
+@media (max-width: 1250px) {
+  .my-schedule-page .schedule-hero-inner { grid-template-columns: minmax(0, 1fr) minmax(300px, .95fr); gap: 24px; }
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-card-content {
+    grid-template-columns: minmax(220px, .9fr) minmax(0, 1.1fr);
+    gap: 12px 18px;
+    padding-block: 14px;
+  }
+  .my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-card-content { grid-template-columns: minmax(220px, .9fr) minmax(0, 1.1fr); }
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-card-details { grid-column: 2; grid-row: 1; }
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid #e7edf5;
+  }
+}
+
+@media (max-width: 899px) {
+  .my-schedule-page .schedule-hero { min-height: 0; margin-top: 18px; }
+  .my-schedule-page .schedule-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 8px; }
+  .my-schedule-page .schedule-next-exam { padding: 14px 0 2px; border-top: 1px solid rgba(206, 211, 255, .4); border-left: 0; }
+  .my-schedule-page .schedule-next-content { align-items: flex-start; }
+  .my-schedule-page .schedule-next-countdown { margin-top: 3px; }
+}
+
+@media (max-width: 700px) {
+  .my-schedule-page .schedule-hero { margin: 16px 12px 0; padding: 17px 15px; }
+  .my-schedule-page .schedule-hero-left { align-items: flex-start; gap: 13px; }
+  .my-schedule-page .schedule-hero-icon { flex-basis: 52px; width: 52px; height: 52px; border-radius: 14px; }
+  .my-schedule-page .schedule-hero-icon svg { width: 32px; height: 32px; }
+  .my-schedule-page .schedule-hero-copy h1 { font-size: 25px; }
+  .my-schedule-page .schedule-hero-copy p { font-size: 12px; }
+  .my-schedule-page .schedule-next-content { flex-direction: column; align-items: flex-start; }
+  .my-schedule-page .schedule-next-countdown { margin: 0; }
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-card-content { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-card-content { grid-template-columns: minmax(0, 1fr); }
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-card-details { grid-column: 1; grid-row: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-actions { grid-column: 1; justify-content: flex-start; }
+}
+
+.my-schedule-page .exam-info .exam-booking-id {
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.my-schedule-page .exam-info > small:not(.exam-booking-id) {
+  display: block;
+  margin-top: 4px;
+  color: #263b60;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-card-main {
+  padding-left: 12px;
+}
+
+.my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-info {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (min-width: 1251px) {
+  .my-schedule-page .exam-card:not(.exam-card-history) .exam-card-content,
+  .my-schedule-page .exam-card-no-icon:not(.exam-card-history) .exam-card-content {
+    grid-template-columns: minmax(275px, 1.2fr) minmax(0, 1.7fr) minmax(235px, max-content);
   }
 }

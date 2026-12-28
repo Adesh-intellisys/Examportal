@@ -265,10 +265,12 @@ export default function Results() {
             </button>
           </div>
         </div>
-        <div className="results-hero-chips">
-          <div className="hero-chip"><span>Total Attempts</span><strong>{stats.attempts}</strong></div>
-          <div className="hero-chip"><span>Best Score</span><strong>{heroStats.bestPercent}%</strong></div>
-          <div className="hero-chip"><span>Avg Accuracy</span><strong>{heroStats.avgAccuracy}%</strong></div>
+        <div className="results-hero-illustration" aria-hidden="true">
+          <div className="results-hero-paper">
+            <span /><span /><span /><span />
+            <i>✓</i>
+          </div>
+          <div className="results-hero-target"><span /></div>
         </div>
       </header>
 

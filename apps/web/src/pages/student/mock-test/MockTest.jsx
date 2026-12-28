@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
+import { loadScheduledExams, updateScheduledExam } from "../../../services/scheduleService.js";
+import { getStudentVerification } from "../../../services/studentVerificationService.js";
 import "../../../styles/Student-MockTest.css";
+import "../../../styles/MockTest.css";
 
 /* =========================================================
    EXAMPREP MOCK TEST - DEMO QUESTIONS
@@ -121,6 +125,50 @@ const DEMO_SECTIONS = [
   },
 ];
 
+const sampleSections = (subjects, items) => subjects.map((name, group) => ({
+  id: `section-${group}`, name, shortName: name.slice(0, 3).toUpperCase(),
+  questions: items.slice(group * 3, group * 3 + 3).map((item, index) => ({
+    id: `${group}-${index + 1}`, type: "single", marks: 4, negativeMarks: 1,
+    question: item[0], options: item[1], correctOption: item[2],
+  })),
+}));
+
+const SAMPLE_BANKS = {
+  NEET: sampleSections(["Physics", "Chemistry", "Biology"], [
+    ["A 2 kg object accelerates at 3 m/s². What is the net force?", ["2 N", "5 N", "6 N", "9 N"], 2],
+    ["The SI unit of electric charge is:", ["Ampere", "Coulomb", "Volt", "Ohm"], 1],
+    ["A convex lens has focal length 20 cm. Its power is:", ["+2 D", "+5 D", "−2 D", "−5 D"], 1],
+    ["The pH of a neutral aqueous solution at 25°C is approximately:", ["1", "5", "7", "14"], 2],
+    ["A bond formed by sharing electron pairs is:", ["Ionic", "Covalent", "Metallic", "Hydrogen"], 1],
+    ["The number of moles in 18 g of water (M = 18 g/mol) is:", ["0.5", "1", "2", "18"], 1],
+    ["The organelle primarily responsible for ATP production is:", ["Ribosome", "Golgi body", "Mitochondrion", "Lysosome"], 2],
+    ["The functional unit of the kidney is the:", ["Neuron", "Nephron", "Alveolus", "Osteon"], 1],
+    ["Which blood cells transport oxygen using haemoglobin?", ["Platelets", "Lymphocytes", "Erythrocytes", "Monocytes"], 2],
+  ]),
+  CET: sampleSections(["Physics", "Chemistry", "Mathematics"], [
+    ["A car travels 60 km in 1.5 hours. Its average speed is:", ["30 km/h", "40 km/h", "45 km/h", "90 km/h"], 1],
+    ["The SI unit of work is:", ["Newton", "Joule", "Watt", "Pascal"], 1],
+    ["Ohm's law is written as:", ["V = IR", "P = VI", "F = ma", "E = mc²"], 0],
+    ["The chemical symbol for sodium is:", ["So", "S", "Na", "N"], 2],
+    ["A solution with pH 3 is:", ["Acidic", "Neutral", "Basic", "Saturated"], 0],
+    ["The atomic number equals the number of:", ["Neutrons", "Protons", "Nucleons", "Shells"], 1],
+    ["If 2x + 5 = 13, x equals:", ["3", "4", "5", "9"], 1],
+    ["The area of a circle with radius r is:", ["πr", "2πr", "πr²", "2πr²"], 2],
+    ["The mean of 2, 4, and 6 is:", ["3", "4", "5", "6"], 1],
+  ]),
+  FMGE: sampleSections(["Medicine", "Pathology", "Pharmacology"], [
+    ["Immediate first-line treatment for severe anaphylaxis is:", ["Oral antihistamine", "IM epinephrine", "IV antibiotic", "Inhaled steroid"], 1],
+    ["A common cause of community-acquired pneumonia is:", ["S. pneumoniae", "P. aeruginosa", "C. difficile", "Candida albicans"], 0],
+    ["A classic feature of left ventricular failure is:", ["Ascites", "Pulmonary oedema", "Splenomegaly", "Jaundice"], 1],
+    ["Caseous necrosis is classically associated with:", ["Tuberculosis", "Hypertension", "Osteoarthritis", "Asthma"], 0],
+    ["A malignant tumour of epithelial origin is a:", ["Sarcoma", "Carcinoma", "Lymphoma", "Myoma"], 1],
+    ["The Philadelphia chromosome is associated with:", ["CML", "AML M3", "ALL", "Multiple myeloma"], 0],
+    ["The antidote for paracetamol overdose is:", ["Atropine", "N-acetylcysteine", "Naloxone", "Flumazenil"], 1],
+    ["A common adverse effect of ACE inhibitors is:", ["Dry cough", "Ototoxicity", "Gingival hyperplasia", "Tendon rupture"], 0],
+    ["Warfarin inhibits:", ["Thrombin directly", "Vitamin K epoxide reductase", "Platelet COX-1", "Factor Xa directly"], 1],
+  ]),
+};
+
 /* =========================================================
    HELPER FUNCTIONS
 ========================================================= */
@@ -187,7 +235,7 @@ const getSavedAttempt = (storageKey, initialAttempt) => {
 
     const parsed = JSON.parse(saved);
 
-    if (!parsed || parsed.timeLeft <= 0 || parsed.submitted) {
+    if (!parsed || parsed.submitted) {
       return initialAttempt;
     }
 
@@ -262,13 +310,39 @@ export default function MockTest({
   testConfig = TEST_CONFIG,
   sections = DEMO_SECTIONS,
 }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { bookingId } = useParams();
+  const booking = useMemo(() => location.state?.booking || (bookingId
+    ? loadScheduledExams().find((item) => String(item.id) === bookingId)
+    : null), [location.state?.booking, bookingId]);
+  const [verificationStatus, setVerificationStatus] = useState("checking");
+  const examKey = booking?.exam?.toUpperCase().includes("NEET") ? "NEET"
+    : booking?.exam?.toUpperCase().includes("FMGE") ? "FMGE"
+      : booking?.exam?.toUpperCase().includes("CET") ? "CET" : "JEE";
+  const testSections = sections === DEMO_SECTIONS
+    ? SAMPLE_BANKS[examKey] || DEMO_SECTIONS
+    : sections;
+  const activeConfig = booking ? {
+    ...testConfig,
+    id: booking.id,
+    bookingId: booking.id,
+    examId: booking.examId,
+    exam: booking.exam,
+    title: `${booking.exam} Scheduled Mock Test`,
+    durationMinutes: booking.durationMinutes || testConfig.durationMinutes,
+    candidateName: booking.studentName || "Student",
+    candidateId: booking.studentId || "Student account",
+  } : testConfig;
+  testConfig = activeConfig;
   const storageKey = `examprep-attempt-${testConfig.id}`;
 
-  const questions = useMemo(() => getAllQuestions(sections), [sections]);
+  sections = testSections;
+  const questions = useMemo(() => getAllQuestions(testSections), [testSections]);
 
   const initialAttempt = useMemo(
-    () => createInitialAttempt(sections, testConfig.durationMinutes),
-    [sections, testConfig.durationMinutes]
+    () => createInitialAttempt(testSections, testConfig.durationMinutes),
+    [testSections, testConfig.durationMinutes]
   );
 
   const [attempt, setAttempt] = useState(() =>
@@ -295,11 +369,13 @@ export default function MockTest({
   const latestAttemptRef = useRef({
     questions,
     answers: attempt.answers,
+    review: attempt.review,
   });
 
   latestAttemptRef.current = {
     questions,
     answers: attempt.answers,
+    review: attempt.review,
   };
 
   const [cameraReady, setCameraReady] = useState(false);
@@ -308,6 +384,47 @@ export default function MockTest({
   const [warningCount, setWarningCount] = useState(0);
   const [proctorNotice, setProctorNotice] = useState("");
   const [terminationReason, setTerminationReason] = useState("");
+
+  useEffect(() => {
+  if (!bookingId) {
+    setVerificationStatus("verified");
+    return undefined;
+  }
+
+  let active = true;
+
+  getStudentVerification(bookingId, booking?.examId || booking?.exam)
+    .then(() => {
+      if (active) setVerificationStatus("verified");
+    })
+    .catch((error) => {
+      if (!active) return;
+
+      setVerificationStatus("denied");
+
+      navigate(`/student/mock-tests/${encodeURIComponent(bookingId)}/verify`, {
+        replace: true,
+        state: {
+          booking,
+          bookingId: booking?.id || bookingId,
+          examId: booking?.examId || booking?.exam,
+          error: error.message,
+        },
+      });
+    });
+
+  return () => {
+    active = false;
+  };
+}, [bookingId, booking, navigate]);
+  useEffect(() => {
+    if (!bookingId || verificationStatus !== "verified") return;
+    if (booking?.status === "Completed") {
+      navigate("/student/results", { replace: true });
+    } else if (!booking || booking.status !== "In Progress") {
+      navigate("/student/my-schedule", { replace: true });
+    }
+  }, [bookingId, booking?.id, booking?.status, navigate, verificationStatus]);
 
   const currentQuestion =
     questions.find((question) => question.id === attempt.currentQuestionId) ||
@@ -486,8 +603,27 @@ export default function MockTest({
       setIsSubmitted(true);
       setSubmitDialogOpen(false);
       localStorage.removeItem(storageKey);
+      if (booking?.id) {
+        const savedBooking = loadScheduledExams().find((item) => item.id === booking.id);
+        const attempt = {
+          attemptId: savedBooking?.attemptId || `${booking.id}-attempt`,
+          attemptStartTime: savedBooking?.attemptStartTime || new Date().toISOString(),
+          attemptEndTime: new Date().toISOString(),
+          answers: latestAttemptRef.current.answers,
+          markedForReview: latestAttemptRef.current.review,
+          score: finalResult.score,
+          totalMarks: finalResult.totalMarks,
+          correct: finalResult.correct,
+          incorrect: finalResult.incorrect,
+          unanswered: finalResult.unanswered,
+          accuracy: finalResult.accuracy,
+          attemptStatus: "Completed",
+        };
+        const saved = updateScheduledExam(booking.id, { ...attempt, status: "Completed" });
+        if (saved) navigate("/student/results", { replace: true });
+      }
     },
-    [storageKey]
+    [storageKey, booking, navigate]
   );
 
   const registerViolation = useCallback(
@@ -669,11 +805,24 @@ export default function MockTest({
     }
   }, [registerViolation]);
 
-  // Initialize camera + face model. Timer remains paused until ready.
+  // Do not request camera access automatically. If the browser already granted
+  // it, proctoring starts; otherwise the student can opt in from the test UI.
   useEffect(() => {
-    if (!isSubmitted) startCamera();
+    let active = true;
+    if (bookingId && verificationStatus !== "verified") return () => { active = false; };
+    if (!isSubmitted && navigator.permissions?.query) {
+      navigator.permissions.query({ name: "camera" }).then((permission) => {
+        if (active && permission.state === "granted") startCamera();
+        else if (active) setCameraStatus("optional");
+      }).catch(() => {
+        if (active) setCameraStatus("optional");
+      });
+    } else {
+      setCameraStatus("optional");
+    }
 
     return () => {
+      active = false;
       cameraRequestIdRef.current++;
       const stream = streamRef.current;
       streamRef.current = null;
@@ -685,11 +834,11 @@ export default function MockTest({
       landmarkerRef.current?.close?.();
       landmarkerRef.current = null;
     };
-  }, [startCamera, isSubmitted]);
+  }, [startCamera, isSubmitted, bookingId, verificationStatus]);
 
   // Face count, face visibility, and approximate head-turn detection.
   useEffect(() => {
-    if (!cameraReady || isSubmitted) return;
+    if (!cameraReady || isSubmitted || (bookingId && verificationStatus !== "verified")) return;
 
     const detect = () => {
       const video = videoRef.current;
@@ -769,10 +918,11 @@ export default function MockTest({
     const detectorId = window.setInterval(detect, 500);
 
     return () => window.clearInterval(detectorId);
-  }, [cameraReady, isSubmitted, registerViolation]);
+  }, [cameraReady, isSubmitted, registerViolation, bookingId, verificationStatus]);
 
   // Warn when candidate changes to another browser tab/window.
   useEffect(() => {
+    if (bookingId && verificationStatus !== "verified") return undefined;
     const handleVisibilityChange = () => {
       if (document.visibilityState === "hidden") {
         registerViolation(
@@ -788,14 +938,14 @@ export default function MockTest({
         "visibilitychange",
         handleVisibilityChange
       );
-  }, [registerViolation]);
+  }, [registerViolation, bookingId, verificationStatus]);
 
   /* =====================================================
      TIMER
   ===================================================== */
 
   useEffect(() => {
-    if (isSubmitted || !cameraReady) return;
+    if (isSubmitted || (bookingId && verificationStatus !== "verified")) return;
 
     const timer = window.setInterval(() => {
       setAttempt((previous) => ({
@@ -805,37 +955,38 @@ export default function MockTest({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isSubmitted, cameraReady]);
+  }, [isSubmitted, bookingId, verificationStatus]);
 
   useEffect(() => {
-    if (attempt.timeLeft === 600 && !isSubmitted) {
+    if (attempt.timeLeft === 600 && !isSubmitted && (!bookingId || verificationStatus === "verified")) {
       window.alert(
         "10 minutes remaining in your exam. Please manage your time."
       );
     }
-  }, [attempt.timeLeft, isSubmitted]);
+  }, [attempt.timeLeft, isSubmitted, bookingId, verificationStatus]);
 
   useEffect(() => {
-    if (attempt.timeLeft === 0 && !isSubmitted) {
+    if (attempt.timeLeft === 0 && !isSubmitted && (!bookingId || verificationStatus === "verified")) {
       submitTest();
     }
-  }, [attempt.timeLeft, isSubmitted, submitTest]);
+  }, [attempt.timeLeft, isSubmitted, submitTest, bookingId, verificationStatus]);
 
   /* =====================================================
      SAVE ATTEMPT IN BROWSER
   ===================================================== */
 
   useEffect(() => {
-    if (!isSubmitted) {
+    if (!isSubmitted && (!bookingId || verificationStatus === "verified")) {
       localStorage.setItem(storageKey, JSON.stringify(attempt));
     }
-  }, [attempt, isSubmitted, storageKey]);
+  }, [attempt, isSubmitted, storageKey, bookingId, verificationStatus]);
 
   /* =====================================================
      KEYBOARD SHORTCUTS
   ===================================================== */
 
   useEffect(() => {
+    if (bookingId && verificationStatus !== "verified") return undefined;
     const handleKeyDown = (event) => {
       if (
         isSubmitted ||
@@ -887,6 +1038,7 @@ export default function MockTest({
       console.warn("Fullscreen is not available.", error);
     }
   };
+if (bookingId && verificationStatus !== "verified") return null;
 
   if (!currentQuestion) {
     return (
@@ -944,9 +1096,9 @@ export default function MockTest({
 
           <button
             className="mock-primary-button"
-            onClick={() => window.history.back()}
+            onClick={() => navigate("/student/results", { replace: true })}
           >
-            Back to dashboard →
+            View Results →
           </button>
         </section>
       </main>
@@ -1269,6 +1421,12 @@ export default function MockTest({
             </p>
           </div>
 
+          {!cameraReady && (
+            <button type="button" className="mock-outline-button" onClick={startCamera}>
+              Enable camera proctoring
+            </button>
+          )}
+
           {/* QUICK OVERVIEW */}
           <div className="mock-palette-card">
             <div className="mock-panel-heading">
@@ -1379,44 +1537,6 @@ export default function MockTest({
           </button>
         )}
       </div>
-
-      {/* CAMERA PERMISSION / MODEL LOADING GATE */}
-      {!cameraReady && !isSubmitted && (
-        <div className="mock-modal-backdrop mock-camera-gate">
-          <section className="mock-dialog mock-camera-gate-dialog">
-            <div className="mock-dialog-icon">⌁</div>
-            <p className="mock-eyebrow">SECURE EXAM CHECK</p>
-            <h2>
-              {cameraStatus === "error"
-                ? "Camera access required"
-                : "Preparing your exam"}
-            </h2>
-            <p className="mock-dialog-description">
-              {cameraError ||
-                "Allow camera access. We are checking your camera and loading the face-monitoring model. The exam timer will start only when setup is complete."}
-            </p>
-
-            {cameraStatus === "error" ? (
-              <button
-                type="button"
-                className="mock-primary-button"
-                onClick={startCamera}
-              >
-                Retry camera access
-              </button>
-            ) : (
-              <div className="mock-camera-loading">
-                Requesting camera permission and initializing proctoring…
-              </div>
-            )}
-
-            <p className="mock-camera-privacy">
-              Camera frames are analyzed in this browser in this demo; they
-              are not uploaded by this code.
-            </p>
-          </section>
-        </div>
-      )}
 
       {/* PROCTORING WARNING */}
       {proctorNotice && !isSubmitted && (

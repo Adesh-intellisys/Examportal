@@ -1,23 +1,42 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowUpDown, Atom, BellRing, BookOpenCheck, BriefcaseMedical, CalendarCheck, CalendarDays, CalendarPlus, CalendarRange, CalendarSync, Calculator, CircleAlert, CircleCheck, CircleX, ClipboardCheck, Clock3, Download, Eye, History, Layers3, List, MoreHorizontal, Play, Printer, RotateCcw, Search, Stethoscope, X, ChevronLeft, ChevronRight, Zap } from "lucide-react";
+import { AuthContext } from "../../../context/AuthContext";
+import {
+  getScheduledExamsStorageKey,
+  getScheduledExamTimestamp,
+  getExamDateTimeTimestamp,
+  EXAM_TIME_ZONE,
+  loadScheduledExams,
+  updateScheduledExam,
+} from "../../../services/scheduleService.js";
+import {
+  countBookingsByStatus,
+  filterBookingsByStatus,
+  getBookingStatus,
+  scheduleStatuses as statuses,
+} from "../../../services/scheduleSelectors.js";
 import "../../../styles/MySchedule.css";
 
 /* =========================================================
    CONFIGURATION
 ========================================================= */
 
-const STORAGE_KEY = "scheduledExams";
-const REMINDER_STORAGE_KEY = "examScheduleReminders";
+const STORAGE_KEY = getScheduledExamsStorageKey();
+const REMINDER_STORAGE_KEY = `examScheduleReminders:${STORAGE_KEY}`;
 const FIRST_SEEN_KEY = "my-schedule-first-seen";
 
-const statuses = [
-  "All",
-  "Scheduled",
-  "Upcoming",
-  "Rescheduled",
-  "Completed",
-  "Missed",
-  "Canceled",
-];
+const historyStatuses = ["Completed", "Missed", "Canceled"];
+const sectionTitles = {
+  All: "All Exams",
+  Scheduled: "Scheduled Exams",
+  Upcoming: "Upcoming Exams",
+  Rescheduled: "Rescheduled Exams",
+  "In Progress": "Exams In Progress",
+  Completed: "Completed Exams",
+  Missed: "Missed Exams",
+  Canceled: "Cancelled Exams",
+};
 
 const modes = ["Online", "Offline"];
 
@@ -85,106 +104,74 @@ const formatTime = (value) => {
   });
 };
 
-const getExamTimestamp = (booking) => {
-  if (
-    !isValidDate(booking.date) ||
-    !/^\d{2}:\d{2}$/.test(booking.time || "")
-  ) {
-    return NaN;
-  }
-
-  return new Date(`${booking.date}T${booking.time}:00`).getTime();
+const formatAuditDate = (value) => {
+  if (!value) return "Not recorded";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Not recorded" : date.toLocaleString("en-IN");
 };
 
-const getStatus = (booking) => {
-  if (["Completed", "Canceled", "Missed"].includes(booking.status)) {
-    return booking.status;
+const personName = (value) => {
+  if (typeof value === "string") return value || "Not recorded";
+  return value?.name || value?.fullName || value?.displayName || "Not recorded";
+};
+
+const currentActorName = (user) => {
+  const name = personName(user?.fullName || user?.name || user?.profile?.fullName || user?.profile?.name);
+  if (name !== "Not recorded") return name;
+  try {
+    const savedProfile = JSON.parse(localStorage.getItem("student-profile") || "null");
+    return personName(savedProfile?.fullName || savedProfile?.name);
+  } catch {
+    return "Not recorded";
   }
+};
 
-  const examAt = getExamTimestamp(booking);
+const attemptRemainingText = (booking, now = Date.now()) => {
+  const startedAt = new Date(booking.attemptStartTime || booking.startedAt || booking.startTime || "").getTime();
+  const durationMinutes = Number(booking.durationMinutes);
+  if (!Number.isFinite(startedAt) || !Number.isFinite(durationMinutes) || durationMinutes <= 0) return "Not recorded";
+  const remainingSeconds = Math.max(0, Math.ceil((startedAt + durationMinutes * 60_000 - now) / 1000));
+  if (remainingSeconds === 0) return "Time elapsed";
+  const hours = Math.floor(remainingSeconds / 3600);
+  const minutes = Math.floor((remainingSeconds % 3600) / 60);
+  const seconds = remainingSeconds % 60;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+};
 
-  if (!Number.isFinite(examAt)) return booking.status || "Scheduled";
-  if (examAt < Date.now()) return "Missed";
-
-  if (
-    booking.status === "Rescheduled" ||
-    (booking.rescheduleCount || 0) > 0
-  ) {
-    return "Rescheduled";
-  }
-
-  if (booking.date === todayISO()) return "Upcoming";
-
-  return "Scheduled";
+const getExamTimestamp = (booking) => {
+  return getScheduledExamTimestamp(booking);
 };
 
 const isUpcoming = (booking) => {
-  const status = getStatus(booking);
+  const status = getBookingStatus(booking);
+  const startsAt = getExamTimestamp(booking);
 
   return (
     ["Scheduled", "Upcoming", "Rescheduled"].includes(status) &&
-    getExamTimestamp(booking) > Date.now()
+    Number.isFinite(startsAt) &&
+    startsAt + 30 * 60 * 1000 >= Date.now()
   );
 };
 
-const countdownText = (booking) => {
+const countdownText = (booking, detailed = false) => {
   const diff = getExamTimestamp(booking) - Date.now();
 
   if (!Number.isFinite(diff)) return "Date/time unavailable";
-  if (diff <= 0) return "Exam time passed";
+  if (diff <= 0) return diff >= -30 * 60 * 1000 ? "Start window is open" : "Exam time passed";
 
   const days = Math.floor(diff / ONE_DAY);
   const hours = Math.floor((diff % ONE_DAY) / 3600000);
   const minutes = Math.floor((diff % 3600000) / 60000);
+
+  if (detailed) {
+    return `${String(days).padStart(2, "0")} Days : ${String(hours).padStart(2, "0")} Hours : ${String(minutes).padStart(2, "0")} Minutes`;
+  }
 
   if (days) return `${days}d ${hours}h remaining`;
   if (hours) return `${hours}h ${minutes}m remaining`;
 
   return `${minutes}m remaining`;
 };
-
-const getCountdownParts = (booking, now) => {
-  const diff = getExamTimestamp(booking) - now;
-
-  if (!Number.isFinite(diff) || diff <= 0) return null;
-
-  const totalSeconds = Math.floor(diff / 1000);
-  return [
-    { label: "DAYS", value: Math.floor(totalSeconds / 86400) },
-    { label: "HRS", value: Math.floor((totalSeconds % 86400) / 3600) },
-    { label: "MINS", value: Math.floor((totalSeconds % 3600) / 60) },
-    { label: "SECS", value: totalSeconds % 60 },
-  ];
-};
-
-function UpcomingCountdown({ booking }) {
-  const [now, setNow] = useState(Date.now());
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const parts = getCountdownParts(booking, now);
-
-  if (!parts) {
-    return <div className="upcoming-countdown">{countdownText(booking)}</div>;
-  }
-
-  return (
-    <div
-      className="upcoming-countdown"
-      aria-label={parts.map(({ value, label }) => `${value} ${label.toLowerCase()}`).join(", ")}
-    >
-      {parts.map(({ label, value }) => (
-        <div className="countdown-unit" key={label}>
-          <strong>{String(value).padStart(2, "0")}</strong>
-          <span>{label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 const getMaxRescheduleDate = () => {
   const date = new Date();
@@ -240,13 +227,18 @@ const writeStorage = (key, value) => {
   }
 };
 
-const displayLabel = (status) => {
-  if (status === "Scheduled" || status === "Upcoming") return "Active";
-  return status;
-};
+const displayLabel = (status) => status === "Canceled" ? "Cancelled" : status;
 
 const statusClass = (status) => {
-  return `status-${displayLabel(status).toLowerCase()}`;
+  if (["Scheduled", "Upcoming"].includes(status)) return "status-active";
+  if (status === "Canceled") return "status-canceled";
+  return `status-${status.toLowerCase().replace(/\s+/g, "-")}`;
+};
+
+const calendarStatusClass = (status) => {
+  if (status === "Scheduled") return "status-scheduled";
+  if (status === "Upcoming") return "status-upcoming";
+  return statusClass(status);
 };
 
 const getCategory = (exam) => {
@@ -258,6 +250,15 @@ const getCategory = (exam) => {
   if (name.includes("fmge")) return "FMGE";
 
   return "Other";
+};
+
+const getExamIcon = (exam = "") => {
+  const name = exam.toLowerCase();
+  if (name.includes("neet")) return Stethoscope;
+  if (name.includes("jee")) return Atom;
+  if (name.includes("fmge")) return BriefcaseMedical;
+  if (name.includes("cet")) return Calculator;
+  return BookOpenCheck;
 };
 
 /* =========================================================
@@ -277,13 +278,30 @@ export default function MySchedule({
   onOpenExamReminders,
   onCloseExamReminders,
 }) {
-  const [localBookings, setLocalBookings] = useState(() =>
-    readStorage(STORAGE_KEY, [])
-  );
+  const navigate = useNavigate();
+  const { user } = useContext(AuthContext) || {};
+  const [localBookings, setLocalBookings] = useState(() => loadScheduledExams());
 
   const bookings = Array.isArray(externalBookings)
     ? externalBookings
     : localBookings;
+
+  // Keep a single visible row per booking ID without changing the persisted
+  // booking array. If an upstream source repeats an ID, its last version wins.
+  const uniqueBookings = useMemo(() => {
+    const lastIndexById = new Map();
+    bookings.forEach((booking, index) => {
+      const id = booking?.id;
+      if (id != null && String(id).trim()) {
+        lastIndexById.set(String(id), index);
+      }
+    });
+
+    return bookings.filter((booking, index) => {
+      const id = booking?.id;
+      return id == null || !String(id).trim() || lastIndexById.get(String(id)) === index;
+    });
+  }, [bookings]);
 
   const [search, setSearch] = useState(searchValue || "");
   const [activeStatus, setActiveStatus] = useState("All");
@@ -295,6 +313,7 @@ export default function MySchedule({
 
   const [view, setView] = useState("list");
   const [calendarMonth, setCalendarMonth] = useState(new Date());
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState("");
 
   const [selectedDetails, setSelectedDetails] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -332,14 +351,50 @@ export default function MySchedule({
     }
   };
 
+  const startMockTest = (booking) => {
+    if (!booking?.id || !Number.isFinite(getExamTimestamp(booking))) {
+      setMessage("This booking does not have valid exam details.");
+      return;
+    }
+    navigate(`/student/mock-tests/${encodeURIComponent(booking.id)}/verify`, {
+      state: {
+        booking,
+        bookingId: booking.id,
+        examId: booking.examId,
+        studentId: booking.studentId,
+        examDetails: {
+          exam: booking.exam,
+          durationMinutes: booking.durationMinutes,
+          totalQuestions: booking.totalQuestions,
+          totalMarks: booking.totalMarks,
+          date: booking.date,
+          time: booking.time,
+          timeZone: booking.timeZone || EXAM_TIME_ZONE,
+        },
+      },
+    });
+  };
+
   useEffect(() => {
     if (searchValue !== undefined) setSearch(searchValue);
   }, [searchValue]);
 
   useEffect(() => {
     if (!isControlled) {
-      setLocalBookings(readStorage(STORAGE_KEY, []));
+      setLocalBookings(loadScheduledExams());
     }
+  }, [isControlled]);
+
+  useEffect(() => {
+    if (isControlled) return;
+    const stale = loadScheduledExams().filter((booking) =>
+      booking.status === "Scheduled" || booking.status === "Upcoming" || booking.status === "Rescheduled"
+    ).filter((booking) => {
+      const at = getExamTimestamp(booking);
+      return Number.isFinite(at) && at + 30 * 60 * 1000 < Date.now();
+    });
+    stale.forEach((booking) => updateScheduledExam(booking.id, { status: "Missed" }));
+    if (stale.length) setLocalBookings(loadScheduledExams());
   }, [isControlled]);
 
   useEffect(() => {
@@ -347,7 +402,7 @@ export default function MySchedule({
   }, [reminders]);
 
   useEffect(() => {
-    const timer = setInterval(() => setClock(Date.now()), 30000);
+    const timer = setInterval(() => setClock(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -357,110 +412,109 @@ export default function MySchedule({
   }, [showExamReminders]);
 
   const enriched = useMemo(() => {
-    return bookings.map((booking) => ({
+    return uniqueBookings.map((booking) => ({
       booking,
-      status: getStatus(booking),
+      status: getBookingStatus(booking, clock),
     }));
-  }, [bookings, clock]);
+  }, [uniqueBookings, clock]);
 
-  const counts = useMemo(() => {
-    const result = { All: bookings.length };
+  const upcomingSchedule = useMemo(
+    () => enriched
+      .map(({ booking }) => booking)
+      .filter(isUpcoming)
+      .sort((a, b) => getExamTimestamp(a) - getExamTimestamp(b)),
+    [enriched]
+  );
+  const nextExamBooking = upcomingSchedule[0] || null;
 
-    statuses.slice(1).forEach((status) => {
-      result[status] = enriched.filter(
-        (item) => item.status === status
-      ).length;
-    });
+const counts = useMemo(() => {
+  const allCounts = countBookingsByStatus(enriched);
 
-    return result;
-  }, [bookings.length, enriched]);
+  const activeBookings = enriched.filter(
+    ({ status }) => !historyStatuses.includes(status)
+  );
 
-  const upcomingCount = enriched.filter(({ booking }) =>
-    isUpcoming(booking)
-  ).length;
+  return {
+    ...allCounts,
+    All: activeBookings.length,
+    Upcoming: upcomingSchedule.length,
+  };
+}, [enriched, upcomingSchedule]);
 
-  const upcomingTodayCount = enriched.filter(
-    ({ booking }) => isUpcoming(booking) && booking.date === todayISO()
-  ).length;
+ const filtered = useMemo(() => {
+  const query = search.trim().toLowerCase();
 
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    const start = dateFrom && dateTo && dateFrom > dateTo
+  const start =
+    dateFrom && dateTo && dateFrom > dateTo
       ? dateTo
       : dateFrom;
 
-    const end = dateFrom && dateTo && dateFrom > dateTo
+  const end =
+    dateFrom && dateTo && dateFrom > dateTo
       ? dateFrom
       : dateTo;
 
-    return enriched
-      .filter(({ booking, status }) => {
-        const searchable = [
-          booking.exam,
-          booking.id,
-          booking.mode,
-          status,
-          displayLabel(status),
-          formatDate(booking.date),
-        ]
-          .join(" ")
-          .toLowerCase();
+  // All Exams मध्ये history statuses दाखवायचे नाहीत.
+  const statusFiltered =
+    activeStatus === "All"
+      ? enriched.filter(
+          ({ status }) => !historyStatuses.includes(status)
+        )
+      : filterBookingsByStatus(enriched, activeStatus);
 
-        const matchesStatus =
-          activeStatus === "All" ||
-          (activeStatus === "Upcoming"
-            ? isUpcoming(booking)
-            : status === activeStatus);
+  return statusFiltered
+    .filter(({ booking, status }) => {
+      const searchable = [
+        booking.exam,
+        booking.id,
+        booking.mode,
+        status,
+        displayLabel(status),
+        formatDate(booking.date),
+      ]
+        .join(" ")
+        .toLowerCase();
 
-        return (
-          matchesStatus &&
-          (!query || searchable.includes(query)) &&
-          (examType === "All Exams" ||
-            getCategory(booking.exam) === examType) &&
-          (modeFilter === "All Modes" ||
-            booking.mode?.toLowerCase() === modeFilter.toLowerCase()) &&
-          (!start || booking.date >= start) &&
-          (!end || booking.date <= end)
-        );
-      })
-      .sort((a, b) => {
-        if (sortBy === "name") {
-          return a.booking.exam.localeCompare(b.booking.exam);
-        }
+      return (
+        (!query || searchable.includes(query)) &&
+        (examType === "All Exams" ||
+          getCategory(booking.exam) === examType) &&
+        (modeFilter === "All Modes" ||
+          booking.mode?.toLowerCase() === modeFilter.toLowerCase()) &&
+        (!start || booking.date >= start) &&
+        (!end || booking.date <= end)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === "name") {
+        return a.booking.exam.localeCompare(b.booking.exam);
+      }
 
-        const aDate = getExamTimestamp(a.booking);
-        const bDate = getExamTimestamp(b.booking);
+      const aDate = getExamTimestamp(a.booking);
+      const bDate = getExamTimestamp(b.booking);
 
-        if (sortBy === "date-desc") return bDate - aDate;
-        if (sortBy === "date-asc") return aDate - bDate;
+      if (sortBy === "date-desc") return bDate - aDate;
+      if (sortBy === "date-asc") return aDate - bDate;
 
-        const aUpcoming = isUpcoming(a.booking);
-        const bUpcoming = isUpcoming(b.booking);
+      const aUpcoming = isUpcoming(a.booking);
+      const bUpcoming = isUpcoming(b.booking);
 
-        if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+      if (aUpcoming !== bUpcoming) {
+        return aUpcoming ? -1 : 1;
+      }
 
-        return aDate - bDate;
-      });
-  }, [
-    enriched,
-    search,
-    activeStatus,
-    examType,
-    modeFilter,
-    dateFrom,
-    dateTo,
-    sortBy,
-  ]);
-
-  const upcoming = useMemo(() => {
-    return enriched
-      .filter(({ booking }) => isUpcoming(booking))
-      .sort(
-        (a, b) =>
-          getExamTimestamp(a.booking) - getExamTimestamp(b.booking)
-      )[0]?.booking || null;
-  }, [enriched]);
+      return aDate - bDate;
+    });
+}, [
+  enriched,
+  search,
+  activeStatus,
+  examType,
+  modeFilter,
+  dateFrom,
+  dateTo,
+  sortBy,
+]);
 
   const calendarCells = useMemo(() => {
     const firstDay = new Date(
@@ -481,7 +535,7 @@ export default function MySchedule({
     });
   }, [calendarMonth]);
 
-  const cancellationHistory = bookings.flatMap((booking) => {
+  const cancellationHistory = uniqueBookings.flatMap((booking) => {
     const history = Array.isArray(booking.cancellationHistory)
       ? booking.cancellationHistory
       : [];
@@ -510,7 +564,7 @@ export default function MySchedule({
       new Date(b.canceledAt || 0) - new Date(a.canceledAt || 0)
   );
 
-  const rescheduleHistory = bookings.flatMap((booking) => {
+  const rescheduleHistory = uniqueBookings.flatMap((booking) => {
     const history = Array.isArray(booking.rescheduleHistory)
       ? booking.rescheduleHistory
       : [];
@@ -603,20 +657,24 @@ export default function MySchedule({
       return;
     }
 
-    const newExamAt = new Date(
-      `${editDate}T${editTime}:00`
-    ).getTime();
+    const newExamAt = getExamDateTimeTimestamp(editDate, editTime, EXAM_TIME_ZONE);
 
     if (newExamAt <= Date.now()) {
       setMessage("Choose a future exam date and time.");
       return;
     }
 
+    const rescheduledAt = new Date().toISOString();
+    const rescheduledBy = currentActorName(user);
     const updated = {
       ...editing,
       date: editDate,
       time: editTime,
+      scheduledAt: new Date(newExamAt).toISOString(),
+      timeZone: EXAM_TIME_ZONE,
       mode: editMode,
+      rescheduledAt,
+      rescheduledBy,
       rescheduleCount: (editing.rescheduleCount || 0) + 1,
       rescheduleHistory: [
         ...(editing.rescheduleHistory || []),
@@ -625,7 +683,8 @@ export default function MySchedule({
           fromTime: editing.time,
           toDate: editDate,
           toTime: editTime,
-          rescheduledAt: new Date().toISOString(),
+          rescheduledAt,
+          rescheduledBy,
         },
       ],
       status: "Rescheduled",
@@ -670,11 +729,13 @@ export default function MySchedule({
     }
 
     const canceledAt = new Date().toISOString();
+    const canceledBy = currentActorName(user);
 
     const cancellation = {
       cancellationReason: reason,
       refundEligible: isRefundEligible(canceling),
       canceledAt,
+      canceledBy,
     };
 
     const updated = {
@@ -954,43 +1015,26 @@ export default function MySchedule({
   };
 
   const changeMonth = (amount) => {
-    setCalendarMonth(
-      new Date(
-        calendarMonth.getFullYear(),
-        calendarMonth.getMonth() + amount,
-        1
-      )
-    );
+    setCalendarMonth((current) => new Date(current.getFullYear(), current.getMonth() + amount, 1));
+    setSelectedCalendarDate("");
   };
 
   const statItems = [
-    { label: "Total Exams", count: counts.All, icon: "▦", color: "purple" },
-    { label: "Scheduled", count: counts.Scheduled, icon: "✓", color: "green" },
-    {
-      label: "Upcoming Today",
-      count: upcomingTodayCount,
-      icon: "◷",
-      color: "blue",
-    },
-    {
-      label: "Completed",
-      count: counts.Completed,
-      icon: "✓",
-      color: "teal",
-    },
-    { label: "Missed", count: counts.Missed, icon: "×", color: "red" },
-    {
-      label: "Canceled",
-      count: counts.Canceled,
-      icon: "Ⅱ",
-      color: "orange",
-    },
+    { label: "All Exams", status: "All", count: counts.All, icon: Layers3, color: "purple" },
+    { label: "Scheduled", status: "Scheduled", count: counts.Scheduled, icon: CalendarCheck, color: "blue" },
+    { label: "Upcoming", status: "Upcoming", count: counts.Upcoming, icon: Clock3, color: "cyan" },
+    { label: "Rescheduled", status: "Rescheduled", count: counts.Rescheduled, icon: CalendarSync, color: "orange" },
+    { label: "In Progress", status: "In Progress", count: counts["In Progress"], icon: Play, color: "violet" },
+    { label: "Completed", status: "Completed", count: counts.Completed, icon: CircleCheck, color: "green" },
+    { label: "Missed", status: "Missed", count: counts.Missed, icon: CircleAlert, color: "red" },
+    { label: "Cancelled", status: "Canceled", count: counts.Canceled, icon: CircleX, color: "slate" },
   ];
 
   const monthLabel = calendarMonth.toLocaleDateString("en-IN", {
     month: "long",
     year: "numeric",
   });
+  const resultTitle = sectionTitles[activeStatus] || "All Exams";
 
   /* =========================================================
      RENDER
@@ -1004,131 +1048,73 @@ export default function MySchedule({
         <div className="hero-decoration hero-decoration-two" />
 
         <div className="schedule-hero-inner">
-          <div className="schedule-hero-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="5" width="18" height="16" rx="2" />
-              <path d="M7 3v4m10-4v4M3 9h18m-13 4h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" />
-            </svg>
+          <div className="schedule-hero-left">
+            <div className="schedule-hero-icon"><CalendarRange size={42} strokeWidth={1.7} aria-hidden="true" /></div>
+            <div className="schedule-hero-copy">
+              <h1>My Schedule</h1>
+              <p>Plan, manage and track your exam schedules.</p>
+            </div>
           </div>
-
-          <div className="schedule-hero-copy">
-            <h1>My Schedule</h1>
-            <p>Plan, manage and track your exam schedules.</p>
-          </div>
-
-          <div className="hero-art" aria-hidden="true">
-            🗓️
-            <span>🧑‍💻</span>
+          <div className="schedule-next-exam" aria-live="polite">
+            {nextExamBooking ? (
+              <div className="schedule-next-content">
+                <div className="schedule-next-details">
+                  <strong>{nextExamBooking.exam || "Scheduled Exam"}</strong>
+                  <span className="schedule-next-type">{nextExamBooking.subject || "Full Test"}</span>
+                  <small className="schedule-next-booking">Booking ID: {nextExamBooking.id}</small>
+                  <div className="schedule-next-meta">
+                    <span><Clock3 size={15} aria-hidden="true" /> {nextExamBooking.durationMinutes ?? "—"} min</span>
+                    <span><BookOpenCheck size={15} aria-hidden="true" /> {nextExamBooking.totalQuestions ?? "—"} questions</span>
+                  </div>
+                  <small className="schedule-next-when"><CalendarDays size={14} aria-hidden="true" /> {formatDate(nextExamBooking.date)} · {formatTime(nextExamBooking.time)} {nextExamBooking.timeZone || EXAM_TIME_ZONE}</small>
+                </div>
+                <small className="schedule-next-countdown"><Clock3 size={14} aria-hidden="true" /> {countdownText(nextExamBooking, true)}</small>
+              </div>
+            ) : (
+              <div className="schedule-next-empty"><strong>No Upcoming Exams</strong><small>{upcomingSchedule.length} Upcoming Exams</small></div>
+            )}
           </div>
         </div>
       </section>
 
       <main className="schedule-container">
-        {/* UPCOMING BANNER */}
-        {upcoming && (
-          <section className="upcoming-banner">
-            <div className="upcoming-glow" />
+        {/* SEARCH */}
+        <div className="schedule-search">
+          <Search size={19} strokeWidth={2.5} aria-hidden="true" />
+          <input
+            type="search"
+            placeholder="Search exams, booking ID or status..."
+            aria-label="Search exams, booking ID or status"
+            value={search}
+            onChange={(event) => changeSearch(event.target.value)}
+          />
+          <div className="view-switch" aria-label="Schedule view">
+            <button type="button" className={view === "list" ? "selected" : ""} aria-pressed={view === "list"} onClick={() => setView("list")}><List size={15} aria-hidden="true" /> List</button>
+            <button type="button" className={view === "calendar" ? "selected" : ""} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}><CalendarDays size={15} aria-hidden="true" /> Calendar</button>
+          </div>
+        </div>
 
-            <div className="upcoming-copy">
-              <span className="upcoming-label">UP NEXT</span>
-
-              <h2>{upcoming.exam}</h2>
-
-              <div className="upcoming-details">
-                <span>▦ {formatDate(upcoming.date)}</span>
-                <span>◷ {formatTime(upcoming.time)}</span>
-                <span>
-                  <i className={`mode-dot ${upcoming.mode === "Offline" ? "offline" : ""}`} />
-                  {upcoming.mode}
-                </span>
-              </div>
-
-              <UpcomingCountdown booking={upcoming} />
-            </div>
-
-            <div className="upcoming-art">🎯</div>
-
-            <button
-              className="upcoming-view-button"
-              onClick={() => setSelectedDetails(upcoming)}
-            >
-              View Details →
-            </button>
-          </section>
-        )}
-
-        {/* STATISTICS */}
-        <section className="schedule-statistics">
+        {/* LIVE STATUS FILTERS */}
+        <section className="schedule-statistics" aria-label="Filter exams by status">
           {statItems.map((item) => (
-            <div className="stat-card" key={item.label}>
+            <button type="button" className={`stat-card ${item.color}${activeStatus === item.status ? " active" : ""}`} key={item.label}
+              aria-pressed={activeStatus === item.status} onClick={() => setActiveStatus(item.status)}>
               <div className={`stat-icon ${item.color}`}>
-                {item.icon}
+                <item.icon size={20} strokeWidth={2} aria-hidden="true" />
               </div>
 
               <div>
                 <h3>{item.count}</h3>
                 <p>{item.label}</p>
               </div>
-            </div>
+            </button>
           ))}
-        </section>
-
-        {/* SEARCH */}
-        <div className="schedule-search">
-          <span>⌕</span>
-          <input
-            type="search"
-            placeholder="Search exams, booking ID or status..."
-            value={search}
-            onChange={(event) => changeSearch(event.target.value)}
-          />
-        </div>
-
-        {/* STATUS TABS */}
-        <section className="schedule-toolbar">
-          <div className="schedule-tabs">
-            {statuses.map((status) => {
-              const count =
-                status === "Upcoming"
-                  ? upcomingCount
-                  : counts[status] || 0;
-
-              return (
-                <button
-                  key={status}
-                  className={`schedule-tab ${
-                    activeStatus === status ? "active" : ""
-                  }`}
-                  onClick={() => setActiveStatus(status)}
-                >
-                  {status}
-                  <span>{count}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="view-switch">
-            <button
-              className={view === "list" ? "selected" : ""}
-              onClick={() => setView("list")}
-            >
-              ☷ List
-            </button>
-
-            <button
-              className={view === "calendar" ? "selected" : ""}
-              onClick={() => setView("calendar")}
-            >
-              ▦ Calendar
-            </button>
-          </div>
         </section>
 
         {/* FILTERS */}
         <section className="schedule-filter-card">
           <div className="filter-field">
-            <label>📖 Exam Category</label>
+              <label><Layers3 size={15} aria-hidden="true" /> Exam Category</label>
             <select
               value={examType}
               onChange={(event) => setExamType(event.target.value)}
@@ -1143,7 +1129,7 @@ export default function MySchedule({
           </div>
 
           <div className="filter-field">
-            <label>◉ Mode</label>
+            <label><Zap size={15} aria-hidden="true" /> Mode</label>
             <select
               value={modeFilter}
               onChange={(event) => setModeFilter(event.target.value)}
@@ -1156,7 +1142,7 @@ export default function MySchedule({
           </div>
 
           <div className="filter-field">
-            <label>From Date</label>
+            <label><CalendarDays size={15} aria-hidden="true" /> From Date</label>
             <input
               type="date"
               value={dateFrom}
@@ -1165,7 +1151,7 @@ export default function MySchedule({
           </div>
 
           <div className="filter-field">
-            <label>To Date</label>
+            <label><CalendarDays size={15} aria-hidden="true" /> To Date</label>
             <input
               type="date"
               value={dateTo}
@@ -1174,7 +1160,7 @@ export default function MySchedule({
           </div>
 
           <div className="filter-field">
-            <label>⇅ Sort By</label>
+            <label><ArrowUpDown size={15} aria-hidden="true" /> Sort By</label>
             <select
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value)}
@@ -1190,32 +1176,26 @@ export default function MySchedule({
             className="reset-filter-button"
             onClick={resetFilters}
           >
-            ↻ Reset Filters
+            <RotateCcw size={15} aria-hidden="true" /> Reset Filters
           </button>
         </section>
 
         {/* RESULTS TOOLBAR */}
-        <section className="results-toolbar">
-          <p>
-            <strong>{filtered.length}</strong>{" "}
-            {filtered.length === 1 ? "exam" : "exams"} found
-          </p>
-
-          <div className="results-actions">
-            <button onClick={openReminders}>🔔 Reminders</button>
-            <button onClick={handleScheduleAnother}>＋ Schedule Exam</button>
-            <button onClick={exportCSV}>⇩ Export CSV</button>
+        <section className="results-toolbar"><div className="results-actions">
+            <button onClick={openReminders}><BellRing size={15} aria-hidden="true" /> Reminders</button>
+            <button onClick={handleScheduleAnother}><CalendarPlus size={15} aria-hidden="true" /> Schedule Exam</button>
+            <button onClick={exportCSV}><Download size={15} aria-hidden="true" /> Export CSV</button>
             <button onClick={() => setHistoryOpen(true)}>
-              ◷ Booking History
+              <History size={15} aria-hidden="true" /> Booking History
             </button>
-            <button onClick={() => window.print()}>⎙ Print</button>
+            <button onClick={() => window.print()}><Printer size={15} aria-hidden="true" /> Print</button>
           </div>
         </section>
 
         {(storageMessage || message) && (
           <div className="schedule-message" role="alert">
             {message || storageMessage}
-            <button onClick={() => setMessage("")}>×</button>
+            <button onClick={() => setMessage("")} aria-label="Dismiss message"><X size={16} aria-hidden="true" /></button>
           </div>
         )}
 
@@ -1224,12 +1204,12 @@ export default function MySchedule({
           <section className="schedule-list">
             {loading ? (
               <div className="schedule-empty">
-                <div className="empty-icon">⏳</div>
+                <div className="empty-icon"><Clock3 size={25} aria-hidden="true" /></div>
                 <h3>Loading your schedule...</h3>
               </div>
             ) : filtered.length === 0 ? (
               <div className="schedule-empty">
-                <div className="empty-icon">📅</div>
+                <div className="empty-icon"><CalendarDays size={25} aria-hidden="true" /></div>
                 <h3>No exams found</h3>
                 <p>
                   No scheduled exams match your current filters.
@@ -1245,73 +1225,111 @@ export default function MySchedule({
                   className="button button-outline"
                   onClick={handleScheduleAnother}
                 >
-                  ＋ Schedule New Exam
+                  <CalendarPlus size={16} aria-hidden="true" /> Schedule New Exam
                 </button>
               </div>
             ) : (
-              filtered.map(({ booking, status }) => {
-                const reminderEnabled = Boolean(reminders[booking.id]);
+              <>
+                <section className="schedule-result-group" key={activeStatus}>
+                      <div className="schedule-group-heading">
+                        <span className="schedule-group-icon"><CalendarDays size={18} aria-hidden="true" /></span>
+                        <h2>{resultTitle}</h2>
+                        <span>{filtered.length} {resultTitle}</span>
+                      </div>
+                      {filtered.map(({ booking, status }, bookingIndex) => {
+                        const isJeeMain = (booking.exam || "").trim().toLowerCase() === "jee main";
+                        const ExamIcon = getExamIcon(booking.exam);
+                        const reminderEnabled = Boolean(reminders[booking.id]);
+                        const showStartAction = ["Scheduled", "Upcoming", "Rescheduled", "In Progress"].includes(status);
+                        const isHistoryCard = historyStatuses.includes(status);
+                        const rescheduleHistory = Array.isArray(booking.rescheduleHistory) ? booking.rescheduleHistory : [];
+                        const originalReschedule = rescheduleHistory[0] || {};
+                        const latestReschedule = rescheduleHistory[rescheduleHistory.length - 1] || {};
+                        const cancellationHistoryForBooking = Array.isArray(booking.cancellationHistory) ? booking.cancellationHistory : [];
+                        const latestCancellation = cancellationHistoryForBooking[cancellationHistoryForBooking.length - 1] || {};
+                        const scheduledBy = personName(booking.scheduledByName || booking.scheduledBy || booking.createdByName || booking.createdBy || booking.bookedBy);
+                        const scheduledByRole = booking.scheduledByRole || booking.createdByRole;
+                        const rescheduledBy = personName(latestReschedule.rescheduledBy || booking.rescheduledBy || booking.updatedBy);
+                        const canceledBy = personName(latestCancellation.canceledBy || booking.canceledBy);
+                        const cancellationReason = latestCancellation.cancellationReason || booking.cancellationReason;
+                        const completedScore = booking.score ?? booking.result?.score;
+                        const completedTotal = booking.totalMarks ?? booking.result?.totalMarks;
 
-                return (
-                  <article className="exam-card" key={booking.id}>
+                        return (
+                  <article
+                    key={booking.id != null ? String(booking.id) : `${activeStatus}-${bookingIndex}`}
+                    className={`exam-card${isHistoryCard ? " exam-card-history" : ""}${isJeeMain ? " exam-card-no-icon" : ""}`}
+                    tabIndex={0}
+                    aria-label={`${booking.exam || "Exam"} booking details. Press Enter to view.`}
+                    onClick={(event) => {
+                      if (!event.target.closest("button, a, input, select, textarea")) {
+                        setSelectedDetails(booking);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                        event.preventDefault();
+                        setSelectedDetails(booking);
+                      }
+                    }}
+                  >
                     <div className={`exam-accent ${statusClass(status)}`} />
 
-                    <div className="exam-card-main">
-                      <div className="exam-avatar">
-                        {booking.exam?.toLowerCase().includes("neet")
-                          ? "🧬"
-                          : booking.exam?.toLowerCase().includes("jee")
-                          ? "📐"
-                          : booking.exam?.toLowerCase().includes("fmge")
-                          ? "🩺"
-                          : "📚"}
+                    <div className="exam-card-content">
+                      <div className={`exam-card-main${isJeeMain ? " exam-card-main-no-icon" : ""}`}>
+                        {!isJeeMain && <div className="exam-avatar"><ExamIcon size={25} strokeWidth={1.8} aria-hidden="true" /></div>}
+                        <div className="exam-info">
+                          <h3>{booking.exam || "Scheduled Exam"}</h3>
+                          <p><span className="exam-type-pill">{booking.subject || "Full Test"}</span></p>
+                          <small className="exam-booking-id" title={`Booking ID: ${booking.id}`}>Booking ID: {booking.id}</small>
+                          <small>{booking.durationMinutes ?? "—"} min <span aria-hidden="true">·</span> {booking.totalQuestions ?? "—"} questions</small>
+                        </div>
                       </div>
 
-                      <div className="exam-info">
-                        <h3>{booking.exam}</h3>
-                        <p>{booking.subject || "Full Test"}</p>
-                        <small>Booking ID: {booking.id}</small>
+                      <div className="exam-card-details">
+                        <div className="exam-date-info">
+                          <span className="detail-label">EXAM DATE &amp; TIME</span>
+                          <strong><CalendarDays size={15} aria-hidden="true" /> {formatDate(booking.date)}</strong>
+                          <span><Clock3 size={15} aria-hidden="true" /> {formatTime(booking.time)} {booking.timeZone || EXAM_TIME_ZONE}</span>
+                        </div>
+                        <div className="exam-mode-info">
+                          <span className="detail-label">MODE</span>
+                          <strong><i className={`mode-dot ${booking.mode === "Offline" ? "offline" : ""}`} /> {booking.mode || "Online"}</strong>
+                        </div>
+                        <div className="exam-status-info">
+                          <span className={`status-pill ${statusClass(status)}`}>{displayLabel(status)}</span>
+                          {status === "Scheduled" && <>
+                            <small className="exam-audit-info">Scheduled by{scheduledByRole ? ` (${scheduledByRole})` : ""}: {scheduledBy}</small>
+                            <small className="exam-audit-info">Scheduled date: {formatAuditDate(booking.createdAt)}</small>
+                          </>}
+                          {status === "Upcoming" && <small className="exam-countdown"><Clock3 size={14} aria-hidden="true" /> {countdownText(booking)}</small>}
+                          {status === "Rescheduled" && <>
+                            <small className="exam-audit-info">Original: {formatDate(originalReschedule.fromDate || booking.originalDate)}{originalReschedule.fromTime ? ` · ${formatTime(originalReschedule.fromTime)}` : ""}</small>
+                            <small className="exam-audit-info">Updated: {formatDate(booking.date)} · {formatTime(booking.time)}</small>
+                            <small className="exam-audit-info">Rescheduled by: {rescheduledBy}</small>
+                          </>}
+                          {status === "In Progress" && <>
+                            <small className="exam-audit-info">Start time: {formatAuditDate(booking.attemptStartTime)}</small>
+                            <small className="exam-countdown">Remaining: {attemptRemainingText(booking, clock)}</small>
+                            <small className="exam-audit-info">Duration: {booking.durationMinutes || "Not recorded"} min</small>
+                          </>}
+                          {status === "Completed" && completedScore != null && <small className="exam-countdown">Score: {completedScore}{completedTotal != null ? `/${completedTotal}` : ""}</small>}
+                          {status === "Missed" && <small className="exam-audit-info">Scheduled: {formatDate(booking.date)} · {formatTime(booking.time)}</small>}
+                          {status === "Canceled" && <>
+                            <small className="exam-audit-info">Cancelled: {formatAuditDate(latestCancellation.canceledAt || latestCancellation.cancelledAt || booking.canceledAt || booking.cancelledAt)}</small>
+                            <small className="exam-audit-info">Reason: {cancellationReason || "Not recorded"}</small>
+                            {canceledBy !== "Not recorded" && <small className="exam-audit-info">Cancelled by: {canceledBy}</small>}
+                          </>}
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="exam-date-info">
-                      <span className="detail-label">EXAM DATE</span>
-                      <strong>{formatDate(booking.date)}</strong>
-                      <span>{formatTime(booking.time)}</span>
-                    </div>
+                      <div className="exam-actions">
+                        <button type="button" className="exam-view-details" onClick={() => setSelectedDetails(booking)}><Eye size={16} aria-hidden="true" /> View Details</button>
+                        {status === "Completed" && <button className="button button-outline exam-result-button" onClick={() => navigate("/student/results")}>View Result</button>}
+                        {showStartAction && <button type="button" className="button button-primary schedule-instructions-button" title="Review instructions and verify your identity before the exam" onClick={() => startMockTest(booking)}><ClipboardCheck size={16} aria-hidden="true" /> {status === "In Progress" ? "Resume Test" : "Start Mock Test"}</button>}
+                        <button type="button" className="icon-button" title="More actions" aria-label={`More actions for ${booking.exam}`} aria-expanded={menuId === booking.id} onClick={() => setMenuId(menuId === booking.id ? null : booking.id)}><MoreHorizontal size={20} aria-hidden="true" /></button>
 
-                    <div className="exam-mode-info">
-                      <span className="detail-label">MODE</span>
-                      <strong>
-                        <i className={`mode-dot ${booking.mode === "Offline" ? "offline" : ""}`} />
-                        {booking.mode || "Online"}
-                      </strong>
-                    </div>
-
-                    <div className="exam-status-info">
-                      <span className={`status-pill ${statusClass(status)}`}>
-                        {displayLabel(status)}
-                      </span>
-
-                      {isUpcoming(booking) && (
-                        <small className="exam-countdown">
-                          {countdownText(booking)}
-                        </small>
-                      )}
-                    </div>
-
-                    <div className="exam-actions">
-                      <button
-                        className="icon-button"
-                        title="More actions"
-                        onClick={() =>
-                          setMenuId(menuId === booking.id ? null : booking.id)
-                        }
-                      >
-                        ⋮
-                      </button>
-
-                      {menuId === booking.id && (
+                        {menuId === booking.id && (
                         <div className="exam-action-menu">
                           <button
                             onClick={() => {
@@ -1368,40 +1386,14 @@ export default function MySchedule({
                             </button>
                           )}
                         </div>
-                      )}
-                    </div>
-
-                    <div className="exam-card-mobile-actions">
-                      <button onClick={() => setSelectedDetails(booking)}>
-                        View Details
-                      </button>
-
-                      {isUpcoming(booking) && (
-                        <>
-                          <button onClick={() => startEdit(booking)}>
-                            Reschedule
-                          </button>
-                          <button onClick={() => setReminderExam(booking)}>
-                            🔔 Reminder
-                          </button>
-                          <button
-                            className="danger-action"
-                            onClick={() => startCancel(booking)}
-                          >
-                            Cancel
-                          </button>
-                        </>
-                      )}
-
-                      {status === "Canceled" && (
-                        <button onClick={() => restoreBooking(booking)}>
-                          Restore
-                        </button>
-                      )}
+                        )}
+                      </div>
                     </div>
                   </article>
-                );
-              })
+                        );
+                      })}
+                </section>
+              </>
             )}
           </section>
         )}
@@ -1411,14 +1403,17 @@ export default function MySchedule({
           <section className="calendar-panel">
             <div className="calendar-header">
               <div className="calendar-navigation">
-                <button onClick={() => changeMonth(-1)}>‹</button>
+                <button onClick={() => changeMonth(-1)} aria-label="Previous month"><ChevronLeft size={18} aria-hidden="true" /></button>
                 <h3>{monthLabel}</h3>
-                <button onClick={() => changeMonth(1)}>›</button>
+                <button onClick={() => changeMonth(1)} aria-label="Next month"><ChevronRight size={18} aria-hidden="true" /></button>
               </div>
 
               <button
                 className="calendar-today-button"
-                onClick={() => setCalendarMonth(new Date())}
+                onClick={() => {
+                  setCalendarMonth(new Date());
+                  setSelectedCalendarDate(todayISO());
+                }}
               >
                 Today
               </button>
@@ -1451,18 +1446,27 @@ export default function MySchedule({
                     key={`${dateKey}-${index}`}
                     className={`calendar-day ${
                       dateKey === todayISO() ? "today" : ""
-                    }`}
+                    } ${dateKey === selectedCalendarDate ? "selected" : ""}`}
                   >
                     {day && (
                       <>
-                        <span className="calendar-day-number">{day}</span>
+                        <button
+                          type="button"
+                          className="calendar-day-number"
+                          aria-label={`View exams on ${new Date(`${dateKey}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`}
+                          aria-pressed={dateKey === selectedCalendarDate}
+                          onClick={() => setSelectedCalendarDate(dateKey)}
+                        >
+                          {day}
+                        </button>
 
-                        {dayBookings.slice(0, 3).map(({ booking }) => (
+                        {dayBookings.slice(0, 3).map(({ booking, status }) => (
                           <button
                             key={booking.id}
-                            className="calendar-event"
+                            className={`calendar-event ${calendarStatusClass(status)}`}
                             onClick={() => setSelectedDetails(booking)}
                             title={`${booking.exam} - ${formatTime(booking.time)}`}
+                            aria-label={`${booking.exam}, ${displayLabel(status)}, ${formatTime(booking.time)}`}
                           >
                             {booking.exam}
                           </button>
@@ -1479,6 +1483,41 @@ export default function MySchedule({
                 );
               })}
             </div>
+
+            {selectedCalendarDate && (
+              <section className="calendar-selected-date" aria-live="polite">
+                <div className="calendar-selected-heading">
+                  <h4>
+                    {new Date(`${selectedCalendarDate}T00:00:00`).toLocaleDateString("en-IN", {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </h4>
+                  <span>{filtered.filter(({ booking }) => booking.date === selectedCalendarDate).length} exams</span>
+                </div>
+                {filtered.filter(({ booking }) => booking.date === selectedCalendarDate).length ? (
+                  <div className="calendar-selected-list">
+                    {filtered
+                      .filter(({ booking }) => booking.date === selectedCalendarDate)
+                      .map(({ booking, status }) => (
+                        <button
+                          type="button"
+                          className={`calendar-selected-event ${calendarStatusClass(status)}`}
+                          key={booking.id}
+                          onClick={() => setSelectedDetails(booking)}
+                        >
+                          <strong>{booking.exam}</strong>
+                          <span>{formatTime(booking.time)} · {displayLabel(status)}</span>
+                        </button>
+                      ))}
+                  </div>
+                ) : (
+                  <p className="calendar-selected-empty">No exams scheduled for this date.</p>
+                )}
+              </section>
+            )}
           </section>
         )}
       </main>
@@ -1504,7 +1543,7 @@ export default function MySchedule({
                 className="modal-close"
                 onClick={() => setSelectedDetails(null)}
               >
-                ×
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
@@ -1542,7 +1581,7 @@ export default function MySchedule({
               <div className="summary-item">
                 <span>Status</span>
                 <strong>
-                  {displayLabel(getStatus(selectedDetails))}
+                  {displayLabel(getBookingStatus(selectedDetails, clock))}
                 </strong>
               </div>
 
@@ -1595,7 +1634,7 @@ export default function MySchedule({
                 className="modal-close"
                 onClick={() => setEditing(null)}
               >
-                ×
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
@@ -1624,7 +1663,7 @@ export default function MySchedule({
             </div>
 
             <div className="form-field">
-              <label>Exam Mode</label>
+              <label>Mode</label>
               <select
                 value={editMode}
                 onChange={(event) => setEditMode(event.target.value)}
@@ -1677,7 +1716,7 @@ export default function MySchedule({
                 className="modal-close"
                 onClick={() => setCanceling(null)}
               >
-                ×
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
@@ -1723,7 +1762,7 @@ export default function MySchedule({
             >
               <strong>
                 {isRefundEligible(canceling)
-                  ? "✓ Refund eligible"
+                  ? "Refund eligible"
                   : "Refund may not be available"}
               </strong>
               <p>
@@ -1773,7 +1812,7 @@ export default function MySchedule({
                   closeReminders();
                 }}
               >
-                ×
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
@@ -1790,7 +1829,7 @@ export default function MySchedule({
                 <div className="reminder-options-list">
                   {reminderTimes.map((item) => (
                     <div className="reminder-option" key={item.key}>
-                      <span>🔔</span>
+                      <span className="reminder-option-icon"><BellRing size={19} aria-hidden="true" /></span>
                       <div>
                         <strong>{item.label} before exam</strong>
                         <p>Receive a browser notification.</p>
@@ -1900,7 +1939,7 @@ export default function MySchedule({
                 className="modal-close"
                 onClick={() => setHistoryOpen(false)}
               >
-                ×
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 

@@ -2,8 +2,6 @@
 import React from "react";
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 
-import HomePage from "../pages/HomePage.jsx";
-
 // Admin Pages
 import QuestionsPage from "../components/admin/QuestionsPage.jsx";
 import NotificationsPage from "../components/admin/NotificationsPage.jsx";
@@ -18,8 +16,9 @@ import Results from "../pages/student/results/Results";
 import Settings from "../pages/student/settings/Settings";
 import ExamPage from "../pages/student/exams/ExamPage.jsx";
 import MockTest from "../pages/student/mock-test/MockTest.jsx";
-import BookmarkPage from "../components/student/BookmarkButton.jsx";
-import StudentNotification from "../components/student/Studentnotification.jsx";
+import MockTestInstructions from "../pages/student/mock-test/MockTestInstructions.jsx";
+import StudentVerification from "../pages/student/mock-test/StudentVerification.jsx";
+import StudentNotification from "../pages/student/notifications/Notifications.jsx";
 import MySchedule from "../pages/student/schedule/MySchedule.jsx";
 import ScheduleExam from "../pages/student/schedule/ScheduleExam.jsx";
 
@@ -40,16 +39,20 @@ const studentRoutes = [
   { path: "exams", element: <ExamPage /> },
   { path: "my-exams", element: <Navigate to="/student/exams" replace /> },
 
-  { path: "exam-selection", element: placeholder("🎓", "Choose Your Exam", "Select an exam and start your preparation.") },
+  { path: "exam-selection", element: <ExamPage /> },
   { path: "jee-main", element: placeholder("🏆", "JEE Main", "Your JEE Main preparation dashboard is coming soon.") },
   { path: "jee-advanced", element: placeholder("🎓", "JEE Advanced", "Your JEE Advanced preparation dashboard is coming soon.") },
   { path: "neet", element: placeholder("🩺", "NEET", "Your NEET preparation dashboard is coming soon.") },
   { path: "cet-pcm", element: placeholder("🏛️", "CET PCM", "Your CET PCM preparation dashboard is coming soon.") },
   { path: "cet-pcb", element: placeholder("🧪", "CET PCB", "Your CET PCB preparation dashboard is coming soon.") },
   { path: "fmge", element: placeholder("🩻", "FMGE", "Your FMGE preparation dashboard is coming soon.") },
+{ path: "subject-tests", element: placeholder("📚", "Subject Tests", "Practise chapter-wise and subject-wise tests.") },
 
-  { path: "subject-tests", element: placeholder("📚", "Subject Tests", "Practise chapter-wise and subject-wise tests.") },
-  { path: "mock-tests", element: <MockTest /> },
+// Mock Test Flow
+{ path: "mock-tests", element: <Navigate to="/student/my-schedule" replace /> },
+{ path: "mock-tests/:bookingId/verify", element: <StudentVerification /> },
+{ path: "mock-tests/:bookingId/instructions", element: <MockTestInstructions /> },
+{ path: "mock-tests/:bookingId", element: <MockTest /> },
   { path: "practice", element: placeholder("❓", "Practice Questions", "Solve topic-wise questions and track your accuracy.") },
   { path: "online-exam", element: placeholder("💻", "Online Exam", "Take your scheduled exam online.") },
   { path: "history", element: placeholder("🕒", "History", "See all the tests you have attempted.") },
@@ -57,8 +60,7 @@ const studentRoutes = [
   { path: "schedule-exam", element: <ScheduleExam /> },
   { path: "my-schedule", element: <MySchedule /> },
   { path: "results", element: <Results /> },
-  { path: "bookmarks", element: <BookmarkPage /> },
-  { path: "bookmarks/:resourceId", element: <BookmarkPage /> },
+  { path: "bookmarks/*", element: <Navigate to="/student/dashboard" replace /> },
   { path: "notifications", element: <StudentNotification /> },
   { path: "subscriptions", element: placeholder("👑", "Subscriptions", "Manage your study plan and subscription.") },
   { path: "offers", element: placeholder("🎁", "Offers", "Available study plan offers will appear here.") },
@@ -83,8 +85,8 @@ export default function AppRoutes() {
   return (
     <Routes>
 
-      {/* Home */}
-      <Route path="/" element={<HomePage />} />
+      {/* Default entry and logout target */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
 
       {/* Admin Routes */}
       <Route path="/admin/questions" element={<QuestionsPage />} />

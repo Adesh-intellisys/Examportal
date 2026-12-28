@@ -10,6 +10,10 @@ import {
   Ban
 } from "lucide-react";
 
+import jeeBanner from "../../../assets/exam-banners/jee.svg";
+import neetBanner from "../../../assets/exam-banners/neet.svg";
+import cetBanner from "../../../assets/exam-banners/cet.svg";
+import fmgeBanner from "../../../assets/exam-banners/fmge.svg";
 import "../../../styles/ExamPage.css";
 
 /* =====================================
@@ -71,6 +75,13 @@ const exams = [
   }
 ];
 
+const examBannerImages = {
+  jee: jeeBanner,
+  neet: neetBanner,
+  cet: cetBanner,
+  fmge: fmgeBanner
+};
+
 const navItems = [
   ["Dashboard", LayoutDashboard],
   ["Exams", FileText],
@@ -103,11 +114,19 @@ function ExamCard({
   return (
     <article
       id={`exam-${exam.id}`}
-      className={`exam-card ${exam.color} ${
+      className={`exam-card ${exam.color} theme-${exam.id} ${
         isUnavailable ? "unavailable-card" : ""
       }`}
     >
       <div className="exam-card-banner">
+        <div className="exam-card-banner-media">
+          <img
+            className="exam-banner-photo"
+            src={examBannerImages[exam.id]}
+            alt=""
+            aria-hidden="true"
+          />
+        </div>
 
         <div className="banner-circle circle-one" />
         <div className="banner-circle circle-two" />
@@ -158,7 +177,7 @@ function ExamCard({
             onClick={() => onDetails(exam, "taken")}
             disabled={isUnavailable}
           >
-            <Play fill="currentColor" />
+            <CheckCircle2 fill="currentColor" />
             <span>Taken</span>
             <strong>{isUnavailable ? "—" : exam.taken}</strong>
           </button>
@@ -167,7 +186,7 @@ function ExamCard({
             onClick={() => onDetails(exam, "score")}
             disabled={isUnavailable}
           >
-            <Star />
+            <ChartNoAxesColumnIncreasing />
             <span>Avg. Score</span>
             <strong>{isUnavailable ? "—" : exam.score}</strong>
           </button>
@@ -185,22 +204,32 @@ function ExamCard({
         </div>
 
         <div className="exam-availability">
-          <CalendarDays size={21} />
+          {isDeactive ? (
+            <Crown size={19} fill="currentColor" />
+          ) : (
+            <CalendarDays size={21} />
+          )}
 
           <div>
-            <span>
-              {isUnavailable
-                ? "Exam Availability"
-                : isComing
-                ? "Expected Launch"
-                : "Available Till"}
-            </span>
+            {isDeactive ? (
+              <strong>{exam.date}</strong>
+            ) : (
+              <>
+                <span>
+                  {isUnavailable
+                    ? "Exam Availability"
+                    : isComing
+                    ? "Expected Launch"
+                    : "Last Attempt"}
+                </span>
 
-            <strong>
-              {isUnavailable
-                ? "Currently Unavailable"
-                : exam.date}
-            </strong>
+                <strong>
+                  {isUnavailable
+                    ? "Currently Unavailable"
+                    : exam.date}
+                </strong>
+              </>
+            )}
           </div>
         </div>
 
@@ -804,18 +833,7 @@ export default function ExamPage() {
                 journey towards success.
               </p>
 
-              <button
-                className="hero-start"
-                onClick={() =>
-                  document
-                    .getElementById("exam-cards")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
-              >
-                Start Preparation
-                <span><ArrowRight size={20} /></span>
-              </button>
-
+             
               <div className="hero-features">
                 <div>
                   <Target className="goal" size={34} />
@@ -922,7 +940,8 @@ export default function ExamPage() {
               </div>
 
               <div className="available-count">
-                {filtered.length} Exams Available
+                <ClipboardList size={16} />
+                <span>{filtered.length} Exams Available</span>
               </div>
             </div>
 
@@ -940,11 +959,16 @@ export default function ExamPage() {
                     })
                   }
                   onExplore={exam =>
-                    setModal({
-                      exam,
-                      type: exam.status === "Unavailable"
-                        ? "unavailable"
-                        : "explore"
+                    navigate("/student/schedule-exam", {
+                      state: {
+                        exam: {
+                          id: exam.id,
+                          name: exam.name,
+                          full: exam.full,
+                          subjects: exam.subjects,
+                          status: exam.status,
+                        },
+                      },
                     })
                   }
                   onSubscribe={subscribe}

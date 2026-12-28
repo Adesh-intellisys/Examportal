@@ -7,7 +7,6 @@ export const navigationItems = [
   { label: "Practice Questions", icon: "?", path: "/student/practice" },
   { label: "Results", icon: "▥", path: "/student/results" },
   { label: "History", icon: "◷", path: "/student/history" },
-  { label: "Bookmarks", icon: "◆", path: "/student/bookmarks" },
   { label: "Settings", icon: "⚙", path: "/student/settings" },
 ];
 
