@@ -140,7 +140,6 @@ export default function AdminLoginScreen({ onLoginSuccess }: Props) {
   return (
     <View style={styles.container}>
       <StatusBar
-        backgroundColor="#101D42"
         barStyle="light-content"
       />
 

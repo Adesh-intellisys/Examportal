@@ -8,8 +8,16 @@
     "android": {
       "package": "com.examportal.app"
     },
+    "androidStatusBar": {
+      "backgroundColor": "#101D42",
+      "barStyle": "light-content",
+      "translucent": false
+    },
     "ios": {
       "bundleIdentifier": "com.examportal.app"
-    }
+    },
+    "plugins": [
+      "@react-native-community/datetimepicker"
+    ]
   }
 }

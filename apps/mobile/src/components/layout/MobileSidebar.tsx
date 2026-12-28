@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import { ADMIN_MENU, type AdminPage } from '../../theme/admin-navigation';
 
 // ======================================================
 // TYPES
@@ -19,36 +20,10 @@ import { Ionicons } from '@expo/vector-icons';
 type Props = {
   visible: boolean;
   onClose: () => void;
-  currentScreen: string;
-  onNavigate: (screen: string) => void;
+  currentScreen: AdminPage;
+  onNavigate: (screen: AdminPage) => void;
   onLogout: () => void;
 };
-
-type IoniconName =
-  React.ComponentProps<typeof Ionicons>['name'];
-
-type MenuItem = {
-  label: string;
-  icon: IoniconName;
-};
-
-// ======================================================
-// MENU ITEMS
-// ======================================================
-
-const menuItems: MenuItem[] = [
-  { label: 'Dashboard', icon: 'grid-outline' },
-  { label: 'Users', icon: 'people-outline' },
-  { label: 'Exams', icon: 'document-text-outline' },
-  { label: 'Questions', icon: 'help-circle-outline' },
-  { label: 'Subscriptions', icon: 'card-outline' },
-  { label: 'Offer', icon: 'gift-outline' },
-  { label: 'Orders & Payments', icon: 'wallet-outline' },
-  { label: 'Coupons', icon: 'ticket-outline' },
-  { label: 'Reports', icon: 'bar-chart-outline' },
-  { label: 'Notifications', icon: 'notifications-outline' },
-  { label: 'Settings & Support', icon: 'settings-outline' },
-];
 
 // ======================================================
 // COMPONENT
@@ -149,9 +124,9 @@ export default function MobileSidebar({
           showsVerticalScrollIndicator={false}
         >
 
-          {menuItems.map((item) => {
+          {ADMIN_MENU.map((item) => {
 
-            const active = currentScreen === item.label;
+            const active = currentScreen === item.id;
 
             return (
               <TouchableOpacity
@@ -162,7 +137,7 @@ export default function MobileSidebar({
                   active && styles.activeMenuItem,
                 ]}
                 onPress={() => {
-                  onNavigate(item.label);
+                  onNavigate(item.id);
                 }}
               >
 
@@ -190,7 +165,7 @@ export default function MobileSidebar({
                 </Text>
 
                 {/* RIGHT ARROW */}
-                {item.label !== 'Dashboard' && (
+                {item.id !== 'dashboard' && (
                   <Ionicons
                     name="chevron-forward"
                     size={17}
@@ -270,13 +245,13 @@ export default function MobileSidebar({
 const styles = StyleSheet.create({
 
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 9999,
     flexDirection: 'row',
   },
 
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(2, 8, 23, 0.60)',
   },
 

@@ -1,10 +1,9 @@
+import { adminQuestionsScreenStyles as styles } from '../../theme/admin-questions';
 ﻿import React, { useMemo, useState } from "react";
-import AdminMobileNavigation, { type AdminPage } from "../../components/AdminMobileNavigation";
 import {
   Alert,
   Modal,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   StatusBar as NativeStatusBar,
@@ -13,6 +12,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { AdminPage } from "../../theme/admin-navigation";
+import { useAdminStoredState } from './useAdminStoredState';
+import { ADMIN_QUESTION_PALETTE as palette, adminQuestionsTheme } from '../../theme/admin-questions';
 
 type Exam = "JEE" | "NEET" | "CET" | "FMGE";
 type QuestionStatus = "Active" | "Draft";
@@ -46,16 +49,6 @@ const seedQuestions: Question[] = [
   { id: 15, text: "What is the slope of a horizontal line?", exam: "CET", subject: "Mathematics", answer: "A", marks: 2, difficulty: "Easy", status: "Active" },
   { id: 16, text: "Which vitamin is essential for normal blood clotting?", exam: "FMGE", subject: "Medicine", answer: "D", marks: 4, difficulty: "Medium", status: "Active" },
 ];
-
-const palette = {
-  navy: "#07152D",
-  purple: "#6957FF",
-  bg: "#F7F8FF",
-  ink: "#102344",
-  muted: "#71809A",
-  border: "#E4E8F1",
-  white: "#ffffff",
-};
 
 const exams: Array<"All exams" | Exam> = ["All exams", "JEE", "NEET", "CET", "FMGE"];
 const statuses: Array<"All status" | QuestionStatus> = ["All status", "Active", "Draft"];
@@ -137,7 +130,7 @@ function QuestionEditor({
 }
 
 export default function QuestionsScreen({ onNavigate }: { onNavigate?: (page: AdminPage) => void }) {
-  const [questions, setQuestions] = useState(seedQuestions);
+  const [questions, setQuestions] = useAdminStoredState<Question[]>('examportal_admin_questions_v1', seedQuestions);
   const [query, setQuery] = useState("");
   const [exam, setExam] = useState<"All exams" | Exam>("All exams");
   const [status, setStatus] = useState<"All status" | QuestionStatus>("All status");
@@ -180,17 +173,16 @@ export default function QuestionsScreen({ onNavigate }: { onNavigate?: (page: Ad
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, adminQuestionsTheme.screen]}>
       <View style={styles.topBar}>
         <View style={styles.brandMark}><Text style={styles.brandMarkText}>E</Text></View>
         <View style={styles.brandWords}><Text style={styles.brandName}>EXAM<Text style={styles.brandNameAccent}>HUB</Text></Text><Text style={styles.brandCaption}>ADMIN WORKSPACE</Text></View>
         <View style={styles.avatar}><Text style={styles.avatarText}>A</Text></View>
       </View>
-      <AdminMobileNavigation activePage="Questions" onNavigate={onNavigate} />
 
       <ScrollView style={styles.screen} contentContainerStyle={styles.screenContent} keyboardShouldPersistTaps="handled">
         <View style={styles.pageHeading}>
-          <View style={styles.headingText}><Text style={styles.kicker}>ADMIN PANEL / CONTENT</Text><View style={styles.titleLine}><Text style={styles.pageTitle}>Questions</Text><Text style={styles.titleCount}>{questions.length}</Text></View><Text style={styles.pageSubtitle}>Manage your question bank and exam content.</Text></View>
+          <View style={styles.headingText}><Text style={styles.kicker}>ADMIN PANEL / CONTENT</Text><View style={styles.titleLine}><Text style={styles.pageTitle}>Questions</Text><Text style={styles.titleCount}>{questions.length}</Text></View><Text style={styles.pageSubtitle}>Manage your question bank and exam content.</Text><TouchableOpacity onPress={() => onNavigate?.("fmgeQuestions")} style={styles.fmgeLink}><Text style={styles.fmgeLinkText}>Open FMGE question management ›</Text></TouchableOpacity></View>
           <TouchableOpacity style={[styles.addButton, styles.addButtonBlue]} onPress={() => openEditor()}><Text style={styles.addButtonPlus}>+</Text><Text style={styles.addButtonText}>Add question</Text></TouchableOpacity>
         </View>
 
@@ -235,115 +227,7 @@ export default function QuestionsScreen({ onNavigate }: { onNavigate?: (page: Ad
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: palette.bg },
-  topBar: { minHeight: 70, paddingTop: Platform.OS === "android" ? NativeStatusBar.currentHeight ?? 0 : 0, paddingBottom: 8, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", backgroundColor: palette.navy, gap: 10 },
-  brandMark: { width: 42, height: 42, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: palette.purple },
-  brandMarkText: { color: "#fff", fontSize: 20, fontWeight: "800" },
-  brandWords: { marginRight: 4 },
-  brandName: { color: "#fff", fontSize: 14, fontWeight: "800" },
-  brandNameAccent: { color: "#9B7BFF" },
-  brandCaption: { marginTop: 2, color: "#9aabc9", fontSize: 8, letterSpacing: 1.1 },
-  headerSearch: { height: 40, flex: 1, minWidth: 0, marginLeft: 3, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: "#26375C", borderRadius: 11, backgroundColor: "#142544" },
-  searchIcon: { width: 17, height: 17, position: "relative" },
-  searchLens: { width: 11, height: 11, borderWidth: 1.7, borderColor: "#AAB7CF", borderRadius: 6 },
-  searchHandle: { position: "absolute", left: 10, top: 10, width: 6, height: 1.7, borderRadius: 1, backgroundColor: "#AAB7CF", transform: [{ rotate: "45deg" }] },
-  headerSearchInput: { flex: 1, minWidth: 0, paddingVertical: 0, color: "#fff", fontSize: 12 },
-  avatar: { width: 33, height: 33, marginLeft: 2, alignItems: "center", justifyContent: "center", borderRadius: 18, backgroundColor: "#6957FF" },
-  avatarText: { color: "#fff", fontWeight: "700", fontSize: 12 },
-  screen: { flex: 1 },
-  screenContent: { width: "100%", maxWidth: 900, alignSelf: "center", padding: 16, paddingBottom: 32 },
-  pageHeading: { marginBottom: 17, flexDirection: "column", alignItems: "flex-start", gap: 12 },
-  headingText: { width: "100%" },
-  kicker: { marginBottom: 5, color: "#6957ff", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  titleLine: { flexDirection: "row", alignItems: "center", gap: 9 },
-  pageTitle: { color: palette.ink, fontSize: 27, fontWeight: "800", letterSpacing: -0.6 },
-  titleCount: { overflow: "hidden", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, color: "#5D4BD8", backgroundColor: "#efedff", fontSize: 12, fontWeight: "700" },
-  pageSubtitle: { marginTop: 5, color: palette.muted, fontSize: 13, lineHeight: 19 },
-  addButton: { minHeight: 44, alignSelf: "flex-start", paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 7, borderRadius: 9, backgroundColor: palette.purple },
-  addButtonBlue: { backgroundColor: "#2563eb" },
-  addButtonPlus: { color: "#fff", fontSize: 21, lineHeight: 24 },
-  addButtonText: { color: "#fff", fontSize: 13, fontWeight: "700" },
-  statsRow: { flexDirection: "row", flexWrap: "wrap", gap: 9, marginBottom: 16 },
-  statCard: { width: "100%", minHeight: 82, paddingHorizontal: 14, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 13, elevation: 2 },
-  statCardPurple: { borderColor: "#d7e4fb", backgroundColor: "#eff5ff" },
-  statCardSelected: { borderColor: "#a9c4f5", borderWidth: 1.5 },
-  statCardGreen: { borderColor: "#d3eee4", backgroundColor: "#e5f7ef" },
-  statCardAmber: { borderColor: "#f6e4cc", backgroundColor: "#fff2e3" },
-  statIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 10 },
-  statIconPurple: { backgroundColor: "#ffffffc9" }, statIconGreen: { backgroundColor: "#ffffffc9" }, statIconAmber: { backgroundColor: "#ffffffc9" },
-  statGlyph: { color: "#6958e8", fontSize: 19, fontWeight: "700" },
-  statBody: { flex: 1 },
-  statLabel: { color: "#768196", fontSize: 12 },
-  statValue: { marginTop: 1, color: palette.ink, fontSize: 25, fontWeight: "800", letterSpacing: -0.4 },
-  statFoot: { marginTop: 2, color: "#738097", fontSize: 11 },
-  trend: { color: "#1da881", fontWeight: "700" },
-  bankCard: { padding: 14, borderWidth: 1, borderColor: "#e1e7f0", borderRadius: 15, backgroundColor: "#fff", elevation: 2 },
-  bankSearch: { minHeight: 45, marginTop: 10, marginBottom: 4, paddingHorizontal: 12, borderWidth: 1, borderColor: "#e0e7f1", borderRadius: 9, color: palette.ink, backgroundColor: "#fff", fontSize: 13 },
-  bankHeading: { marginBottom: 13, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  bankTitleLine: { flexDirection: "row", alignItems: "center", gap: 8 },
-  purpleBar: { width: 4, height: 16, borderRadius: 4, backgroundColor: palette.purple },
-  bankTitle: { color: "#1a2740", fontSize: 17, fontWeight: "800" },
-  bankSubtitle: { marginTop: 4, marginLeft: 12, color: "#71809A", fontSize: 12 },
-  resultCount: { paddingHorizontal: 8, paddingVertical: 5, overflow: "hidden", borderRadius: 6, color: "#6659bf", backgroundColor: "#f4f2ff", fontSize: 9, fontWeight: "600" },
-  filterLabel: { marginTop: 9, marginBottom: 8, color: "#65738a", fontSize: 11, fontWeight: "800", letterSpacing: 0.8 },
-  chipScroll: { paddingBottom: 6, gap: 6 },
-  filterChip: { minHeight: 40, paddingHorizontal: 14, paddingVertical: 9, justifyContent: "center", borderWidth: 1, borderColor: "#e2e6ee", borderRadius: 9, backgroundColor: "#fff" },
-  filterChipActive: { borderColor: "#6957FF", backgroundColor: "#6957FF" },
-  filterChipText: { color: "#647189", fontSize: 12, fontWeight: "600" },
-  filterChipTextActive: { color: "#fff" },
-  listHeader: { minHeight: 40, marginTop: 5, marginBottom: 2, paddingHorizontal: 11, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: "#e6e1fa", borderRadius: 9, backgroundColor: "#f2efff" },
-  listHeaderText: { color: "#514b77", fontSize: 11, fontWeight: "800", letterSpacing: 0.6 },
-  listHeaderCount: { color: "#7c879a", fontSize: 11 },
-  questionCard: { marginTop: 10, padding: 15, borderWidth: 1, borderColor: "#e7ebf3", borderRadius: 14, backgroundColor: "#fff", elevation: 2 },
-  questionTopline: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  questionNumber: { color: "#718096", fontSize: 11, fontWeight: "800", letterSpacing: 0.6 },
-  statusBadge: { paddingHorizontal: 7, paddingVertical: 4, flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 12 },
-  activeBadge: { backgroundColor: "#e8f5ee" }, draftBadge: { backgroundColor: "#fbf2e4" },
-  statusDot: { width: 5, height: 5, borderRadius: 4 }, activeDot: { backgroundColor: "#48a47f" }, draftDot: { backgroundColor: "#d8a451" },
-  statusText: { fontSize: 11, fontWeight: "700" }, activeText: { color: "#08785f" }, draftText: { color: "#8a641e" },
-  questionText: { marginTop: 10, color: "#24314c", fontSize: 16, fontWeight: "600", lineHeight: 23 },
-  questionMeta: { marginTop: 12, flexDirection: "row", alignItems: "stretch", flexWrap: "wrap", gap: 8 },
-  metaGroup: { minHeight: 42, paddingHorizontal: 10, paddingVertical: 6, justifyContent: "center", gap: 2, borderWidth: 1, borderColor: "#edf0f6", borderRadius: 8, backgroundColor: "#fafbfe" },
-  examBadge: { paddingHorizontal: 7, paddingVertical: 4, borderRadius: 5 }, examJee: { backgroundColor: "#efedff" }, examNeet: { backgroundColor: "#e5f7f2" }, examCet: { backgroundColor: "#f8edfc" }, examFmge: { backgroundColor: "#fff4e1" },
-  examText: { fontSize: 10, fontWeight: "800" }, examJeeText: { color: "#5946F0" }, examNeetText: { color: "#148b72" }, examCetText: { color: "#a04cbd" }, examFmgeText: { color: "#b3781e" },
-  subjectText: { color: "#627087", fontSize: 13 },
-  metaText: { color: "#58677e", fontSize: 11 }, metaStrong: { color: "#3f4e66", fontSize: 12, fontWeight: "800" },
-  questionActions: { marginTop: 11, paddingTop: 9, flexDirection: "row", justifyContent: "center", gap: 8, borderTopWidth: 1, borderTopColor: "#f0f1f5" },
-  actionButton: { flex: 1, minWidth: 0, minHeight: 40, paddingHorizontal: 6, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#e7eaf0", borderRadius: 9, backgroundColor: "#fff" },
-  viewAction: { borderColor: "#e1e6ff", backgroundColor: "#f0f2ff" }, editAction: { borderColor: "#d9f0e8", backgroundColor: "#eaf8f3" },
-  actionText: { color: "#5369d8", fontSize: 12, fontWeight: "700" }, viewText: { color: "#5369d8" }, editText: { color: "#16846f" },
-  deleteAction: { borderColor: "#f5dfe2", backgroundColor: "#fff1f2" }, deleteText: { color: "#c74758" },
-  dialogBackdrop: { flex: 1, justifyContent: "center", padding: 20, backgroundColor: "#07152db8" },
-  previewDialog: { maxHeight: "90%", padding: 20, borderWidth: 1, borderColor: "#e2e8f0", borderRadius: 18, backgroundColor: "#fff", elevation: 12 },
-  previewQuestionText: { minHeight: 82, marginTop: 2, padding: 15, borderWidth: 1, borderColor: "#e3eaf4", borderLeftWidth: 3, borderLeftColor: "#6957ff", borderRadius: 10, color: "#33445f", backgroundColor: "#f8faff", fontSize: 15, lineHeight: 23, overflow: "hidden" },
-  previewMeta: { marginTop: 12, flexDirection: "row", flexWrap: "wrap", gap: 7 },
-  previewMetaText: { paddingHorizontal: 10, paddingVertical: 9, borderWidth: 1, borderColor: "#e2e8f0", borderRadius: 8, color: "#64748b", fontSize: 11 },
-  dialogActions: { marginTop: 15, paddingTop: 13, flexDirection: "row", justifyContent: "center", flexWrap: "wrap", gap: 8, borderTopWidth: 1, borderTopColor: "#edf1f5" },
-  confirmDialog: { width: "100%", maxWidth: 470, alignSelf: "center", padding: 20, flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 13, borderWidth: 1, borderColor: "#e5eaf2", borderRadius: 17, backgroundColor: "#fff", elevation: 12 },
-  confirmIcon: { width: 42, height: 42, alignItems: "center", justifyContent: "center", borderRadius: 13, backgroundColor: "#fff0f1" },
-  confirmMark: { color: "#d83b4c", fontSize: 22, fontWeight: "800" },
-  confirmCopy: { flex: 1, minWidth: 180 },
-  confirmTitle: { color: palette.ink, fontSize: 18, fontWeight: "800" },
-  confirmMessage: { marginTop: 6, color: palette.muted, fontSize: 13, lineHeight: 19 },
-  confirmActions: { width: "100%", marginTop: 5, paddingTop: 14, flexDirection: "row", justifyContent: "flex-end", gap: 8, borderTopWidth: 1, borderTopColor: "#edf1f5" },
-  deleteConfirmButton: { minHeight: 42, paddingHorizontal: 15, alignItems: "center", justifyContent: "center", borderRadius: 9, backgroundColor: "#c83d50" },
-  deleteConfirmText: { color: "#fff", fontSize: 12, fontWeight: "700" },
-  emptyState: { alignItems: "center", paddingVertical: 30 }, emptyIcon: { color: "#8e82ef", fontSize: 28 }, emptyTitle: { marginTop: 5, color: palette.ink, fontSize: 12, fontWeight: "700" }, emptyText: { marginTop: 4, color: palette.muted, fontSize: 9 }, clearFilters: { marginTop: 9, color: palette.purple, fontSize: 10, fontWeight: "700" },
-  listFooter: { minHeight: 54, marginTop: 9, paddingTop: 9, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, borderTopWidth: 1, borderTopColor: "#edf0f4" },
-  listFooterText: { color: "#7c879a", fontSize: 11 },
-  pagination: { maxWidth: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: 6 },
-  pageButton: { minWidth: 42, minHeight: 42, paddingHorizontal: 11, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#e0e3ed", borderRadius: 10, backgroundColor: "#fff" },
-  pageButtonText: { color: "#596781", fontSize: 12, fontWeight: "600" },
-  pageButtonTextActive: { color: "#fff", fontWeight: "800" },
-  pageButtonDisabled: { backgroundColor: "#f7f8fb" },
-  pageButtonTextDisabled: { color: "#aeb6c4" },
-  pagePill: { borderColor: palette.purple, backgroundColor: palette.purple },
-  footerText: { marginTop: 13, color: "#8d9aab", fontSize: 8 },
-  toast: { position: "absolute", right: 14, bottom: 18, left: 14, minHeight: 43, paddingHorizontal: 13, flexDirection: "row", alignItems: "center", gap: 9, borderRadius: 9, backgroundColor: palette.navy, elevation: 6 }, toastCheck: { color: "#5bdbad", fontWeight: "800" }, toastText: { color: "#fff", fontSize: 10, fontWeight: "600" },
-  modalSafe: { flex: 1, backgroundColor: palette.bg }, modalContent: { padding: 20, paddingBottom: 34 }, modalHeader: { marginBottom: 20, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }, modalKicker: { color: "#7464e4", fontSize: 9, fontWeight: "800", letterSpacing: 1 }, modalTitle: { marginTop: 5, color: palette.ink, fontSize: 20, fontWeight: "800" }, closeButton: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 9, backgroundColor: "#eceef5" }, closeButtonText: { color: "#526078", fontSize: 22, lineHeight: 27 },
-  inputLabel: { marginTop: 12, marginBottom: 6, color: "#52617a", fontSize: 12, fontWeight: "700" }, textInput: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: "#dfe4ec", borderRadius: 9, color: palette.ink, backgroundColor: "#fff", fontSize: 13 }, questionInput: { minHeight: 92, textAlignVertical: "top" }, optionRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 }, modalActions: { marginTop: 22, flexDirection: "row", justifyContent: "center", gap: 8 }, cancelButton: { minHeight: 42, paddingHorizontal: 15, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#dfe4ec", borderRadius: 9, backgroundColor: "#fff" }, cancelText: { color: "#465670", fontSize: 12, fontWeight: "600" }, primaryButton: { minHeight: 42, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", borderRadius: 9, backgroundColor: palette.purple }, primaryButtonText: { color: "#fff", fontSize: 12, fontWeight: "700" },
-});
+
 
 
 

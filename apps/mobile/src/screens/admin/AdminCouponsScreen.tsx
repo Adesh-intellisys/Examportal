@@ -1,3 +1,4 @@
+import { adminCouponsScreenStyles as styles } from '../../theme/admin-coupons';
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
 import {
@@ -10,6 +11,8 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { useAdminStoredState } from './useAdminStoredState';
+import { adminCouponsTheme } from '../../theme/admin-coupons';
 
 type DiscountType = "Percentage" | "Flat";
 type Coupon = {
@@ -90,7 +93,7 @@ export default function CouponsScreen() {
   const { width } = useWindowDimensions();
   const isCompact = width < 760;
   const hideHeroMark = width < 580;
-  const [coupons, setCoupons] = useState(initialCoupons);
+  const [coupons, setCoupons] = useAdminStoredState<Coupon[]>('examportal_admin_coupons_v1', initialCoupons);
   const [search, setSearch] = useState("");
   const [examFilter, setExamFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState<(typeof statuses)[number]>("All");
@@ -202,7 +205,7 @@ export default function CouponsScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView style={adminCouponsTheme.screen} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <View style={styles.content}>
         <View style={styles.hero}>
           <View style={styles.heroCopy}>
@@ -459,106 +462,4 @@ function ModalButton({ label, secondary, onPress }: { label: string; secondary?:
   );
 }
 
-const styles = StyleSheet.create({
-  page: { padding: 16, paddingBottom: 36, backgroundColor: "#f5f6fc" },
-  content: { width: "100%", maxWidth: 1300, alignSelf: "center", gap: 16 },
-  hero: { minHeight: 220, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16, overflow: "hidden", padding: 24, borderRadius: 16, backgroundColor: "#0a1740" },
-  heroCopy: { flex: 1, maxWidth: 760 },
-  eyebrow: { color: "#eac25d", fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
-  heroTitle: { marginTop: 9, color: "#fff", fontSize: 29, lineHeight: 36, fontWeight: "800" },
-  purple: { color: "#a17aff" },
-  heroSubtitle: { marginTop: 8, color: "#d8def1", fontSize: 14, lineHeight: 21 },
-  primaryButton: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 7, marginTop: 17, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 24, backgroundColor: "#6535df" },
-  primaryButtonText: { color: "#fff", fontSize: 13, fontWeight: "800" },
-  heroMark: { width: 140, height: 140, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#835bea", borderRadius: 72, backgroundColor: "#31196c" },
-  heroPercent: { position: "absolute", color: "#fff", fontSize: 33, fontWeight: "900" },
-  listCard: { padding: 17, borderWidth: 1, borderColor: "#e0e3ef", borderRadius: 14, backgroundColor: "#fff", gap: 14, shadowColor: "#182044", shadowOpacity: 0.06, shadowRadius: 12, elevation: 2 },
-  listHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  listHeadingCompact: { flexDirection: "column", alignItems: "stretch" },
-  sectionTitle: { color: "#172247", fontSize: 20, fontWeight: "800" },
-  listSubtitle: { marginTop: 3, color: "#74809a", fontSize: 12 },
-  searchBox: { width: "48%", minWidth: 210, minHeight: 40, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 11, borderWidth: 1, borderColor: "#d9deeb", borderRadius: 9, backgroundColor: "#fff" },
-  searchBoxCompact: { width: "100%", minWidth: 0 },
-  searchBoxFocused: { borderColor: "#7850ed" },
-  searchInput: { flex: 1, minWidth: 0, paddingVertical: 8, color: "#172247", fontSize: 13 },
-  filters: { gap: 10, paddingVertical: 2 },
-  filtersCompact: { flexDirection: "column", alignItems: "stretch" },
-  filterGroup: { flexDirection: "row", alignItems: "center", gap: 7 },
-  filterLabel: { color: "#56617b", fontSize: 11, fontWeight: "800" },
-  filterChoices: { flexDirection: "row", alignItems: "center", gap: 5 },
-  choice: { alignItems: "center", justifyContent: "center", paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderColor: "#e0e3ed", borderRadius: 18, backgroundColor: "#fff" },
-  compactChoice: { paddingHorizontal: 9, paddingVertical: 6 },
-  choiceSelected: { borderColor: "#6336dc", backgroundColor: "#f0ebff" },
-  choiceText: { color: "#59647b", fontSize: 11, fontWeight: "700" },
-  choiceTextSelected: { color: "#562bc9" },
-  couponRows: { gap: 9 },
-  couponRow: { flexDirection: "row", alignItems: "center", gap: 16, padding: 13, borderWidth: 1, borderColor: "#e7e8f1", borderRadius: 11, backgroundColor: "#fbfaff" },
-  couponRowCompact: { flexWrap: "wrap", alignItems: "flex-start", gap: 10 },
-  couponIdentity: { width: 145, alignItems: "flex-start", gap: 7 },
-  couponIdentityCompact: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  couponCode: { color: "#172247", fontSize: 14, fontWeight: "900" },
-  discountBadge: { overflow: "hidden", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 16, backgroundColor: "#6032db", color: "#fff", fontSize: 10, fontWeight: "800" },
-  couponInfo: { flex: 1, minWidth: 170, gap: 4 },
-  couponInfoCompact: { flexBasis: "60%" },
-  infoLine: { color: "#394563", fontSize: 11 },
-  infoLabel: { color: "#263354", fontSize: 11, fontWeight: "800" },
-  usage: { width: 110, gap: 7 },
-  usageTrack: { height: 6, overflow: "hidden", borderRadius: 8, backgroundColor: "#e7e0fa" },
-  usageFill: { height: 6, borderRadius: 8, backgroundColor: "#7144e7" },
-  statusActions: { width: 82, alignItems: "center", gap: 5 },
-  switch: { width: 38, height: 22, justifyContent: "center", padding: 3, borderRadius: 12, backgroundColor: "#cbd1df" },
-  switchOn: { backgroundColor: "#1ab187" },
-  switchKnob: { width: 16, height: 16, borderRadius: 9, backgroundColor: "#fff" },
-  switchKnobOn: { alignSelf: "flex-end" },
-  statusText: { fontSize: 10, fontWeight: "800" },
-  actions: { flexDirection: "row", gap: 6 },
-  actionButton: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 8, paddingVertical: 8, borderWidth: 1, borderColor: "#c7b8f3", borderRadius: 8, backgroundColor: "#fff" },
-  actionText: { color: "#5c37c8", fontSize: 10, fontWeight: "800" },
-  dangerAction: { borderColor: "#f0bcc2" },
-  dangerText: { color: "#d34452" },
-  emptyState: { alignItems: "center", paddingVertical: 28, gap: 5 },
-  muted: { color: "#78839a", fontSize: 12 },
-  pagination: { flexDirection: "row", alignItems: "center", gap: 7, paddingTop: 3 },
-  pageSize: { minWidth: 29, height: 28, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#dfe2ec", borderRadius: 7 },
-  pageSizeSelected: { borderColor: "#6336dc", backgroundColor: "#6336dc" },
-  pageSizeText: { color: "#59647b", fontSize: 11, fontWeight: "700" },
-  pageSizeTextSelected: { color: "#fff" },
-  pageControls: { flexDirection: "row", alignItems: "center", gap: 6, marginLeft: "auto" },
-  pageArrow: { width: 29, height: 28, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#dfe2ec", borderRadius: 7 },
-  pageText: { color: "#56617b", fontSize: 11, fontWeight: "700" },
-  modalBackdrop: { flex: 1, alignItems: "center", justifyContent: "center", padding: 18, backgroundColor: "rgba(7, 18, 48, 0.72)" },
-  modalCard: { width: "100%", maxWidth: 520, maxHeight: "92%", padding: 20, borderRadius: 15, backgroundColor: "#fff", elevation: 10 },
-  editorModal: { maxWidth: 680, paddingBottom: 12 },
-  modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 13 },
-  modalEyebrow: { color: "#7144d9", fontSize: 10, fontWeight: "900", letterSpacing: 1 },
-  modalTitle: { marginTop: 3, color: "#172247", fontSize: 21, fontWeight: "900" },
-  closeButton: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 18, backgroundColor: "#f0f1f6" },
-  editorScroll: { flexGrow: 0 },
-  form: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 12, paddingBottom: 7 },
-  fieldGroup: { flexGrow: 1, flexBasis: "45%", minWidth: 180, gap: 6 },
-  fieldGroupFull: { flexBasis: "100%" },
-  fieldLabel: { color: "#273452", fontSize: 11, fontWeight: "800" },
-  field: { minHeight: 39, paddingHorizontal: 10, borderWidth: 1, borderColor: "#d9deeb", borderRadius: 8, color: "#172247", fontSize: 13 },
-  selectField: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 10, borderWidth: 1, borderColor: "#d9deeb", borderRadius: 8, backgroundColor: "#fff" },
-  selectText: { color: "#273452", fontSize: 12, fontWeight: "600" },
-  examOptions: { borderWidth: 1, borderColor: "#d9deeb", borderRadius: 8, backgroundColor: "#fff" },
-  examOption: { paddingHorizontal: 10, paddingVertical: 8 },
-  examOptionSelected: { color: "#6032db", fontWeight: "800" },
-  choiceRow: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
-  statusChoice: { flexDirection: "row", alignItems: "center", gap: 9, minHeight: 38 },
-  preview: { width: "100%", flexDirection: "row", alignItems: "center", gap: 11, padding: 12, borderRadius: 10, backgroundColor: "#eee9ff" },
-  previewIcon: { width: 35, height: 35, alignItems: "center", justifyContent: "center", borderRadius: 11, backgroundColor: "#6233da" },
-  previewCopy: { flex: 1 },
-  previewTitle: { color: "#271a5e", fontSize: 12, fontWeight: "900" },
-  previewText: { marginTop: 3, color: "#55477f", fontSize: 11 },
-  errorText: { width: "100%", color: "#c23445", fontSize: 12, fontWeight: "700" },
-  modalActions: { width: "100%", flexDirection: "row", justifyContent: "flex-end", gap: 9, marginTop: 6 },
-  modalButton: { minWidth: 110, minHeight: 40, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, borderRadius: 8 },
-  secondaryButton: { borderWidth: 1, borderColor: "#cfc7e8", backgroundColor: "#fff" },
-  primaryModalButton: { backgroundColor: "#6032db" },
-  modalButtonText: { color: "#583baf", fontSize: 12, fontWeight: "800" },
-  primaryModalButtonText: { color: "#fff" },
-  details: { gap: 12 },
-  detailLine: { color: "#64708a", fontSize: 13, lineHeight: 19 },
-  detailStrong: { color: "#172247", fontWeight: "800" },
-});
+
