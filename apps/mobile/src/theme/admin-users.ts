@@ -1,12 +1,19 @@
 import { StyleSheet } from 'react-native';
 import { COLORS as BASE_COLORS } from './admin-colors';
 
-export const ADMIN_USER_COLORS = { primary: BASE_COLORS.purple, secondary: '#5141DB', background: '#F5F6FA', white: BASE_COLORS.white, text: '#172033', muted: '#64748B', border: '#E2E8F0', green: '#16A34A', red: '#DC2626', lightPurple: '#F0EDFF' } as const;
-export const adminUsersTheme = StyleSheet.create({ screen: { flex: 1, backgroundColor: ADMIN_USER_COLORS.background }, panel: { backgroundColor: ADMIN_USER_COLORS.white, borderWidth: 1, borderColor: ADMIN_USER_COLORS.border, borderRadius: 14 }, input: { minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: ADMIN_USER_COLORS.border, borderRadius: 10, color: ADMIN_USER_COLORS.text, backgroundColor: ADMIN_USER_COLORS.white }, chip: { borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7, borderWidth: 1, borderColor: ADMIN_USER_COLORS.border } });
+export const ADMIN_USER_COLORS = { primary: BASE_COLORS.purple, secondary: '#5141DB', background: BASE_COLORS.background, white: BASE_COLORS.white, text: BASE_COLORS.heading, muted: BASE_COLORS.muted, border: '#DFE5F2', green: '#16A34A', red: '#DC2626', lightPurple: '#F0EDFF' } as const;
+export const adminUsersTheme = StyleSheet.create({ screen: { flex: 1, backgroundColor: ADMIN_USER_COLORS.background }, panel: { backgroundColor: ADMIN_USER_COLORS.white, borderWidth: 1, borderColor: ADMIN_USER_COLORS.border, borderRadius: 16, shadowColor: '#17264B', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.045, shadowRadius: 10, elevation: 2 }, input: { minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: ADMIN_USER_COLORS.border, borderRadius: 10, color: ADMIN_USER_COLORS.text, backgroundColor: ADMIN_USER_COLORS.white }, chip: { borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7, borderWidth: 1, borderColor: ADMIN_USER_COLORS.border } });
 
 const COLORS = ADMIN_USER_COLORS;
 
 export const adminUsersScreenStyles = StyleSheet.create({
+  pageContent: { width: '100%', maxWidth: 1320, alignSelf: 'center', padding: 13, paddingBottom: 34, gap: 12 },
+  hero: { minHeight: 130, padding: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderRadius: 18, overflow: 'hidden', shadowColor: '#4131B2', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.17, shadowRadius: 14, elevation: 4 },
+  heroCompact: { minHeight: 0, padding: 16, flexDirection: 'column', alignItems: 'flex-start', gap: 13 },
+  heroWide: { minHeight: 118, paddingHorizontal: 25 },
+  heroCopy: { flex: 1 },
+  heroTitle: { color: '#FFFFFF', fontSize: 25, lineHeight: 31, fontWeight: '800', letterSpacing: -0.4 },
+  heroSubtitle: { marginTop: 5, color: '#E3E4FF', fontSize: 12, lineHeight: 18 },
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -25,26 +32,37 @@ export const adminUsersScreenStyles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 21,
-    fontWeight: "bold",
-    color: COLORS.text,
+    fontSize: 25,
+    lineHeight: 31,
+    fontWeight: "800",
+    letterSpacing: -0.4,
+    color: "#FFFFFF",
   },
 
   subtitle: {
-    color: "#7B8495",
+    color: "#E3E4FF",
     fontSize: 13,
     marginTop: 4,
   },
 
   addButton: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    borderRadius: 8,
+    minHeight: 42,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    backgroundColor: COLORS.white,
+    paddingHorizontal: 12,
+    borderRadius: 11,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    elevation: 2,
   },
 
   addButtonText: {
-    color: COLORS.white,
+    color: COLORS.primary,
     fontWeight: "bold",
     fontSize: 13,
   },
@@ -53,13 +71,19 @@ export const adminUsersScreenStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: COLORS.white,
-    marginHorizontal: 16,
-    marginTop: 8,
+    width: '100%',
+    minHeight: 46,
     borderRadius: 10,
     paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
+  filtersPanel: { padding: 11, gap: 9, borderWidth: 1, borderColor: '#DFE5F2', borderRadius: 16, backgroundColor: '#FFFFFF', shadowColor: '#17264B', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.04, shadowRadius: 10, elevation: 2 },
+  filtersWide: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' },
+  searchWide: { flex: 1.5, minWidth: 230 },
+  filterGroup: { flexGrow: 1, minWidth: 150 },
+  resetButton: { minHeight: 40, minWidth: 82, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DFE5F2', borderRadius: 10, backgroundColor: '#FFFFFF' },
+  resetText: { color: COLORS.text, fontSize: 11, fontWeight: '700' },
 
   searchIcon: {
     fontSize: 25,
@@ -75,17 +99,17 @@ export const adminUsersScreenStyles = StyleSheet.create({
   },
 
   filterHeading: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: "#374151",
-    marginHorizontal: 16,
-    marginTop: 16,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.3,
+    color: COLORS.muted,
+    marginBottom: 2,
   },
 
   chipContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 9,
-    paddingBottom: 5,
+    paddingHorizontal: 0,
+    paddingTop: 3,
+    paddingBottom: 2,
     gap: 8,
   },
 
@@ -117,9 +141,8 @@ export const adminUsersScreenStyles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginHorizontal: 16,
-    marginTop: 22,
-    marginBottom: 10,
+    marginTop: 3,
+    marginBottom: 0,
   },
 
   sectionTitle: {
@@ -132,17 +155,24 @@ export const adminUsersScreenStyles = StyleSheet.create({
     color: COLORS.muted,
     fontSize: 12,
   },
+  listSubtitle: { color: COLORS.muted, fontSize: 10, marginTop: 3 },
+  countBadge: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 11, backgroundColor: '#EDEAFF' },
 
   userCard: {
     backgroundColor: COLORS.white,
-    marginHorizontal: 16,
-    marginBottom: 12,
-    padding: 14,
-    borderRadius: 12,
+    width: '100%',
+    marginBottom: 0,
+    padding: 13,
+    borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#E8EBF1",
+    borderColor: "#DFE5F2",
+    shadowColor: '#17264B',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
     elevation: 2,
   },
+  userCardWide: { padding: 17 },
 
   userTop: {
     flexDirection: "row",
@@ -208,7 +238,9 @@ export const adminUsersScreenStyles = StyleSheet.create({
 
   userDetails: {
     flexDirection: "row",
+    flexWrap: 'wrap',
     justifyContent: "space-between",
+    gap: 8,
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: "#EDF0F4",
@@ -217,8 +249,10 @@ export const adminUsersScreenStyles = StyleSheet.create({
   },
 
   detailLabel: {
-    fontSize: 11,
-    color: "#94A3B8",
+    fontSize: 8,
+    color: COLORS.muted,
+    fontWeight: '800',
+    letterSpacing: 0.5,
     marginBottom: 5,
   },
 
@@ -227,6 +261,23 @@ export const adminUsersScreenStyles = StyleSheet.create({
     color: "#334155",
     fontWeight: "bold",
   },
+  detailCell: { minWidth: '21%', flexGrow: 1 },
+  lastActiveCell: { minWidth: '21%', flexGrow: 1, justifyContent: 'center' },
+  detailPill: { alignSelf: 'flex-start', overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 7, fontSize: 10, fontWeight: '800' },
+  examJee: { color: '#2558C9', backgroundColor: '#E7EEFF' },
+  examNeet: { color: '#087F5B', backgroundColor: '#DDF8EA' },
+  examCet: { color: '#B66A00', backgroundColor: '#FFF0D8' },
+  examFmge: { color: '#3464CC', backgroundColor: '#E6F0FF' },
+  premiumPill: { color: '#5946D9', backgroundColor: '#EFEDFF' },
+  freePill: { color: '#53627D', backgroundColor: '#EEF1F5' },
+  expiredPill: { color: '#C23E4F', backgroundColor: '#FFF0F1' },
+  statusBadge: { alignSelf: 'flex-start', minHeight: 26, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 15 },
+  statusActive: { backgroundColor: '#E8F7EF' },
+  statusInactive: { backgroundColor: '#F1F2F5' },
+  statusDot: { width: 6, height: 6, borderRadius: 4 },
+  statusDotActive: { backgroundColor: '#1BA56C' },
+  statusDotInactive: { backgroundColor: '#A5ADBA' },
+  userMobileIcon: { color: COLORS.primary, fontWeight: '800' },
 
   statusText: {
     fontSize: 12,

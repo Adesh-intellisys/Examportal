@@ -126,7 +126,11 @@ export default function MobileSidebar({
 
           {ADMIN_MENU.map((item) => {
 
-            const active = currentScreen === item.id;
+            const active = currentScreen === item.id
+              || (item.id === 'settings' && currentScreen === 'support')
+              || (item.id === 'subscriptions' && (currentScreen === 'allSubscriptions' || currentScreen === 'freeExamPolicy'))
+              || (item.id === 'exams' && currentScreen === 'fmgeTests')
+              || (item.id === 'questions' && currentScreen === 'fmgeQuestions');
 
             return (
               <TouchableOpacity
@@ -352,7 +356,7 @@ const styles = StyleSheet.create({
   },
 
   activeMenuItem: {
-    backgroundColor: '#29366F',
+    backgroundColor: '#5B4CE6',
   },
 
   activeLine: {

@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import { COLORS } from './admin-colors';
 
 export const ADMIN_COUPON_COLORS = { primary: '#6038F3', heading: '#101C63', text: '#263568', page: '#F4F6FC', border: '#E2E5F4', success: '#15965C', danger: '#D64545', muted: '#64748B' } as const;
-export const adminCouponsTheme = StyleSheet.create({ screen: { flex: 1, backgroundColor: ADMIN_COUPON_COLORS.page }, card: { backgroundColor: COLORS.white, borderWidth: 1, borderColor: ADMIN_COUPON_COLORS.border, borderRadius: 14 }, active: { color: ADMIN_COUPON_COLORS.success }, inactive: { color: ADMIN_COUPON_COLORS.muted }, expired: { color: ADMIN_COUPON_COLORS.danger }, accent: { color: ADMIN_COUPON_COLORS.primary } });
+export const adminCouponsTheme = StyleSheet.create({ screen: { flex: 1, backgroundColor: '#F4F6FD' }, card: { backgroundColor: COLORS.white, borderWidth: 1, borderColor: '#DFE5F2', borderRadius: 16, shadowColor: '#17264B', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.045, shadowRadius: 10, elevation: 2 }, active: { color: ADMIN_COUPON_COLORS.success }, inactive: { color: ADMIN_COUPON_COLORS.muted }, expired: { color: ADMIN_COUPON_COLORS.danger }, accent: { color: ADMIN_COUPON_COLORS.primary } });
 
 export const adminCouponsScreenStyles = StyleSheet.create({
   page: { padding: 16, paddingBottom: 36, backgroundColor: "#f5f6fc" },

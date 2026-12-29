@@ -1,13 +1,12 @@
 import { adminOfferScreenColors as colors, adminOffersScreenStyles as styles } from '../../theme/admin-offers';
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, CreditCard, Gift, GraduationCap, Home, LogOut, Menu, Percent, Pencil, Plus, Search, Settings, Sparkles, Tag, Ticket, Trash2, Trophy, Users, X } from "lucide-react-native";
+import { ArrowDown, ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CreditCard, Eye, Gift, GraduationCap, Pencil, Plus, Search, Settings, Sparkles, Tag, Ticket, Trash2, X } from "lucide-react-native";
 import {
   Animated,
   Alert,
   Modal,
   Pressable,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -15,6 +14,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAdminStoredState } from './useAdminStoredState';
 import { adminOffersTheme } from '../../theme/admin-offers';
 
@@ -76,14 +76,6 @@ const emptyDraft = (): OfferDraft => ({
   status: "Active",
   coupon: "",
 });
-
-const adminSections = [
-  [Home, "Dashboard"], [Users, "Users"], [CalendarDays, "Exams"],
-  [ClipboardList, "Questions"], [CreditCard, "Subscriptions"], [Tag, "Offer"],
-  [CreditCard, "Orders & Payments"], [Ticket, "Coupons"],
-  [ChartNoAxesColumn, "Reports"], [Bell, "Notifications"],
-  [Settings, "Settings & Support"], [LogOut, "Logout"],
-] as const;
 
 const offerIdeas = [
   { Icon: GraduationCap, label: "FMGE", description: "Special pricing on FMGE prep", search: "FMGE", background: "#eeeaff", border: "#e7e0ff", button: "#6650d8" },
@@ -210,8 +202,8 @@ export default function AdminOffersScreen() {
   const [openSelect, setOpenSelect] = useState<"exam" | "plan" | "status" | null>(null);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
+  const [viewingOffer, setViewingOffer] = useState<Offer | null>(null);
   const [draft, setDraft] = useState<OfferDraft>(emptyDraft);
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const [activeDateField, setActiveDateField] = useState<"startsOn" | "endsOn" | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date());
   const [formError, setFormError] = useState("");
@@ -226,10 +218,6 @@ export default function AdminOffersScreen() {
 
   const activeCount = offers.filter((offer) => offer.status === "Active").length;
   const inactiveCount = offers.length - activeCount;
-  const averageDiscount = offers.length
-    ? Math.round(offers.reduce((total, offer) => total + offer.discount, 0) / offers.length)
-    : 0;
-
   const visibleOffers = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
     return offers.filter((offer) => {
@@ -401,55 +389,28 @@ export default function AdminOffersScreen() {
   }
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={[styles.safeArea, adminOffersTheme.screen]}>
-      <StatusBar barStyle="dark-content" />
-      <View style={styles.header}>
-        <Pressable
-          accessibilityLabel="Open admin menu"
-          accessibilityRole="button"
-          onPress={() => setIsMenuVisible(true)}
-          style={styles.menuButton}
-        >
-          <Menu color="#17204c" size={22} />
-        </Pressable>
-        <Animated.View style={[styles.globalSearch, searchFocusShadowStyle, { borderColor: searchFocus.interpolate({ inputRange: [0, 1], outputRange: ["#e1dcff", "#8f7bff"] }) }]}>
-          <Search color="#3525a9" size={17} />
-          <TextInput accessibilityLabel="Search offers" onBlur={() => animateSearchFocus(false)} onChangeText={updateSearch} onFocus={() => animateSearchFocus(true)} placeholder="Search offers, exams..." placeholderTextColor="#687193" style={styles.globalSearchInput} value={search} />
-        </Animated.View>
-        <View style={styles.headerAccount}>
-          <View style={styles.notificationIcon}>
-          <Bell color="#101b4b" size={21} />
-            <Text style={styles.notificationCount}>2</Text>
-          </View>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>A</Text>
-          </View>
-          {!isCompact && <Text style={styles.headerName}>Akash</Text>}
-          {!isCompact && <ChevronDown color="#101b4b" size={15} />}
-        </View>
-      </View>
-
+    <View style={[styles.safeArea, adminOffersTheme.screen]}>
       <Animated.View style={{ flex: 1, opacity: pageIntro, transform: [{ translateY: pageIntro.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
       <ScrollView
         contentContainerStyle={styles.pageContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.titleRow}>
-          <View style={styles.heroGift}><Text style={styles.heroGiftEmoji}>🎁</Text><Sparkles color="#f0a324" size={15} style={styles.heroSparkle} /></View>
+        <LinearGradient colors={['#101D42', '#4033A8', '#6957FF']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.titleRow, isCompact && styles.titleRowCompact]}>
+          <View style={styles.heroGift}><Gift color="#FFFFFF" size={28} /><Sparkles color="#f0c95b" size={15} style={styles.heroSparkle} /></View>
           <View style={styles.titleCopy}>
-            <Text style={styles.eyebrow}>OFFER MANAGEMENT</Text>
+            <Text style={styles.eyebrow}>ADMIN PANEL  ›  OFFER MANAGEMENT</Text>
             <Text style={styles.pageTitle}>Offers</Text>
             <Text style={styles.pageSubtitle}>Manage and configure special offers for users.</Text>
           </View>
           <Pressable
             accessibilityRole="button"
             onPress={openNewOffer}
-            style={styles.addButton}
+            style={[styles.addButton, styles.addButtonHero]}
           >
-            <Plus color="#fff" size={17} /><Text style={styles.addButtonText}>Add Offer</Text>
+            <Plus color="#5948df" size={17} /><Text style={[styles.addButtonText, styles.addButtonTextHero]}>Add Offer</Text>
           </Pressable>
-        </View>
+        </LinearGradient>
 
         <View style={[styles.statsGrid, isCompact && styles.statsGridCompact]}>
           <View style={[styles.statCard, isCompact && styles.statCardCompact, styles.totalCard]}>
@@ -484,17 +445,6 @@ export default function AdminOffersScreen() {
               </View>
             </View>
             <ArrowDown color="#3974ce" size={64} style={styles.statDecoration} />
-          </View>
-          <View style={[styles.statCard, isCompact && styles.statCardCompact, styles.averageCard]}>
-            <View style={[styles.statIcon, isCompact && styles.statIconCompact, styles.averageStatIcon]}><Percent color="#fff" size={22} /></View>
-            <View style={styles.statCopy}>
-              <Text style={[styles.statLabel, isCompact && styles.statLabelCompact]}>Average Discount</Text>
-              <View style={[styles.statValueRow, isCompact && styles.statValueRowCompact]}>
-                <Text style={[styles.statValue, isCompact && styles.statValueCompact]}>{averageDiscount}%</Text>
-                <Text style={[styles.statNote, styles.statNotePink, isCompact && styles.statNoteCompact]}>Across all offers</Text>
-              </View>
-            </View>
-            <Trophy color="#e84584" size={64} style={styles.statDecoration} />
           </View>
         </View>
 
@@ -551,6 +501,7 @@ export default function AdminOffersScreen() {
                     <View style={styles.compactOfferBottom}>
                       <Text style={styles.couponCode}>{offer.coupon}</Text>
                       <View style={styles.rowActions}>
+                        <Pressable accessibilityLabel={`View ${offer.title}`} onPress={() => setViewingOffer(offer)} style={styles.rowAction}><Eye color="#1764e8" size={17} /></Pressable>
                         <Pressable accessibilityLabel={`Edit ${offer.title}`} onPress={() => openEditOffer(offer)} style={styles.rowAction}><Pencil color="#1e3a8a" size={17} /></Pressable>
                         <Pressable accessibilityLabel={`Delete ${offer.title}`} onPress={() => confirmDelete(offer)} style={styles.rowAction}><Trash2 color="#991b1b" size={17} /></Pressable>
                       </View>
@@ -595,6 +546,7 @@ export default function AdminOffersScreen() {
                     </Pressable>
                     <Text style={[styles.tableCell, styles.colCoupon, styles.couponCode]}>{offer.coupon}</Text>
                     <View style={[styles.rowActions, styles.colActions]}>
+                      <Pressable accessibilityLabel={`View ${offer.title}`} onPress={() => setViewingOffer(offer)} style={styles.rowAction}><Eye color="#1764e8" size={17} /></Pressable>
                       <Pressable accessibilityLabel={`Edit ${offer.title}`} onPress={() => openEditOffer(offer)} style={styles.rowAction}><Pencil color="#1e3a8a" size={17} /></Pressable>
                       <Pressable accessibilityLabel={`Delete ${offer.title}`} onPress={() => confirmDelete(offer)} style={styles.rowAction}><Trash2 color="#991b1b" size={17} /></Pressable>
                     </View>
@@ -647,6 +599,21 @@ export default function AdminOffersScreen() {
         </View>
       </ScrollView>
       </Animated.View>
+      <Modal animationType="fade" onRequestClose={() => setViewingOffer(null)} transparent visible={!!viewingOffer}>
+        <View style={styles.previewBackdrop}>
+          {viewingOffer && <View style={styles.previewCard}>
+            <View style={styles.previewHeader}><View><Text style={styles.previewKicker}>OFFER DETAILS</Text><Text style={styles.previewTitle}>{viewingOffer.title}</Text></View><Pressable accessibilityLabel="Close offer details" onPress={() => setViewingOffer(null)} style={styles.previewClose}><X color="#667085" size={19}/></Pressable></View>
+            <View style={styles.previewGrid}>
+              <View style={styles.previewCell}><Text style={styles.previewLabel}>Applies to</Text><Text style={styles.previewValue}>{viewingOffer.exam}</Text></View>
+              <View style={styles.previewCell}><Text style={styles.previewLabel}>Plan</Text><Text style={styles.previewValue}>{viewingOffer.plan}</Text></View>
+              <View style={styles.previewCell}><Text style={styles.previewLabel}>Discount</Text><Text style={styles.previewValue}>{viewingOffer.discount}% OFF</Text></View>
+              <View style={styles.previewCell}><Text style={styles.previewLabel}>Coupon code</Text><Text style={styles.previewCoupon}>{viewingOffer.coupon}</Text></View>
+            </View>
+            <Text style={styles.previewValidity}>Valid {formatDate(viewingOffer.startsOn)} – {formatDate(viewingOffer.endsOn)}</Text>
+            <View style={styles.previewActions}><Pressable onPress={() => setViewingOffer(null)} style={styles.previewCancel}><Text style={styles.previewCancelText}>Close</Text></Pressable><Pressable onPress={() => { const offer = viewingOffer; setViewingOffer(null); if (offer) openEditOffer(offer); }} style={styles.previewEdit}><Pencil color="#fff" size={15}/><Text style={styles.previewEditText}>Edit offer</Text></Pressable></View>
+          </View>}
+        </View>
+      </Modal>
       <Modal
         animationType="fade"
         onRequestClose={() => setIsStatusMenuVisible(false)}
@@ -806,55 +773,7 @@ export default function AdminOffersScreen() {
         </View>
       </Modal>
 
-      <Modal
-        animationType="fade"
-        onRequestClose={() => setIsMenuVisible(false)}
-        transparent
-        visible={isMenuVisible}
-      >
-        <View style={styles.drawerBackdrop}>
-          <Pressable
-            accessibilityLabel="Close admin menu"
-            onPress={() => setIsMenuVisible(false)}
-            style={styles.drawerDismiss}
-          />
-          <SafeAreaView edges={["top", "bottom"]} style={styles.drawer}>
-            <View style={styles.drawerBrandRow}>
-              <View style={styles.drawerBrandMark}><GraduationCap color="#d4c9ff" size={25} /></View>
-              <View><Text style={styles.drawerBrand}>EduPrep</Text><Text style={styles.drawerCaption}>Admin Panel</Text></View>
-            </View>
-            <ScrollView contentContainerStyle={styles.drawerSections}>
-              {adminSections.map(([Icon, section]) => (
-                <Pressable
-                  key={section}
-                  onPress={() => setIsMenuVisible(false)}
-                  style={[
-                    styles.drawerItem,
-                    section === "Offer" && styles.drawerItemSelected,
-                  ]}
-                >
-                  <Icon color={section === "Offer" ? "#fff" : "#c6d0e8"} size={18} />
-                  <Text
-                    style={[
-                      styles.drawerItemText,
-                      section === "Offer" && styles.drawerItemTextSelected,
-                    ]}
-                  >
-                    {section}
-                  </Text>
-                </Pressable>
-              ))}
-              <View style={styles.drawerPromo}>
-                <Trophy color="#ffc248" size={34} />
-                <Text style={styles.drawerPromoTitle}>Grow Your Platform</Text>
-                <Text style={styles.drawerPromoBody}>Manage offers and boost enrollments!</Text>
-                <View style={styles.drawerPromoButton}><Text style={styles.drawerPromoButtonText}>View Analytics</Text><ArrowRight color="#fff" size={13} /></View>
-              </View>
-            </ScrollView>
-          </SafeAreaView>
-        </View>
-      </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 

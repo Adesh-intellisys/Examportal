@@ -1,27 +1,12 @@
 [
   {
-    "duration": 180,
-    "totalMarks": 100,
-    "negativeMarking": 0.25,
-    "id": 1,
-    "code": "JEE",
-    "name": "CET 1",
-    "active": true,
-    "modes": [
-      "timed"
-    ],
-    "availability": "dateRange",
-    "startDate": "2026-12-14",
-    "endDate": "2026-12-29"
-  },
-  {
     "duration": 0,
     "totalMarks": 0,
     "negativeMarking": 0,
     "id": 2,
     "code": "NEET",
     "name": "National Eligibility cum Entrance Test",
-    "active": false,
+    "active": true,
     "modes": [
       "timed"
     ],
@@ -90,22 +75,6 @@
     "id": 1795106303261
   },
   {
-    "id": "demo-jee-advanced-2026",
-    "code": "JEE Advanced",
-    "name": "JEE Advanced Practice Exam",
-    "active": true,
-    "modes": [
-      "timed",
-      "sectional"
-    ],
-    "availability": "dateRange",
-    "startDate": "2026-12-14",
-    "endDate": "2026-12-28",
-    "duration": 180,
-    "totalMarks": 300,
-    "negativeMarking": 0.25
-  },
-  {
     "id": "demo-neet-ug-2026",
     "code": "NEET UG",
     "name": "NEET UG Mock Exam",
@@ -141,7 +110,7 @@
     "negativeMarking": 0.25,
     "code": "CET",
     "name": "CET",
-    "active": true,
+    "active": false,
     "modes": [
       "sectional"
     ],

@@ -13,12 +13,15 @@ import Notifications from "../components/admin/NotificationsPage.jsx";
 import Questions from "../components/admin/QuestionsPage.jsx";
 import UsersManagement from "../components/admin/UsersManagement.jsx";
 import AdminLogin from "../pages/auth/AdminLogin.jsx";
+import Register from "../pages/auth/Register.jsx";
+
 
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
       <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin/register" element={<Register />} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />

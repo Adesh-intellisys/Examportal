@@ -55,10 +55,10 @@ export default function App() {
       case 'questions': return <Questions onNavigate={navigate} />;
       case 'subscriptions': return <Subscriptions onNavigate={navigate} />;
       case 'allSubscriptions': return <AllSubscriptions />;
-      case 'reports': return <Reports />;
+      case 'reports': return <Reports onNavigate={navigate} />;
       case 'notifications': return <Notifications />;
       case 'settings': return <Settings onNavigate={navigate} />;
-      case 'support': return <SupportTickets />;
+      case 'support': return <SupportTickets onNavigate={navigate} />;
       case 'freeExamPolicy': return <FreeExamPolicy />;
       case 'fmgeTests': return <FMGETests onNavigate={navigate} />;
       case 'fmgeQuestions': return <FMGEQuestions />;
@@ -75,7 +75,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <MobileHeader onMenuPress={() => setSidebarOpen(true)} />
+      <MobileHeader onMenuPress={() => setSidebarOpen(true)} onNotificationsPress={() => setCurrentScreen('notifications')} />
       <View style={styles.content}>{page}</View>
       <MobileSidebar visible={sidebarOpen} onClose={() => setSidebarOpen(false)} currentScreen={currentScreen} onNavigate={(nextPage) => { setCurrentScreen(nextPage); setSidebarOpen(false); }} onLogout={handleLogout} />
     </SafeAreaView>

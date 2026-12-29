@@ -118,7 +118,7 @@ export default function CouponsScreen() {
       if (sortBy === "oldest") return left.id - right.id;
       if (sortBy === "discount") return right.value - left.value;
       if (sortBy === "usage") return right.used - left.used;
-      if (sortBy === "expiry") return left.expiresAt.localeCompare(right.expiresAt);
+      if (sortBy === "expiry") return String(left.expiresAt ?? "").localeCompare(String(right.expiresAt ?? ""));
       return right.id - left.id;
     });
     return filtered;

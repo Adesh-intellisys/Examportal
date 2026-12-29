@@ -488,7 +488,7 @@ export default function MyScheduleScreen({
         );
       })
       .sort((a, b) => {
-        if (sortBy === "name") return a.booking.exam.localeCompare(b.booking.exam);
+        if (sortBy === "name") return String(a.booking?.exam ?? '').localeCompare(String(b.booking?.exam ?? ''));
         const aDate = new Date(`${a.booking.date}T${a.booking.time}:00`).getTime();
         const bDate = new Date(`${b.booking.date}T${b.booking.time}:00`).getTime();
         const result = (Number.isNaN(aDate) ? 0 : aDate) - (Number.isNaN(bDate) ? 0 : bDate);

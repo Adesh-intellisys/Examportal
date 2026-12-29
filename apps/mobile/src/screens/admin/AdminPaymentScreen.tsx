@@ -1,5 +1,7 @@
 import { adminPaymentScreenStyles as styles } from '../../theme/admin-payments';
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Circle } from "react-native-svg";
 import { useMemo, useState } from "react";
 import {
   Alert,
@@ -120,6 +122,7 @@ function statusColor(status: OrderStatus) {
 export default function OrdersPaymentsScreen() {
   const { width } = useWindowDimensions();
   const compact = width < 700;
+  const wide = width >= 1100;
   const [orders, setOrders] = useAdminStoredState<Order[]>('examportal_admin_orders_v1', initialOrders);
   const [selectedMonth, setSelectedMonth] = useState(initialMonth);
   const [trendPeriod, setTrendPeriod] = useState<TrendPeriod>("Day");
@@ -136,7 +139,7 @@ export default function OrdersPaymentsScreen() {
   const [draftAmount, setDraftAmount] = useState("");
   const [draftMethod, setDraftMethod] = useState("");
   const [draftStatus, setDraftStatus] = useState<OrderStatus>("PENDING");
-  const [reviewedTransactions, setReviewedTransactions] = useState<string[]>([]);
+  const [reviewedTransactions, setReviewedTransactions] = useAdminStoredState<string[]>("examportal_admin_reviewed_transactions_v1", []);
   const [viewAllOpen, setViewAllOpen] = useState(false);
 
   const monthOrders = useMemo(() => {
@@ -182,7 +185,7 @@ export default function OrdersPaymentsScreen() {
     }).sort((left, right) => {
       let comparison = 0;
       if (sortKey === "amount") comparison = left.amount - right.amount;
-      else if (sortKey === "student") comparison = left.student.localeCompare(right.student, undefined, { sensitivity: "base" });
+      else if (sortKey === "student") comparison = String(left.student ?? "").localeCompare(String(right.student ?? ""), undefined, { sensitivity: "base" });
       else if (sortKey === "status") comparison = statusLabel(left.status).localeCompare(statusLabel(right.status));
       else comparison = getOrderTimestamp(left) - getOrderTimestamp(right);
       return sortDirection === "asc" ? comparison : -comparison;
@@ -210,8 +213,11 @@ export default function OrdersPaymentsScreen() {
   const failedPercent = 100 - paidPercent - pendingPercent;
 
   const trendData = useMemo(() => {
-    const captured = monthOrders.filter((order) => order.status === "CAPTURED");
     const [year, selectedMonthNumber] = selectedMonth.split("-").map(Number);
+    const trendOrders = trendPeriod === "Year"
+      ? orders.filter((order) => parseDate(order.date).getUTCFullYear() === year)
+      : monthOrders;
+    const captured = trendOrders.filter((order) => order.status === "CAPTURED");
     const buckets = new Map<string, { label: string; amount: number; count: number }>();
     captured.forEach((order) => {
       const date = parseDate(order.date);
@@ -268,7 +274,7 @@ export default function OrdersPaymentsScreen() {
       const bucket = buckets.get(key);
       return bucket ? { key, ...bucket } : { key, label: months[index], amount: 0, count: 0 };
     });
-  }, [monthOrders, selectedMonth, trendPeriod]);
+  }, [orders, monthOrders, selectedMonth, trendPeriod]);
 
   const pageCount = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
   const displayedPage = Math.min(currentPage, pageCount);
@@ -361,6 +367,7 @@ export default function OrdersPaymentsScreen() {
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
+      <LinearGradient colors={["#101d42", "#37309d", "#6957ff"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.hero, compact && styles.heroCompact]}>
       <View style={styles.heading}>
         <View style={styles.headingMark}>
           <Ionicons name="card-outline" size={25} color="#ffffff" />
@@ -393,15 +400,17 @@ export default function OrdersPaymentsScreen() {
           <Ionicons name="chevron-forward" size={16} color="#303da0" />
         </Pressable>
       </View>
+      </LinearGradient>
 
       <View style={styles.summaryGrid}>
-        <SummaryCard color="blue" icon="card-outline" label="Total Payments" value={formatMoney(totals.total)} note={`${monthOrders.length} transactions`} />
-        <SummaryCard color="green" icon="checkmark" label="Successful Payments" value={formatMoney(totals.paid)} note={`${totals.paidCount} captured`} />
-        <SummaryCard color="orange" icon="time-outline" label="Pending Payments" value={formatMoney(totals.pending)} note={`${totals.pendingCount} awaiting`} />
-        <SummaryCard color="red" icon="close" label="Failed Payments" value={formatMoney(totals.failed)} note={`${totals.failedCount} unsuccessful`} />
+        <SummaryCard color="blue" icon="card-outline" label="Total Payments" value={formatMoney(totals.total)} note={`${monthOrders.length} transactions`} onPress={() => { setStatusFilter("ALL"); setCurrentPage(1); }} />
+        <SummaryCard color="green" icon="checkmark" label="Successful Payments" value={formatMoney(totals.paid)} note={`${totals.paidCount} captured`} onPress={() => { setStatusFilter("PAID"); setCurrentPage(1); }} />
+        <SummaryCard color="orange" icon="time-outline" label="Pending Payments" value={formatMoney(totals.pending)} note={`${totals.pendingCount} awaiting`} onPress={() => { setStatusFilter("PENDING"); setCurrentPage(1); }} />
+        <SummaryCard color="red" icon="close" label="Failed Payments" value={formatMoney(totals.failed)} note={`${totals.failedCount} unsuccessful`} onPress={() => { setStatusFilter("FAILED"); setCurrentPage(1); }} />
       </View>
 
-      <View style={styles.panel}>
+      <View style={[styles.analyticsRow, wide && styles.analyticsWide]}>
+      <View style={[styles.panel, styles.trendPanel, wide && styles.trendWide]}>
         <View style={styles.panelHeading}>
           <View style={styles.panelTitleRow}>
             <Ionicons name="analytics-outline" size={18} color="#155dff" />
@@ -432,16 +441,23 @@ export default function OrdersPaymentsScreen() {
         </View>
       </View>
 
-      <View style={styles.analyticsRow}>
-        <View style={[styles.panel, styles.statusPanel]}>
+        <View style={[styles.panel, styles.statusPanel, wide && styles.statusWide]}>
           <View style={styles.panelTitleRow}>
             <Ionicons name="pie-chart-outline" size={18} color="#155dff" />
             <Text style={styles.panelTitle}>Payment Status</Text>
           </View>
           <View style={styles.statusContent}>
             <View style={styles.statusRing}>
+              <Svg width={116} height={116} viewBox="0 0 116 116" style={styles.ringSvg}>
+                <Circle cx={58} cy={58} r={48} stroke="#E8EDF5" strokeWidth={14} fill="none" />
+                {totalStatusCount > 0 && <>
+                  <Circle cx={58} cy={58} r={48} stroke="#16c99f" strokeWidth={14} strokeDasharray={`${(paidPercent / 100) * 2 * Math.PI * 48} ${2 * Math.PI * 48}`} strokeDashoffset={0} fill="none" transform="rotate(-90 58 58)" />
+                  <Circle cx={58} cy={58} r={48} stroke="#ffad37" strokeWidth={14} strokeDasharray={`${(pendingPercent / 100) * 2 * Math.PI * 48} ${2 * Math.PI * 48}`} strokeDashoffset={`${-(paidPercent / 100) * 2 * Math.PI * 48}`} fill="none" transform="rotate(-90 58 58)" />
+                  <Circle cx={58} cy={58} r={48} stroke="#ff5660" strokeWidth={14} strokeDasharray={`${(failedPercent / 100) * 2 * Math.PI * 48} ${2 * Math.PI * 48}`} strokeDashoffset={`${-((paidPercent + pendingPercent) / 100) * 2 * Math.PI * 48}`} fill="none" transform="rotate(-90 58 58)" />
+                </>}
+              </Svg>
               <View style={styles.statusRingInner}>
-                <Text style={styles.statusRingValue}>100%</Text>
+                <Text style={styles.statusRingValue}>{totalStatusCount ? "100%" : "0%"}</Text>
                 <Text style={styles.statusRingLabel}>Payments</Text>
               </View>
             </View>
@@ -453,7 +469,7 @@ export default function OrdersPaymentsScreen() {
           </View>
         </View>
 
-        <View style={[styles.panel, styles.quickPanel]}>
+        <View style={[styles.panel, styles.quickPanel, wide && styles.quickWide]}>
           <View style={styles.panelTitleRow}>
             <Ionicons name="flash-outline" size={18} color="#155dff" />
             <Text style={styles.panelTitle}>Quick Actions</Text>
@@ -614,17 +630,19 @@ function SummaryCard({
   label,
   value,
   note,
+  onPress,
 }: {
   color: "blue" | "green" | "orange" | "red";
   icon: "card-outline" | "checkmark" | "time-outline" | "close";
   label: string;
   value: string;
   note: string;
+  onPress: () => void;
 }) {
   const palette = ADMIN_PAYMENT_TONES[color];
 
   return (
-    <View style={[styles.summaryCard, { borderColor: palette.border, backgroundColor: palette.background }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.summaryCard, { borderColor: palette.border, backgroundColor: palette.background }]}>
       <View style={[styles.summaryIcon, { backgroundColor: palette.icon }]}>
         <Ionicons name={icon} size={18} color="#ffffff" />
       </View>
@@ -633,7 +651,7 @@ function SummaryCard({
         <Text style={styles.summaryValue}>{value}</Text>
         <Text style={[styles.summaryNote, color === "orange" && styles.summaryNoteOrange]}>{note}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

@@ -1,6 +1,6 @@
 import { adminUsersScreenStyles as styles } from '../../theme/admin-users';
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -13,9 +13,10 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-  StatusBar,
+  useWindowDimensions,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from "expo-image-picker";
 import { useAdminStoredState } from './useAdminStoredState';
 import { ADMIN_USER_COLORS as COLORS, adminUsersTheme } from '../../theme/admin-users';
@@ -68,6 +69,9 @@ const subscriptionOptions: SubscriptionType[] = [
 const statusOptions: StatusType[] = ["Active", "Inactive"];
 
 export default function UsersManagementScreen() {
+  const { width } = useWindowDimensions();
+  const isWide = width >= 720;
+  const isCompact = width < 390;
   const [users, setUsers] = useAdminStoredState<User[]>('examportal_admin_users_v1', initialUsers);
 
   const [search, setSearch] = useState("");
@@ -93,7 +97,8 @@ export default function UsersManagementScreen() {
       const searchMatch =
         user.name.toLowerCase().includes(search.toLowerCase()) ||
         user.email.toLowerCase().includes(search.toLowerCase()) ||
-        user.mobile.includes(search);
+        user.mobile.includes(search) ||
+        (search.replace(/\D/g, '').length > 0 && user.mobile.replace(/\D/g, '').includes(search.replace(/\D/g, '')));
 
       const examMatch =
         examFilter === "All" || user.exam === examFilter;
@@ -124,11 +129,23 @@ export default function UsersManagementScreen() {
     currentPage * pageSize
   );
 
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+
   const updateFilter = (
     setter: React.Dispatch<React.SetStateAction<string>>,
     value: string
   ) => {
     setter(value);
+    setCurrentPage(1);
+  };
+
+  const resetFilters = () => {
+    setSearch('');
+    setExamFilter('All');
+    setSubscriptionFilter('All');
+    setStatusFilter('All');
     setCurrentPage(1);
   };
 
@@ -207,7 +224,7 @@ export default function UsersManagementScreen() {
     setFormData({
       name: selectedUser.name,
       email: selectedUser.email,
-      mobile: selectedUser.mobile,
+      mobile: selectedUser.mobile.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''),
       exam: selectedUser.exam,
       subscription: selectedUser.subscription,
       status: selectedUser.status,
@@ -261,16 +278,19 @@ export default function UsersManagementScreen() {
       return;
     }
 
-    if (!/^\d{10}$/.test(formData.mobile)) {
+    const mobileDigits = formData.mobile.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+    if (!/^\d{10}$/.test(mobileDigits)) {
       Alert.alert("Invalid Mobile", "Enter a 10-digit mobile number.");
       return;
     }
+
+    const normalizedForm = { ...formData, mobile: `+91 ${mobileDigits.slice(0, 5)} ${mobileDigits.slice(5)}` };
 
     if (editingUser) {
       setUsers((previous) =>
         previous.map((user) =>
           user.id === editingUser.id
-            ? { ...user, ...formData }
+            ? { ...user, ...normalizedForm }
             : user
         )
       );
@@ -279,7 +299,7 @@ export default function UsersManagementScreen() {
     } else {
       const newUser: User = {
         id: Date.now(),
-        ...formData,
+        ...normalizedForm,
         lastActive: "Just now",
       };
 
@@ -355,85 +375,57 @@ export default function UsersManagementScreen() {
   );
 
   return (
-    <SafeAreaView style={[styles.container, adminUsersTheme.screen]}>
-      <StatusBar
-        barStyle="dark-content"
-      />
-
+    <View style={[styles.container, adminUsersTheme.screen]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.pageContent}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerInfo}>
+        <LinearGradient colors={['#101D42', '#4932B6', '#6957FF']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.hero, isCompact && styles.heroCompact, isWide && styles.heroWide]}>
+          <View style={styles.heroCopy}>
             <Text style={styles.title}>Users Management</Text>
-            <Text style={styles.subtitle}>
-              Manage all registered users
-            </Text>
+            <Text style={styles.subtitle}>Manage registered students and their subscriptions</Text>
           </View>
-
           <TouchableOpacity
             style={styles.addButton}
             onPress={openAddUser}
           >
-            <Text style={styles.addButtonText}>+ Add User</Text>
+            <Ionicons name="add" size={18} color={COLORS.primary} />
+            <Text style={styles.addButtonText}>Add User</Text>
           </TouchableOpacity>
-        </View>
+        </LinearGradient>
 
-        {/* Search */}
-        <View style={styles.searchContainer}>
-          <Text style={styles.searchIcon}>⌕</Text>
-
-          <TextInput
+        <View style={[styles.filtersPanel, isWide && styles.filtersWide]}>
+          <View style={[styles.searchContainer, isWide && styles.searchWide]}>
+            <Ionicons name="search-outline" size={19} color={COLORS.primary} />
+            <TextInput
             style={styles.searchInput}
-            placeholder="Search name, email or mobile..."
+            placeholder="Search by name, email or mobile"
             placeholderTextColor="#94A3B8"
             value={search}
             onChangeText={(value) => {
               setSearch(value);
               setCurrentPage(1);
             }}
-          />
+            />
+          </View>
+
+          <View style={styles.filterGroup}><Text style={styles.filterHeading}>Select Exam</Text>{renderChips(["All", ...examOptions], examFilter, (value) => updateFilter(setExamFilter, value))}</View>
+          <View style={styles.filterGroup}><Text style={styles.filterHeading}>Subscription</Text>{renderChips(["All", ...subscriptionOptions], subscriptionFilter, (value) => updateFilter(setSubscriptionFilter, value))}</View>
+          <View style={styles.filterGroup}><Text style={styles.filterHeading}>Account Status</Text>{renderChips(["All", ...statusOptions], statusFilter, (value) => updateFilter(setStatusFilter, value))}</View>
+          <TouchableOpacity style={styles.resetButton} onPress={resetFilters}><Ionicons name="refresh" size={15} color={COLORS.text} /><Text style={styles.resetText}>Reset</Text></TouchableOpacity>
         </View>
-
-        {/* Filters */}
-        <Text style={styles.filterHeading}>Exam</Text>
-
-        {renderChips(
-          ["All", ...examOptions],
-          examFilter,
-          (value) => updateFilter(setExamFilter, value)
-        )}
-
-        <Text style={styles.filterHeading}>Subscription</Text>
-
-        {renderChips(
-          ["All", ...subscriptionOptions],
-          subscriptionFilter,
-          (value) => updateFilter(setSubscriptionFilter, value)
-        )}
-
-        <Text style={styles.filterHeading}>Status</Text>
-
-        {renderChips(
-          ["All", ...statusOptions],
-          statusFilter,
-          (value) => updateFilter(setStatusFilter, value)
-        )}
 
         {/* User count */}
         <View style={styles.listHeader}>
-          <Text style={styles.sectionTitle}>All Users</Text>
-          <Text style={styles.countText}>
-            {filteredUsers.length} users found
-          </Text>
+          <View><Text style={styles.sectionTitle}>All Users</Text><Text style={styles.listSubtitle}>Registered learners and account details</Text></View>
+          <View style={styles.countBadge}><Text style={styles.countText}>{filteredUsers.length} users</Text></View>
         </View>
 
         {/* User Cards */}
         {paginatedUsers.length > 0 ? (
           paginatedUsers.map((user) => (
-            <View key={user.id} style={styles.userCard}>
+            <View key={user.id} style={[styles.userCard, isWide && styles.userCardWide]}>
               <View style={styles.userTop}>
                 {/* User profile image */}
                 <View style={styles.avatar}>
@@ -459,6 +451,7 @@ export default function UsersManagementScreen() {
                   </Text>
 
                   <Text style={styles.userMobile}>
+                    <Text style={styles.userMobileIcon}>• </Text>
                     {user.mobile}
                   </Text>
                 </View>
@@ -472,40 +465,11 @@ export default function UsersManagementScreen() {
               </View>
 
               <View style={styles.userDetails}>
-                <View>
-                  <Text style={styles.detailLabel}>Exam</Text>
-                  <Text style={styles.detailValue}>
-                    {user.exam}
-                  </Text>
-                </View>
-
-                <View>
-                  <Text style={styles.detailLabel}>
-                    Subscription
-                  </Text>
-                  <Text style={styles.detailValue}>
-                    {user.subscription}
-                  </Text>
-                </View>
-
-                <View>
-                  <Text style={styles.detailLabel}>Status</Text>
-                  <Text
-                    style={[
-                      styles.statusText,
-                      user.status === "Active"
-                        ? styles.activeText
-                        : styles.inactiveText,
-                    ]}
-                  >
-                    {user.status}
-                  </Text>
-                </View>
+                <View style={styles.detailCell}><Text style={styles.detailLabel}>EXAM</Text><Text style={[styles.detailPill, user.exam === 'JEE' ? styles.examJee : user.exam === 'NEET' ? styles.examNeet : user.exam === 'CET' ? styles.examCet : styles.examFmge]}>{user.exam}</Text></View>
+                <View style={styles.detailCell}><Text style={styles.detailLabel}>SUBSCRIPTION</Text><Text style={[styles.detailPill, user.subscription === 'Premium' ? styles.premiumPill : user.subscription === 'Expired' ? styles.expiredPill : styles.freePill]}>{user.subscription}</Text></View>
+                <View style={styles.detailCell}><Text style={styles.detailLabel}>ACCOUNT STATUS</Text><View style={[styles.statusBadge, user.status === 'Active' ? styles.statusActive : styles.statusInactive]}><View style={[styles.statusDot, user.status === 'Active' ? styles.statusDotActive : styles.statusDotInactive]} /><Text style={[styles.statusText, user.status === 'Active' ? styles.activeText : styles.inactiveText]}>{user.status}</Text></View></View>
+                <View style={styles.lastActiveCell}><Text style={styles.detailLabel}>LAST ACTIVE</Text><Text style={styles.lastActive}>{user.lastActive}</Text></View>
               </View>
-
-              <Text style={styles.lastActive}>
-                Last Active: {user.lastActive}
-              </Text>
             </View>
           ))
         ) : (
@@ -526,11 +490,11 @@ export default function UsersManagementScreen() {
               setCurrentPage((page) => Math.max(1, page - 1))
             }
           >
-            <Text style={styles.pageButtonText}>Previous</Text>
+            <Text style={styles.pageButtonText}>{isCompact ? "Prev" : "Previous"}</Text>
           </TouchableOpacity>
 
           <Text style={styles.pageNumber}>
-            Page {currentPage} of {totalPages}
+            {filteredUsers.length === 0 ? "0 users" : `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, filteredUsers.length)} of ${filteredUsers.length}`}
           </Text>
 
           <TouchableOpacity
@@ -870,7 +834,7 @@ export default function UsersManagementScreen() {
           </KeyboardAvoidingView>
         </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 

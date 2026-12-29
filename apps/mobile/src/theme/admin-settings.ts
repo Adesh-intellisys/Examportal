@@ -1,6 +1,32 @@
 import { StyleSheet } from 'react-native';
 import { COLORS } from './admin-colors';
 
+export const adminSettingsResponsiveStyles = StyleSheet.create({
+  pageContent: { gap: 12, paddingBottom: 36 },
+  hero: { minHeight: 148, marginBottom: 1, padding: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderRadius: 19, overflow: 'hidden', shadowColor: '#4131B2', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.16, shadowRadius: 14, elevation: 4 },
+  heroCompact: { minHeight: 132, padding: 16, alignItems: 'flex-start', justifyContent: 'center' },
+  heroCopy: { flex: 1 }, heroEyebrow: { color: '#DDD9FF', fontSize: 9, fontWeight: '800', letterSpacing: 1.1 }, heroTitle: { color: '#FFFFFF', fontSize: 24, lineHeight: 30, fontWeight: '800', marginTop: 5 }, heroSubtitle: { color: '#E3E4FF', fontSize: 12, marginTop: 4 },
+  heroIcon: { width: 50, height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: '#FFFFFF2B' },
+  mainTabs: { minHeight: 62, padding: 6, flexDirection: 'row', gap: 7, borderWidth: 1, borderColor: '#DFE5F2', borderRadius: 16, backgroundColor: '#FFFFFF', elevation: 2 },
+  mainTab: { flex: 1, minHeight: 49, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: 12 },
+  mainTabActive: { borderWidth: 1, borderColor: '#B9D6FF', backgroundColor: '#E8F2FF' },
+  mainTabText: { color: COLORS.muted, fontSize: 12, fontWeight: '700' }, mainTabTextActive: { color: '#1D5DA8', fontSize: 12, fontWeight: '800' },
+  supportCount: { overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 9, color: COLORS.purple, backgroundColor: '#F0EDFF', fontSize: 9, fontWeight: '800' },
+  sectionHeading: { color: COLORS.heading, fontSize: 17, fontWeight: '800', marginTop: 3 },
+  sectionTabsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingVertical: 0 },
+  sectionTabsMobile: { rowGap: 8 }, sectionTabsTablet: { rowGap: 9 }, sectionTabsWide: { rowGap: 10 },
+  sectionTabMobile: { width: '48%', minWidth: 0, minHeight: 106, alignItems: 'center', justifyContent: 'center', gap: 7 },
+  sectionTabTablet: { width: '31.5%', minWidth: 0, minHeight: 112, alignItems: 'center', justifyContent: 'center', gap: 7 },
+  sectionTabWide: { width: '15.7%', minWidth: 0, minHeight: 124, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  sectionTabSelected: { borderWidth: 2, borderColor: COLORS.purple, backgroundColor: '#F0EDFF' },
+  sectionIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
+  settingsPanel: { padding: 17, borderTopWidth: 4, borderTopColor: COLORS.purple },
+  fieldsGrid: { gap: 10 }, fieldsGridWide: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12, rowGap: 4 },
+  settingField: { width: '100%' }, settingFieldWide: { width: '48%' }, settingFieldFull: { width: '100%' },
+  saveButton: { minHeight: 42, paddingHorizontal: 11 }, saveButtonText: { color: COLORS.white, fontSize: 10, fontWeight: '800' },
+  saved: { color: COLORS.green, fontSize: 11, fontWeight: '700', marginTop: -4 },
+});
+
 export type AdminSettingsKey = 'platformName' | 'websiteUrl' | 'supportEmail' | 'description' | 'language' | 'timezone' | 'maintenanceMode' | 'examDuration' | 'passingScore' | 'negativeMarking' | 'trialPeriod' | 'autoRenew' | 'defaultPlan' | 'currency' | 'paymentGateway' | 'refundsEnabled' | 'emailNotifications' | 'supportAlerts' | 'weeklyReport' | 'twoFactorAuth' | 'sessionTimeout' | 'passwordExpiry';
 export type AdminSettingsValues = Record<AdminSettingsKey, string | boolean>;
 export type AdminSettingField = { key: AdminSettingsKey; label: string; type: 'text' | 'number' | 'email' | 'url' | 'textarea' | 'select' | 'toggle'; options?: string[]; hint?: string };

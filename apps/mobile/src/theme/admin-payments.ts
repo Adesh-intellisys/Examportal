@@ -8,17 +8,19 @@ export const ADMIN_PAYMENT_TONES = {
   red: { border: '#f4dce1', background: '#fff4f5', icon: '#f6384a' },
 } as const;
 export type AdminPaymentTone = keyof typeof ADMIN_PAYMENT_TONES;
-export const adminPaymentsTheme = StyleSheet.create({ screen: { flex: 1, backgroundColor: '#F4F6FC' }, panel: { backgroundColor: COLORS.white, borderColor: COLORS.border, borderWidth: 1, borderRadius: 14 }, paid: { color: COLORS.green }, pending: { color: COLORS.orange }, failed: { color: COLORS.red } });
+export const adminPaymentsTheme = StyleSheet.create({ screen: { flex: 1, backgroundColor: '#F4F6FD' }, panel: { backgroundColor: COLORS.white, borderColor: '#DFE5F2', borderWidth: 1, borderRadius: 16, shadowColor: '#17264B', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.045, shadowRadius: 10, elevation: 2 }, paid: { color: COLORS.green }, pending: { color: COLORS.orange }, failed: { color: COLORS.red } });
 
 export const adminPaymentScreenStyles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#f4f6fc" },
   page: { width: "100%", maxWidth: 1120, alignSelf: "center", padding: 16, paddingBottom: 36, gap: 12 },
   pageCompact: { paddingHorizontal: 10 },
+  hero: { minHeight: 112, padding: 15, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 13, borderRadius: 17, overflow: "hidden", shadowColor: "#4131B2", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 4 },
+  heroCompact: { alignItems: "stretch", flexDirection: "column", gap: 9, padding: 13 },
   heading: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 2 },
-  headingMark: { width: 52, height: 52, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: "#6038f3", shadowColor: "#5528ed", shadowOpacity: 0.18, shadowRadius: 8, elevation: 3 },
+  headingMark: { width: 52, height: 52, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#FFFFFF66", borderRadius: 12, backgroundColor: "#FFFFFF24" },
   headingCopy: { flex: 1 },
-  title: { color: "#101c63", fontSize: 21, fontWeight: "800", letterSpacing: -0.4 },
-  subtitle: { marginTop: 4, color: "#263568", fontSize: 11, lineHeight: 16 },
+  title: { color: "#FFFFFF", fontSize: 21, fontWeight: "800", letterSpacing: -0.4 },
+  subtitle: { marginTop: 4, color: "#E5E8FF", fontSize: 11, lineHeight: 16 },
   dateRow: { alignSelf: "flex-end", maxWidth: "100%", minHeight: 40, flexDirection: "row", alignItems: "center", gap: 6 },
   dateArrow: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#cbc8ff", borderRadius: 9, backgroundColor: "#ffffff" },
   dateLabel: { maxWidth: 260, minHeight: 40, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 10, borderWidth: 1, borderColor: "#cbc8ff", borderRadius: 11, backgroundColor: "rgba(255,255,255,.95)" },
@@ -34,6 +36,7 @@ export const adminPaymentScreenStyles = StyleSheet.create({
   summaryNoteOrange: { color: "#e35043" },
 
   panel: { minWidth: 0, borderWidth: 1, borderColor: "#e2e5f4", borderRadius: 14, backgroundColor: "#ffffff", padding: 12, gap: 8 },
+  trendPanel: { flexGrow: 1, flexBasis: 360, minHeight: 285 },
   panelHeading: { minHeight: 34, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   panelTitleRow: { flexDirection: "row", alignItems: "center", gap: 7 },
   panelTitle: { color: "#121e5b", fontSize: 14, fontWeight: "800" },
@@ -58,10 +61,15 @@ export const adminPaymentScreenStyles = StyleSheet.create({
   capturedText: { color: "#5636ce", fontSize: 10, fontWeight: "800" },
 
   analyticsRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  analyticsWide: { flexWrap: "nowrap" },
+  trendWide: { width: "43%", flexBasis: "43%" },
   statusPanel: { flexGrow: 1, flexBasis: 280, minHeight: 205 },
+  statusWide: { width: "28%", flexBasis: "28%" },
   quickPanel: { flexGrow: 1, flexBasis: 280, minHeight: 205 },
+  quickWide: { width: "25%", flexBasis: "25%" },
   statusContent: { minHeight: 155, flexDirection: "row", alignItems: "center", justifyContent: "space-around", gap: 12, paddingTop: 5 },
-  statusRing: { width: 116, height: 116, alignItems: "center", justifyContent: "center", borderRadius: 58, borderWidth: 18, borderColor: "#16c99f", backgroundColor: "#ffffff" },
+  statusRing: { width: 116, height: 116, alignItems: "center", justifyContent: "center", borderRadius: 58, backgroundColor: "#ffffff" },
+  ringSvg: { position: "absolute", left: 0, top: 0 },
   statusRingInner: { width: 76, height: 76, alignItems: "center", justifyContent: "center", borderRadius: 38, backgroundColor: "#ffffff" },
   statusRingValue: { color: "#101b56", fontSize: 18, fontWeight: "800" },
   statusRingLabel: { color: "#243264", fontSize: 9, fontWeight: "600" },
