@@ -1,9 +1,4 @@
-.student-notifications-page { width: 100%; max-width: none; min-width: 0; margin: 0; display: grid; gap: 16px; color: #182b49; overflow-x: clip; }
-.notifications-hero { min-height: 142px; display: flex; align-items: center; gap: 22px; padding: 24px 30px; color: #fff; border-radius: 20px; background: linear-gradient(110deg, #101d42 0%, #142b52 62%, #315fad 100%); box-shadow: 0 8px 22px rgba(16, 29, 66, .12); }
-.notifications-hero-icon { width: 72px; height: 72px; flex: none; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; background: rgba(255,255,255,.06); }
-.notifications-hero-copy { flex: 1; min-width: 0; }
-.notifications-hero h1 { margin: 0 0 7px; font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -.035em; }
-.notifications-hero p { margin: 0; color: rgba(255,255,255,.83); font-size: 14px; line-height: 1.5; }
+.student-notifications-page { width: 100%; max-width: none; min-width: 0; margin: 0; display: grid; gap: 14px; color: #182b49; overflow-x: clip; }
 .notifications-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .notifications-tabs { display: flex; gap: 8px; }
 .notifications-tabs button { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid #e1e7f0; border-radius: 999px; background: #fff; color: #43536e; font-size: 13px; font-weight: 650; cursor: pointer; transition: background .16s ease, color .16s ease, border-color .16s ease; }

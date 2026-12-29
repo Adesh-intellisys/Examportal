@@ -2949,6 +2949,10 @@ body {
   background: #f3f5fc;
 }
 
+/* The shared StudentLayout header replaces the page-specific exam toolbar. */
+.exam-dashboard { min-height: 100%; }
+.exam-page-content { padding-top: 10px; }
+
 .exam-hero {
   min-height: 278px;
   height: 278px;

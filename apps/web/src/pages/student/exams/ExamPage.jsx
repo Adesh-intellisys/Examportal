@@ -1,10 +1,10 @@
 
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import {
   GraduationCap, LayoutDashboard, FileText, CalendarDays,
   ChartNoAxesColumnIncreasing, Crown, UserRound, Settings,
-  Bell, Headset, Search, ChevronDown, Star, Target, Zap,
+  Bell, Headset, Search, Star, Target, Zap,
   Trophy, ArrowRight, X, Stethoscope, Landmark, Play,
   CheckCircle2, ClipboardList, Lock, Clock, CircleHelp,
   Ban
@@ -666,16 +666,14 @@ function ExamModal({ modal, close, onProceed }) {
 
 export default function ExamPage() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
-  const [activeNav, setActiveNav] = useState("Exams");
+  const { pageSearch = "", setPageSearch = () => {} } = useOutletContext() || {};
   const [modal, setModal] = useState(null);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [toast, setToast] = useState("");
 
   const filtered = exams.filter(exam =>
     `${exam.name} ${exam.full} ${exam.subjects.join(" ")}`
       .toLowerCase()
-      .includes(search.toLowerCase())
+      .includes(pageSearch.toLowerCase())
   );
 
   const notify = () => {
@@ -693,7 +691,7 @@ export default function ExamPage() {
         block: "center"
       });
     } else {
-      setSearch("");
+      setPageSearch("");
 
       setTimeout(() => {
         document
@@ -729,83 +727,6 @@ export default function ExamPage() {
       {/* MAIN */}
 
       <main className="exam-main">
-
-        {/* TOPBAR */}
-
-        <header className="exam-topbar">
-          <div className="exam-topbar-title">
-            <h1>Exams</h1>
-            <p>Browse and manage your examinations.</p>
-          </div>
-
-          <div className="exam-search">
-            <Search size={20} />
-
-            <input
-              placeholder="Search exams..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-
-            {search && (
-              <button onClick={() => setSearch("")}>
-                <X size={16} />
-              </button>
-            )}
-          </div>
-
-          <div className="topbar-right">
-            <button
-              className="topbar-bell"
-              onClick={() => setToast("You have 3 notifications.")}
-            >
-              <Bell size={23} />
-              <i>3</i>
-            </button>
-
-            <div className="topbar-separator" />
-
-            <div className="profile-area">
-              <button
-                className="student-profile"
-                onClick={() => setProfileOpen(!profileOpen)}
-              >
-                <span className="student-avatar">
-                  <UserRound size={22} />
-                </span>
-
-                <span>
-                  <strong>Gayatri Gadbail</strong>
-                  <small>Student Account</small>
-                </span>
-
-                <ChevronDown size={17} />
-              </button>
-
-              {profileOpen && (
-                <div className="profile-menu">
-                  <button
-                    onClick={() => {
-                      navigate("/student/profile");
-                      setProfileOpen(false);
-                    }}
-                  >
-                    My Profile
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setActiveNav("Settings");
-                      setProfileOpen(false);
-                    }}
-                  >
-                    Settings
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </header>
 
         {/* PAGE CONTENT */}
 

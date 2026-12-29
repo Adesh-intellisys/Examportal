@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import "../../../styles/settings.css";
@@ -31,7 +31,8 @@ const INFO_TILES = [
 const ACTIVITIES = [
   {
     id: 1,
-    activity: "Logged in",
+    activity: "Logged In",
+    description: "Successfully logged into your account.",
     time: "03 Nov 2026, 10:45 AM",
     status: "Success",
     tone: "success",
@@ -41,6 +42,7 @@ const ACTIVITIES = [
   {
     id: 2,
     activity: "Attempted Mock Test",
+    description: "Completed a mock test.",
     time: "02 Nov 2026, 07:20 PM",
     status: "Completed",
     tone: "info",
@@ -50,6 +52,7 @@ const ACTIVITIES = [
   {
     id: 3,
     activity: "Viewed Result",
+    description: "Reviewed your latest examination result.",
     time: "01 Nov 2026, 06:15 PM",
     status: "Viewed",
     tone: "view",
@@ -195,6 +198,7 @@ const ICON_PATHS = {
   ),
   chevron: <path d="m9 18 6-6-6-6" />,
   "chevron-down": <path d="m6 9 6 6 6-6" />,
+  close: <path d="M18 6 6 18M6 6l12 12" />,
   arrow: (
     <>
       <path d="M5 12h14M12 5l7 7-7 7" />
@@ -300,6 +304,104 @@ function LogoutModal({ open, onCancel, onConfirm }) {
   );
 }
 
+function RecentActivityModal({ activities, onClose }) {
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef(null);
+
+  const close = useCallback(() => {
+    if (closing) return;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(onClose, 180);
+  }, [closing, onClose]);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    const pageContent = document.querySelector(".xh-content");
+    const previousPageOverflow = pageContent?.style.overflowY;
+    document.body.style.overflow = "hidden";
+    if (pageContent) pageContent.style.overflowY = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (pageContent) pageContent.style.overflowY = previousPageOverflow;
+      window.clearTimeout(closeTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") close();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [close]);
+
+  return (
+    <div
+      className={`settings-activity-backdrop${closing ? " is-closing" : ""}`}
+      onClick={close}
+    >
+      <section
+        className={`settings-activity-dialog${closing ? " is-closing" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-activity-dialog-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="settings-activity-dialog-header">
+          <div>
+            <span className="settings-activity-dialog-icon" aria-hidden="true">
+              <Icon name="activity" size={21} />
+            </span>
+            <div>
+              <h2 id="settings-activity-dialog-title">All Recent Activities</h2>
+              <p>Track your account activity and examination history.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="settings-activity-dialog-close"
+            onClick={close}
+            aria-label="Close recent activities"
+          >
+            <Icon name="close" size={19} />
+          </button>
+        </header>
+
+        {activities.length ? (
+          <ol className="settings-activity-dialog-list">
+            {activities.map((activity) => (
+              <li className="settings-activity-dialog-item" key={activity.id}>
+                <span className={`settings-activity-dialog-marker ${activity.tone}`} aria-hidden="true">
+                  <Icon name={activity.icon} size={18} />
+                </span>
+                <div className="settings-activity-dialog-copy">
+                  <div className="settings-activity-dialog-title-row">
+                    <h3>{activity.activity}</h3>
+                    <em className={`settings-activity-dialog-status ${activity.tone}`}>
+                      <Icon name={activity.statusIcon} size={13} />
+                      {activity.status}
+                    </em>
+                  </div>
+                  <p>{activity.description}</p>
+                  <time>{activity.time}</time>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="settings-activity-dialog-empty">
+            <span aria-hidden="true"><Icon name="activity" size={24} /></span>
+            <h3>No activity yet</h3>
+            <p>Your account activity will appear here as you use ExamHub.</p>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
 function SectionTitle({ section }) {
   return (
     <header className="settings-section-head">
@@ -324,6 +426,7 @@ export default function Settings() {
 
   const [active, setActive] = useState("account");
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
@@ -518,6 +621,7 @@ export default function Settings() {
   };
 
   const current = SECTIONS.find((s) => s.id === active);
+  const closeActivityModal = useCallback(() => setActivityOpen(false), []);
 
   const initials = profile.name
     .split(/\s+/)
@@ -530,24 +634,6 @@ export default function Settings() {
 
   return (
     <main className="settings-page">
-      {/* ===== HERO ===== */}
-      <header className="settings-hero">
-        <span className="settings-hero-icon" aria-hidden="true">
-          <Icon name="gear" size={34} />
-        </span>
-
-        <div className="settings-hero-copy">
-          <h1>Settings</h1>
-          <p>Update your personal information and account details.</p>
-        </div>
-
-        <img
-          className="settings-hero-art"
-          src={`${import.meta.env.BASE_URL}Account%20Settings.png`}
-          alt=""
-        />
-      </header>
-
       <div className="settings-layout">
         {/* ===== LEFT SIDEBAR ===== */}
         <aside className="settings-side">
@@ -793,6 +879,7 @@ export default function Settings() {
                     <button
                       type="button"
                       className="settings-viewall-button"
+                      onClick={() => setActivityOpen(true)}
                     >
                       View All <Icon name="arrow" size={15} />
                     </button>
@@ -1136,6 +1223,13 @@ export default function Settings() {
         onCancel={() => setLogoutOpen(false)}
         onConfirm={confirmLogout}
       />
+
+      {activityOpen && (
+        <RecentActivityModal
+          activities={ACTIVITIES}
+          onClose={closeActivityModal}
+        />
+      )}
     </main>
   );
 }

@@ -39,14 +39,6 @@ export default function Notifications() {
 
   return (
     <main className="student-notifications-page">
-      <section className="notifications-hero" aria-labelledby="notifications-heading">
-        <span className="notifications-hero-icon"><Bell size={28} strokeWidth={1.8} /></span>
-        <div className="notifications-hero-copy">
-          <h1 id="notifications-heading">Notifications</h1>
-          <p>Stay updated with exam reminders, results and important announcements.</p>
-        </div>
-      </section>
-
       <section className="notifications-controls" aria-label="Notification filters">
         <div className="notifications-tabs" role="tablist" aria-label="Filter notifications">
           {["All", "Unread", "Read"].map((name) => (

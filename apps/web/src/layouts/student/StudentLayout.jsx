@@ -37,6 +37,19 @@ const SEARCH_ITEMS = [
   { title: "Profile", description: "Manage Student Profile", path: "/student/profile" },
 ];
 
+const HEADER_CONTENT = {
+  dashboard: { title: "Dashboard", subtitle: "Learn, practice, and prepare for your exams.", search: "Search exams, mock tests, results..." },
+  profile: { title: "My Profile", subtitle: "Manage your personal information and account details.", search: "Search profile settings..." },
+  notifications: { title: "Notifications", subtitle: "Stay updated with your exam activities.", search: "Search notifications..." },
+  "schedule-exam": { title: "Schedule Your Exam", subtitle: "Choose your exam date and preferred time slot.", search: "Search available exams..." },
+  "my-schedule": { title: "My Schedule", subtitle: "View and manage your upcoming examinations.", search: "Search scheduled exams..." },
+  exams: { title: "Explore Exams", subtitle: "Discover and access available examinations.", search: "Search exams..." },
+  "mock-tests": { title: "Mock Test", subtitle: "Practice, evaluate your performance, and improve your results.", search: "Search mock tests..." },
+  results: { title: "My Results", subtitle: "Track your exam performance and progress.", search: "Search exam results..." },
+  settings: { title: "Settings", subtitle: "Manage your account preferences and security.", search: "Search settings..." },
+  subscriptions: { title: "My Subscription", subtitle: "Manage your subscription plan and access benefits.", search: "Search subscription plans..." },
+};
+
 export default function StudentLayout() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -64,11 +77,16 @@ const handleSearchSelect = (path) => {
   const notifRef = useRef(null);
 
   const pageSegment = location.pathname.replace(/^\/student\/?/, "").split("/")[0] || "dashboard";
-  const pageTitle = pageSegment
+  const fallbackTitle = pageSegment
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
   const isDashboard = location.pathname === "/student/dashboard";
+  const headerContent = HEADER_CONTENT[pageSegment] || {
+    title: fallbackTitle,
+    subtitle: "Learn, practice, and prepare for your exams.",
+    search: `Search ${fallbackTitle.toLowerCase()}...`,
+  };
   const isProfile = location.pathname === "/student/profile";
 const isActiveMockTest =
   location.pathname === "/student/mock-tests" ||
@@ -135,8 +153,7 @@ useEffect(() => {
     navigate("/", { replace: true });
   };
 
-  // Keep the student shell on the listing, verification, and instruction pages.
-  // Only the active booking route renders as a full viewport examination.
+  // Keep the booked mock-test flow in its existing full-viewport interface.
   if (isActiveMockTest) return <Outlet />;
 
   return (
@@ -168,12 +185,11 @@ useEffect(() => {
       {/* ---------- MAIN ---------- */}
       <div className="xh-main">
         {/* TOP BAR */}
-        {isDashboard && (
         <header className="xh-top">
 
           <div className="xh-top-title">
-            <h2>{pageTitle}</h2>
-            <p>Learn, practice, and prepare for your exams.</p>
+            <h2>{headerContent.title}</h2>
+            <p>{headerContent.subtitle}</p>
           </div>
 <div className="xh-search-wrap" ref={searchRef}>
   <div className="xh-search">
@@ -183,8 +199,8 @@ useEffect(() => {
 
     <input
       type="search"
-    placeholder="Search exams, mock tests, results..."
-      aria-label="Search exams, tests and topics"
+    placeholder={headerContent.search}
+      aria-label={headerContent.search}
       value={searchQuery}
     onChange={(e) => handleSearchChange(e.target.value)}
       onFocus={() => setSearchOpen(true)}
@@ -291,11 +307,10 @@ useEffect(() => {
             <ChevronDown className="xh-caret" size={16} aria-hidden="true" />
           </button>
         </header>
-        )}
 
         {/* PAGE CONTENT */}
         <main className="xh-content" key={location.pathname}>
-          <Outlet context={{ dashboardSearch: isDashboard ? searchQuery : "" }} />
+          <Outlet context={{ dashboardSearch: isDashboard ? searchQuery : "", pageSearch: searchQuery, setPageSearch: setSearchQuery }} />
         </main>
 
         {/* FOOTER */}
