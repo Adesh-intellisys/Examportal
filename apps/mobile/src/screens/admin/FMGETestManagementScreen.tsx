@@ -1,0 +1,3 @@
+import React from 'react';
+import AdminManagementScreen from './AdminManagementScreen';
+export default function FMGETestManagementScreen({ onNavigate }: { onNavigate?: (page: import('../../theme/admin-navigation').AdminPage) => void }) { return <AdminManagementScreen onNavigate={onNavigate} config={{ title: 'FMGE tests', category: 'FMGE', description: 'Organize FMGE practice tests and full-length exam sets.', addLabel: 'Add test', details: 'FMGE test catalogue.', initialItems: ['FMGE Full Length Test 01', 'FMGE Subject Test · Medicine', 'FMGE Previous Year Set 2025'], relatedPages: [{ id: 'fmgeQuestions', label: 'FMGE question bank', description: 'Open subject question management.' }] }} />; }
